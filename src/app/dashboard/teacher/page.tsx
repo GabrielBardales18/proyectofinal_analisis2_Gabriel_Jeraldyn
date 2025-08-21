@@ -1,4 +1,6 @@
-import { Bell, BookOpen, PenSquare, PlusCircle, Users } from 'lucide-react';
+'use client'
+
+import { Bell, BookOpen, PenSquare, PlusCircle, Users, Trash2 } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -29,6 +31,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { getAverage, mockCourses, mockGrades, mockStudents } from '@/lib/mock-data';
+import Link from 'next/link';
 
 export default function TeacherDashboard() {
   const combinedData = mockGrades.map((grade) => {
@@ -75,9 +78,16 @@ export default function TeacherDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Calificaciones de los estudiantes</CardTitle>
-            <CardDescription>Ver y gestionar las calificaciones de los estudiantes para sus cursos.</CardDescription>
+           <CardHeader>
+            <div className="flex justify-between items-center">
+              <div>
+                <CardTitle>Calificaciones de los estudiantes</CardTitle>
+                <CardDescription>Ver y gestionar las calificaciones de los estudiantes para sus cursos.</CardDescription>
+              </div>
+              <Button asChild>
+                <Link href="/dashboard/teacher/students">Ver todos</Link>
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             <Table>
@@ -90,7 +100,7 @@ export default function TeacherDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {combinedData.map((data) => (
+                {combinedData.slice(0, 5).map((data) => (
                   <TableRow key={`${data.studentId}-${data.courseId}`}>
                     <TableCell className="font-medium">{data.studentName}</TableCell>
                     <TableCell>{data.courseName}</TableCell>
@@ -101,7 +111,12 @@ export default function TeacherDashboard() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <EditGradeDialog grade={data} />
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link href={`/dashboard/teacher/students?edit=${data.studentId}`}>
+                          <PenSquare className="h-4 w-4" />
+                          <span className="sr-only">Editar calificación</span>
+                        </Link>
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -133,44 +148,4 @@ export default function TeacherDashboard() {
       </div>
     </div>
   );
-}
-
-function EditGradeDialog({ grade }: { grade: any }) {
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="icon">
-          <PenSquare className="h-4 w-4" />
-          <span className="sr-only">Editar calificación</span>
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Editar calificaciones para {grade.studentName}</DialogTitle>
-          <DialogDescription>Curso: {grade.courseName}. Realice cambios en las calificaciones aquí.</DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="b1" className="text-right">Bimestre 1</Label>
-            <Input id="b1" defaultValue={grade.bimestre1} className="col-span-3" type="number" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="b2" className="text-right">Bimestre 2</Label>
-            <Input id="b2" defaultValue={grade.bimestre2} className="col-span-3" type="number" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="b3" className="text-right">Bimestre 3</Label>
-            <Input id="b3" defaultValue={grade.bimestre3} className="col-span-3" type="number" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="b4" className="text-right">Bimestre 4</Label>
-            <Input id="b4" defaultValue={grade.bimestre4} className="col-span-3" type="number" />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button type="submit">Guardar cambios</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
 }

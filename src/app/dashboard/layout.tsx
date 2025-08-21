@@ -54,19 +54,19 @@ export default function DashboardLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/student" tooltip="Panel de control" isActive>
+              <SidebarMenuButton href="/dashboard/teacher" tooltip="Panel de control" isActive>
                 <Home />
                 <span>Panel de control</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/teacher" tooltip="Estudiantes">
+              <SidebarMenuButton href="/dashboard/teacher/students" tooltip="Estudiantes">
                 <Users />
                 <span>Estudiantes</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton href="#" tooltip="Cursos">
+              <SidebarMenuButton href="/dashboard/teacher/courses" tooltip="Cursos">
                 <BookOpen />
                 <span>Cursos</span>
               </SidebarMenuButton>
