@@ -17,10 +17,11 @@ import {
 } from '@/components/ui/chart';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { mockCourses, mockGrades, mockNotifications, getAverage } from '@/lib/mock-data';
+import { mockCourses, mockGrades, mockNotifications, getAverage, mockStudents } from '@/lib/mock-data';
 import { Bell } from 'lucide-react';
 
 const studentId = '1'; // Mocking for Ana Martinez
+const student = mockStudents.find(s => s.id === studentId);
 const studentGrades = mockGrades.filter((g) => g.studentId === studentId);
 
 const chartConfig = {
@@ -33,6 +34,10 @@ const chartConfig = {
 export default function StudentDashboard() {
   return (
     <div className="grid gap-6">
+       <div className='mb-2'>
+        <h2 className='text-2xl font-bold'>Mis Calificaciones</h2>
+        <p className='text-muted-foreground'>Viendo calificaciones para {student?.name}</p>
+      </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 grid gap-6 md:grid-cols-2">
         {studentGrades.map((grade) => {
