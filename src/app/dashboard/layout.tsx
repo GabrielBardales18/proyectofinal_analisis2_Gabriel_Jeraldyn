@@ -72,7 +72,7 @@ export default function DashboardLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton href="#" tooltip="Notificaciones">
+              <SidebarMenuButton href="/dashboard/teacher/notifications" tooltip="Notificaciones">
                 <Bell />
                 <span>Notificaciones</span>
               </SidebarMenuButton>

@@ -1,0 +1,77 @@
+'use client';
+
+import { Bell } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { mockNotifications } from '@/lib/mock-data';
+
+export default function NotificationsPage() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-5">
+      <Card className="lg:col-span-3">
+        <CardHeader>
+          <CardTitle>Historial de Notificaciones</CardTitle>
+          <CardDescription>
+            Revisa los mensajes que has enviado a los estudiantes y padres.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-4">
+            {mockNotifications.map((notification) => (
+              <li key={notification.id} className="flex items-start gap-4 rounded-lg border bg-card p-4 text-card-foreground shadow-sm">
+                <div className="mt-1 rounded-full bg-primary p-2 text-primary-foreground">
+                  <Bell className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-semibold">{notification.title}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {notification.description}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {notification.date}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle>Enviar Notificación</CardTitle>
+          <CardDescription>
+            Transmitir un mensaje a todos los estudiantes y padres.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="title">Título</Label>
+            <Input id="title" placeholder="Ej: Calificaciones publicadas" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="message">Mensaje</Label>
+            <Textarea
+              id="message"
+              placeholder="Escribe tu mensaje aquí."
+              className="min-h-[120px]"
+            />
+          </div>
+          <Button className="w-full">
+            <Bell className="mr-2 h-4 w-4" />
+            Enviar Notificación
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
