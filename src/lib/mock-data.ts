@@ -27,18 +27,18 @@ export interface Notification {
 }
 
 export const mockStudents: Student[] = [
-  { id: '1', name: 'Ana Martinez', grade: '5th Grade' },
-  { id: '2', name: 'Carlos Rodriguez', grade: '5th Grade' },
-  { id: '3', name: 'Sofia Gomez', grade: '5th Grade' },
-  { id: '4', name: 'Luis Hernandez', grade: '4th Grade' },
-  { id: '5', name: 'Isabella Diaz', grade: '4th Grade' },
+  { id: '1', name: 'Ana Martinez', grade: '5to Grado' },
+  { id: '2', name: 'Carlos Rodriguez', grade: '5to Grado' },
+  { id: '3', name: 'Sofia Gomez', grade: '5to Grado' },
+  { id: '4', name: 'Luis Hernandez', grade: '4to Grado' },
+  { id: '5', name: 'Isabella Diaz', grade: '4to Grado' },
 ];
 
 export const mockCourses: Course[] = [
-    { id: 'C1', name: 'Mathematics', teacher: 'Mr. Juan Perez' },
-    { id: 'C2', name: 'Science', teacher: 'Ms. Maria Garcia' },
-    { id: 'C3', name: 'History', teacher: 'Mr. Juan Perez' },
-    { id: 'C4', name: 'Language Arts', teacher: 'Ms. Laura Morales' },
+    { id: 'C1', name: 'Matemáticas', teacher: 'Sr. Juan Perez' },
+    { id: 'C2', name: 'Ciencias', teacher: 'Sra. Maria Garcia' },
+    { id: 'C3', name: 'Historia', teacher: 'Sr. Juan Perez' },
+    { id: 'C4', name: 'Lenguaje', teacher: 'Sra. Laura Morales' },
 ]
 
 export const mockGrades: Grade[] = [
@@ -55,9 +55,9 @@ export const mockGrades: Grade[] = [
 ];
 
 export const mockNotifications: Notification[] = [
-  { id: 'N1', title: 'New Grades Published', description: 'Grades for the 2nd bimestre of Mathematics are now available.', date: '2 days ago'},
-  { id: 'N2', title: 'Parent-Teacher Conferences', description: 'Sign-ups for parent-teacher conferences are now open for next month.', date: '4 days ago'},
-  { id: 'N3', title: 'School Holiday', description: 'Reminder: No classes this upcoming Friday due to a national holiday.', date: '1 week ago'},
+  { id: 'N1', title: 'Nuevas calificaciones publicadas', description: 'Las calificaciones del segundo bimestre de Matemáticas ya están disponibles.', date: 'hace 2 días'},
+  { id: 'N2', title: 'Conferencias de padres y maestros', description: 'Las inscripciones para las conferencias de padres y maestros ya están abiertas para el próximo mes.', date: 'hace 4 días'},
+  { id: 'N3', title: 'Feriado escolar', description: 'Recordatorio: No hay clases este próximo viernes por feriado nacional.', date: 'hace 1 semana'},
 ]
 
 export const getAverage = (grades: Omit<Grade, 'studentId' | 'courseId'>) => {

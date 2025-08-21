@@ -25,7 +25,7 @@ const studentGrades = mockGrades.filter((g) => g.studentId === studentId);
 
 const chartConfig = {
   grade: {
-    label: 'Grade',
+    label: 'Calificación',
     color: 'hsl(var(--primary))',
   },
 } satisfies ChartConfig;
@@ -109,8 +109,8 @@ export default function StudentDashboard() {
         
         <Card className="lg:col-span-1">
             <CardHeader>
-                <CardTitle>Notifications</CardTitle>
-                <CardDescription>Recent updates from the school.</CardDescription>
+                <CardTitle>Notificaciones</CardTitle>
+                <CardDescription>Actualizaciones recientes de la escuela.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ul className="space-y-4">

@@ -48,39 +48,39 @@ export default function DashboardLayout({
             <div className="rounded-lg bg-primary p-2 text-primary-foreground">
               <GraduationCap className="h-7 w-7" />
             </div>
-            <span className="text-lg font-semibold">Arrozales Observer</span>
+            <span className="text-lg font-semibold">Escuela Los Arrozales</span>
           </Link>
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/student" tooltip="Dashboard" isActive>
+              <SidebarMenuButton href="/dashboard/student" tooltip="Panel de control" isActive>
                 <Home />
-                <span>Dashboard</span>
+                <span>Panel de control</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/teacher" tooltip="Students">
+              <SidebarMenuButton href="/dashboard/teacher" tooltip="Estudiantes">
                 <Users />
-                <span>Students</span>
+                <span>Estudiantes</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton href="#" tooltip="Courses">
+              <SidebarMenuButton href="#" tooltip="Cursos">
                 <BookOpen />
-                <span>Courses</span>
+                <span>Cursos</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton href="#" tooltip="Notifications">
+              <SidebarMenuButton href="#" tooltip="Notificaciones">
                 <Bell />
-                <span>Notifications</span>
+                <span>Notificaciones</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton href="#" tooltip="Settings">
+              <SidebarMenuButton href="#" tooltip="Configuración">
                 <Settings />
-                <span>Settings</span>
+                <span>Configuración</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -90,31 +90,31 @@ export default function DashboardLayout({
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                      <Avatar className="h-9 w-9">
-                        <AvatarImage src="https://placehold.co/100x100.png" alt="User" data-ai-hint="user avatar" />
+                        <AvatarImage src="https://placehold.co/100x100.png" alt="Usuario" data-ai-hint="user avatar" />
                         <AvatarFallback>U</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start text-left">
-                        <p className="font-medium">User Name</p>
-                        <p className="text-xs text-muted-foreground">user@email.com</p>
+                        <p className="font-medium">Nombre de usuario</p>
+                        <p className="text-xs text-muted-foreground">usuario@email.com</p>
                     </div>
                     <ChevronDown className="ml-auto h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56 mb-2" align="end">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                     <User className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
+                    <span>Perfil</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                     <Settings className="mr-2 h-4 w-4" />
-                    <span>Settings</span>
+                    <span>Configuración</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                     <LogOut className="mr-2 h-4 w-4" />
-                    <Link href="/login">Log out</Link>
+                    <Link href="/login">Cerrar sesión</Link>
                 </DropdownMenuItem>
             </DropdownMenuContent>
            </DropdownMenu>
@@ -124,11 +124,11 @@ export default function DashboardLayout({
         <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
           <div className="flex items-center gap-4">
              <SidebarTrigger className="md:hidden" />
-             <h1 className="text-xl font-semibold">Dashboard</h1>
+             <h1 className="text-xl font-semibold">Panel de control</h1>
           </div>
            <Button>
             <Download className="mr-2 h-4 w-4" />
-            Download Report
+            Descargar reporte
           </Button>
         </header>
         <main className="flex-1 overflow-auto p-4 sm:p-6">{children}</main>

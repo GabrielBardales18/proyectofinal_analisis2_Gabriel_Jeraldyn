@@ -43,32 +43,32 @@ export default function TeacherDashboard() {
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Students</CardTitle>
+            <CardTitle className="text-sm font-medium">Total de estudiantes</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{mockStudents.length}</div>
-            <p className="text-xs text-muted-foreground">Managing students across all courses</p>
+            <p className="text-xs text-muted-foreground">Gestionando estudiantes en todos los cursos</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Courses Assigned</CardTitle>
+            <CardTitle className="text-sm font-medium">Cursos asignados</CardTitle>
             <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{mockCourses.length}</div>
-            <p className="text-xs text-muted-foreground">Total courses you are teaching</p>
+            <p className="text-xs text-muted-foreground">Cursos totales que estás impartiendo</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Notifications Sent</CardTitle>
+            <CardTitle className="text-sm font-medium">Notificaciones enviadas</CardTitle>
             <Bell className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">5</div>
-            <p className="text-xs text-muted-foreground">This academic year</p>
+            <p className="text-xs text-muted-foreground">Este año académico</p>
           </CardContent>
         </Card>
       </div>
@@ -76,17 +76,17 @@ export default function TeacherDashboard() {
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle>Student Grades</CardTitle>
-            <CardDescription>View and manage student grades for your courses.</CardDescription>
+            <CardTitle>Calificaciones de los estudiantes</CardTitle>
+            <CardDescription>Ver y gestionar las calificaciones de los estudiantes para sus cursos.</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Course</TableHead>
-                  <TableHead className="text-center">Avg.</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>Estudiante</TableHead>
+                  <TableHead>Curso</TableHead>
+                  <TableHead className="text-center">Prom.</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -112,21 +112,21 @@ export default function TeacherDashboard() {
 
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Send Notification</CardTitle>
-            <CardDescription>Broadcast a message to all students and parents.</CardDescription>
+            <CardTitle>Enviar notificación</CardTitle>
+            <CardDescription>Transmitir un mensaje a todos los estudiantes y padres.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
              <div className="space-y-2">
-              <Label htmlFor="title">Title</Label>
-              <Input id="title" placeholder="e.g., Grades Published" />
+              <Label htmlFor="title">Título</Label>
+              <Input id="title" placeholder="Ej: Calificaciones publicadas" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="message">Message</Label>
-              <Textarea id="message" placeholder="Type your message here." className="min-h-[120px]" />
+              <Label htmlFor="message">Mensaje</Label>
+              <Textarea id="message" placeholder="Escribe tu mensaje aquí." className="min-h-[120px]" />
             </div>
             <Button className="w-full">
               <Bell className="mr-2 h-4 w-4" />
-              Send Notification
+              Enviar Notificación
             </Button>
           </CardContent>
         </Card>
@@ -141,13 +141,13 @@ function EditGradeDialog({ grade }: { grade: any }) {
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon">
           <PenSquare className="h-4 w-4" />
-          <span className="sr-only">Edit Grade</span>
+          <span className="sr-only">Editar calificación</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Edit Grades for {grade.studentName}</DialogTitle>
-          <DialogDescription>Course: {grade.courseName}. Make changes to the grades here.</DialogDescription>
+          <DialogTitle>Editar calificaciones para {grade.studentName}</DialogTitle>
+          <DialogDescription>Curso: {grade.courseName}. Realice cambios en las calificaciones aquí.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
@@ -168,7 +168,7 @@ function EditGradeDialog({ grade }: { grade: any }) {
           </div>
         </div>
         <DialogFooter>
-          <Button type="submit">Save changes</Button>
+          <Button type="submit">Guardar cambios</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -29,18 +29,18 @@ export default function LoginPage() {
             <GraduationCap className="h-10 w-10" />
           </div>
           <CardTitle className="text-2xl font-bold">
-            Arrozales Academic Observer
+            Escuela Oficial Rural Mixta Caserío Los Arrozales
           </CardTitle>
           <CardDescription>
-            Welcome back! Please login to your account.
+            ¡Bienvenido de nuevo! Por favor, inicie sesión en su cuenta.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="teacher" className="w-full" onValueChange={setRole}>
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="teacher">Teacher</TabsTrigger>
-              <TabsTrigger value="student">Student</TabsTrigger>
-              <TabsTrigger value="parent">Parent</TabsTrigger>
+              <TabsTrigger value="teacher">Profesor</TabsTrigger>
+              <TabsTrigger value="student">Estudiante</TabsTrigger>
+              <TabsTrigger value="parent">Padre</TabsTrigger>
             </TabsList>
             <TabsContent value="teacher">
               <LoginForm url={dashboardUrl} />
@@ -53,9 +53,9 @@ export default function LoginPage() {
             </TabsContent>
           </Tabs>
           <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{' '}
+            ¿No tienes una cuenta?{' '}
             <Link href="/register" className="font-medium text-primary underline hover:text-primary/80">
-              Register
+              Registrarse
             </Link>
           </div>
         </CardContent>
@@ -68,7 +68,7 @@ function LoginForm({ url }: { url: string }) {
   return (
     <form className="space-y-4 pt-4">
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">Correo electrónico</Label>
         <div className="relative">
           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input id="email" type="email" placeholder="m@example.com" required className="pl-10" />
@@ -76,9 +76,9 @@ function LoginForm({ url }: { url: string }) {
       </div>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">Contraseña</Label>
           <Link href="#" className="text-sm text-primary underline-offset-4 hover:underline">
-            Forgot password?
+            ¿Olvidaste tu contraseña?
           </Link>
         </div>
         <div className="relative">
@@ -87,7 +87,7 @@ function LoginForm({ url }: { url: string }) {
         </div>
       </div>
       <Button asChild className="w-full bg-primary hover:bg-primary/90">
-        <Link href={url}>Login</Link>
+        <Link href={url}>Iniciar sesión</Link>
       </Button>
     </form>
   );

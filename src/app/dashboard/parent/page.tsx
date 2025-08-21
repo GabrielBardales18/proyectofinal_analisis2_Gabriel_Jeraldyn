@@ -26,7 +26,7 @@ const studentGrades = mockGrades.filter((g) => g.studentId === studentId);
 
 const chartConfig = {
   grade: {
-    label: 'Grade',
+    label: 'Calificación',
     color: 'hsl(var(--primary))',
   },
 } satisfies ChartConfig;
@@ -35,7 +35,7 @@ export default function ParentDashboard() {
   return (
     <div className="grid gap-6">
       <div className='mb-2'>
-        <h2 className='text-2xl font-bold'>Viewing Grades for {student?.name}</h2>
+        <h2 className='text-2xl font-bold'>Viendo calificaciones para {student?.name}</h2>
         <p className='text-muted-foreground'>{student?.grade}</p>
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
@@ -114,8 +114,8 @@ export default function ParentDashboard() {
         
         <Card className="lg:col-span-1">
             <CardHeader>
-                <CardTitle>School Notifications</CardTitle>
-                <CardDescription>Recent updates relevant to you and your child.</CardDescription>
+                <CardTitle>Notificaciones de la escuela</CardTitle>
+                <CardDescription>Actualizaciones recientes relevantes para usted y su hijo.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ul className="space-y-4">
