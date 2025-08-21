@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react';
-import { PenSquare, PlusCircle, Search, Trash2 } from 'lucide-react';
+import { PenSquare, PlusCircle, Search } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -53,10 +53,6 @@ export default function StudentsPage() {
         setStudents(students.map(s => s.id === student.id ? student : s));
     };
 
-    const handleDeleteStudent = (studentId: string) => {
-        setStudents(students.filter(s => s.id !== studentId));
-    };
-
     const openEditForm = (student: Student) => {
         setEditingStudent(student);
         setIsFormOpen(true);
@@ -99,7 +95,7 @@ export default function StudentsPage() {
             <div className="flex justify-between items-center">
                 <div>
                     <CardTitle>Gestionar Estudiantes</CardTitle>
-                    <CardDescription>Añadir, editar o eliminar registros de estudiantes.</CardDescription>
+                    <CardDescription>Añadir o editar registros de estudiantes.</CardDescription>
                 </div>
                 <Button onClick={openCreateForm}>
                     <PlusCircle className="mr-2 h-4 w-4" />
@@ -149,10 +145,6 @@ export default function StudentsPage() {
                         <Button variant="ghost" size="icon" onClick={() => openEditForm(student)}>
                             <PenSquare className="h-4 w-4" />
                             <span className="sr-only">Editar</span>
-                        </Button>
-                         <Button variant="destructive" size="icon" onClick={() => handleDeleteStudent(student.id)}>
-                            <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">Eliminar</span>
                         </Button>
                     </TableCell>
                   </TableRow>

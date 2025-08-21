@@ -8,6 +8,7 @@ import {
   Settings,
   User,
   UserPlus,
+  Users,
 } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -61,6 +62,12 @@ export default function DirectorLayout({
               <SidebarMenuButton href="/dashboard/director/enroll" tooltip="Inscribir Alumnos" isActive>
                 <UserPlus />
                 <span>Inscribir Alumnos</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton href="/dashboard/director/students" tooltip="Gestionar Estudiantes">
+                <Users />
+                <span>Gestionar Estudiantes</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
