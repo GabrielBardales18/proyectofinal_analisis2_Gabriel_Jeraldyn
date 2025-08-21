@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {
   Bell,
+  BookOpen,
   ChevronDown,
   GraduationCap,
   Home,
@@ -53,13 +54,13 @@ export default function DirectorLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/director" tooltip="Panel de control">
+              <SidebarMenuButton href="/dashboard/teacher" tooltip="Panel de control">
                 <Home />
                 <span>Panel de control</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/director/enroll" tooltip="Inscribir Alumnos" isActive>
+              <SidebarMenuButton href="/dashboard/director/enroll" tooltip="Inscribir Alumnos">
                 <UserPlus />
                 <span>Inscribir Alumnos</span>
               </SidebarMenuButton>
@@ -68,6 +69,12 @@ export default function DirectorLayout({
               <SidebarMenuButton href="/dashboard/director/students" tooltip="Gestionar Estudiantes">
                 <Users />
                 <span>Gestionar Estudiantes</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton href="/dashboard/teacher/courses" tooltip="Cursos">
+                <BookOpen />
+                <span>Cursos</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>

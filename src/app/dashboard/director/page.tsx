@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function DirectorPage() {
-  redirect('/dashboard/director/enroll');
+  redirect('/dashboard/teacher');
 }
