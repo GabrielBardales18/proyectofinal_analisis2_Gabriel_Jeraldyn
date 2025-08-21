@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react';
-import { PenSquare, PlusCircle, Trash2 } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { PenSquare, PlusCircle, Search, Trash2 } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -25,11 +25,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { mockStudents, Student } from '@/lib/mock-data';
+import { mockStudents, Student, mockCourses, mockGrades } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -42,6 +41,8 @@ export default function StudentsPage() {
     const [students, setStudents] = useState<Student[]>(mockStudents);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+    const [nameFilter, setNameFilter] = useState('');
+    const [courseFilter, setCourseFilter] = useState('all');
 
     const handleAddStudent = (student: Omit<Student, 'id'>) => {
         const newStudent = { ...student, id: (students.length + 1).toString() };
@@ -71,6 +72,26 @@ export default function StudentsPage() {
         setEditingStudent(null);
     }
 
+    const filteredStudents = useMemo(() => {
+        let filtered = students;
+
+        if (nameFilter) {
+            filtered = filtered.filter(student =>
+                student.name.toLowerCase().includes(nameFilter.toLowerCase())
+            );
+        }
+
+        if (courseFilter !== 'all') {
+            const studentIdsInCourse = mockGrades
+                .filter(grade => grade.courseId === courseFilter)
+                .map(grade => grade.studentId);
+            filtered = filtered.filter(student => studentIdsInCourse.includes(student.id));
+        }
+
+        return filtered;
+    }, [students, nameFilter, courseFilter]);
+
+
   return (
     <div className="grid gap-6">
         <Card>
@@ -87,6 +108,28 @@ export default function StudentsPage() {
             </div>
           </CardHeader>
           <CardContent>
+            <div className="mb-4 flex items-center gap-4">
+                <div className="relative w-full max-w-sm">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                        placeholder="Filtrar por nombre..."
+                        value={nameFilter}
+                        onChange={(e) => setNameFilter(e.target.value)}
+                        className="pl-10"
+                    />
+                </div>
+                <Select value={courseFilter} onValueChange={setCourseFilter}>
+                    <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Filtrar por curso" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todos los cursos</SelectItem>
+                        {mockCourses.map(course => (
+                            <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -97,7 +140,7 @@ export default function StudentsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {students.map((student) => (
+                {filteredStudents.map((student) => (
                   <TableRow key={student.id}>
                     <TableCell className="font-medium">{student.id}</TableCell>
                     <TableCell>{student.name}</TableCell>
