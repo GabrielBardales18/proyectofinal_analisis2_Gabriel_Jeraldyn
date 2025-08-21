@@ -72,6 +72,7 @@ export default function RegisterPage() {
                   <SelectValue placeholder="Select your role" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="director">Director</SelectItem>
                   <SelectItem value="teacher">Profesor</SelectItem>
                   <SelectItem value="student">Estudiante</SelectItem>
                 </SelectContent>
