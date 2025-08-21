@@ -74,7 +74,6 @@ export default function RegisterPage() {
                 <SelectContent>
                   <SelectItem value="teacher">Profesor</SelectItem>
                   <SelectItem value="student">Estudiante</SelectItem>
-                  <SelectItem value="parent">Padre</SelectItem>
                 </SelectContent>
               </Select>
             </div>

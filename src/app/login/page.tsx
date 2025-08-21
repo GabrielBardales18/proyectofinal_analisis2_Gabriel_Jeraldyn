@@ -37,18 +37,14 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="teacher" className="w-full" onValueChange={setRole}>
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="teacher">Profesor</TabsTrigger>
               <TabsTrigger value="student">Estudiante</TabsTrigger>
-              <TabsTrigger value="parent">Padre</TabsTrigger>
             </TabsList>
             <TabsContent value="teacher">
               <LoginForm url={dashboardUrl} />
             </TabsContent>
             <TabsContent value="student">
-              <LoginForm url={dashboardUrl} />
-            </TabsContent>
-            <TabsContent value="parent">
               <LoginForm url={dashboardUrl} />
             </TabsContent>
           </Tabs>
