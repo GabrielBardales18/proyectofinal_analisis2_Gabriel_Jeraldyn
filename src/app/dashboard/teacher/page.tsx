@@ -1,7 +1,7 @@
 
 'use client'
 
-import { Bell, BookOpen, UserCheck, Users, CheckCircle, XCircle } from 'lucide-react';
+import { Bell, BookOpen, UserCheck, Users, CheckCircle, XCircle, FileDown } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -23,8 +23,11 @@ import { getAverage, mockCourses, mockStudents, mockNotifications } from '@/lib/
 import Link from 'next/link';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, PieChart, Pie, Cell } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
-import { useMemo, useContext } from 'react';
+import { useMemo, useContext, useState } from 'react';
 import { GradesContext } from '@/context/GradesContext';
+import { Progress } from '@/components/ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
 
 const chartConfig = {
   average: {
@@ -50,6 +53,7 @@ const chartConfig = {
 
 export default function TeacherDashboard() {
   const { grades } = useContext(GradesContext);
+  const [selectedCourseForReport, setSelectedCourseForReport] = useState<string>('');
 
   const combinedData = useMemo(() => grades.map((grade) => {
     const student = mockStudents.find((s) => s.id === grade.studentId);
@@ -74,6 +78,16 @@ export default function TeacherDashboard() {
       { name: 'ausentes', value: studentsAbsent, fill: 'var(--color-ausentes)' },
   ]
 
+  const courseAverages = useMemo(() => mockCourses.map(course => {
+    const gradesForCourse = grades.filter(g => g.courseId === course.id);
+    if (gradesForCourse.length === 0) return { name: course.name, average: 0 };
+    
+    const totalAverage = gradesForCourse.reduce((acc, grade) => acc + getAverage(grade), 0);
+    return {
+        name: course.name,
+        average: Math.round(totalAverage / gradesForCourse.length),
+    }
+  }), [grades]);
 
   return (
     <div className="grid gap-6">
@@ -85,7 +99,7 @@ export default function TeacherDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalStudents}</div>
-            <p className="text-xs text-muted-foreground mb-2">Estudiantes por curso</p>
+            <p className="text-xs text-muted-foreground mb-2">Estudiantes asignados en todos los cursos</p>
              <ChartContainer config={chartConfig} className="h-[120px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={studentsPerCourse} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
@@ -123,23 +137,21 @@ export default function TeacherDashboard() {
             </CardContent>
         </Card>
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Notificaciones enviadas</CardTitle>
-            <Bell className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{mockNotifications.length}</div>
-            <p className="text-xs text-muted-foreground mb-2">Este año académico</p>
-             <Table>
-                <TableBody>
-                    {mockNotifications.slice(0,3).map(notification => (
-                        <TableRow key={notification.id}>
-                            <TableCell className="py-1 truncate">{notification.title}</TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-          </CardContent>
+            <CardHeader>
+                <CardTitle>Rendimiento General</CardTitle>
+                <CardDescription>Promedio de todos los cursos</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ChartContainer config={chartConfig} className="h-[140px] w-full">
+                    <BarChart data={courseAverages}>
+                        <CartesianGrid vertical={false} />
+                        <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)} />
+                        <YAxis domain={[50, 100]} hide />
+                        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                        <Bar dataKey="average" fill="var(--color-average)" radius={4} />
+                    </BarChart>
+                </ChartContainer>
+            </CardContent>
         </Card>
       </div>
 
@@ -195,7 +207,7 @@ export default function TeacherDashboard() {
            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
              <div className="lg:col-span-1">
                 <p className="text-sm font-medium mb-2">Seleccionar Curso</p>
-                <Select>
+                <Select value={selectedCourseForReport} onValueChange={setSelectedCourseForReport}>
                     <SelectTrigger id="courseReport">
                         <SelectValue placeholder="Seleccione un curso" />
                     </SelectTrigger>
@@ -216,10 +228,10 @@ export default function TeacherDashboard() {
                       Calificaciones detalladas de los estudiantes del curso.
                     </p>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')}>
+                      <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')} disabled={!selectedCourseForReport}>
                         PDF
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')}>
+                      <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')} disabled={!selectedCourseForReport}>
                         Excel
                       </Button>
                     </div>
@@ -234,10 +246,10 @@ export default function TeacherDashboard() {
                       Registro de asistencia mensual para el curso seleccionado.
                     </p>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')}>
+                      <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')} disabled={!selectedCourseForReport}>
                         PDF
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')}>
+                      <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')} disabled={!selectedCourseForReport}>
                         Excel
                       </Button>
                     </div>
@@ -250,5 +262,3 @@ export default function TeacherDashboard() {
     </div>
   );
 }
-
-    
