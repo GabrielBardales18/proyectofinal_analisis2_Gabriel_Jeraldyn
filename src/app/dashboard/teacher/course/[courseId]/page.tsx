@@ -2,7 +2,7 @@
 
 'use client'
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import {
   Table,
   TableBody,
@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockGrades, mockStudents, getAverage, Grade } from '@/lib/mock-data';
+import { mockCourses, mockStudents, getAverage, Grade } from '@/lib/mock-data';
 import { ArrowLeft, ClipboardCheck, PenSquare } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { GradesContext } from '@/context/GradesContext';
 
 type GradeWithStudentInfo = Grade & {
     studentName?: string;
@@ -45,7 +46,7 @@ export default function CourseDetailPage() {
   const courseId = params.courseId as string;
   const course = mockCourses.find(c => c.id === courseId);
 
-  const [grades, setGrades] = useState(mockGrades);
+  const { grades, updateGrade } = useContext(GradesContext);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingGrade, setEditingGrade] = useState<GradeWithStudentInfo | null>(null);
 
@@ -71,11 +72,7 @@ export default function CourseDetailPage() {
   }
 
   const handleUpdateGrade = (updatedGrade: Grade) => {
-    setGrades(prevGrades => prevGrades.map(g => 
-      g.studentId === updatedGrade.studentId && g.courseId === updatedGrade.courseId
-        ? updatedGrade
-        : g
-    ));
+    updateGrade(updatedGrade);
     handleCloseForm();
   }
 
@@ -214,3 +211,5 @@ function GradeFormDialog({ isOpen, onClose, onSubmit, grade }: { isOpen: boolean
     </Dialog>
   )
 }
+
+    

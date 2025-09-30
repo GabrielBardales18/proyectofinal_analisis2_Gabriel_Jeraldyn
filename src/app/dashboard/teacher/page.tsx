@@ -22,7 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { getAverage, mockCourses, mockGrades, mockStudents, mockNotifications, Grade } from '@/lib/mock-data';
+import { getAverage, mockCourses, mockStudents, mockNotifications, Grade } from '@/lib/mock-data';
 import Link from 'next/link';
 import {
   Select,
@@ -33,7 +33,8 @@ import {
 } from '@/components/ui/select';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useContext } from 'react';
+import { GradesContext } from '@/context/GradesContext';
 
 const chartConfig = {
   average: {
@@ -48,7 +49,7 @@ const chartConfig = {
 
 
 export default function TeacherDashboard() {
-  const [grades, setGrades] = useState<Grade[]>(mockGrades);
+  const { grades } = useContext(GradesContext);
 
   const combinedData = useMemo(() => grades.map((grade) => {
     const student = mockStudents.find((s) => s.id === grade.studentId);
@@ -274,3 +275,5 @@ export default function TeacherDashboard() {
     </div>
   );
 }
+
+    
