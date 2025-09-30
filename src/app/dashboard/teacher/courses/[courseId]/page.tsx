@@ -23,7 +23,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 export default function CourseDetailPage({ params }: { params: { courseId: string } }) {
-  const course = mockCourses.find(c => c.id.toLowerCase() === params.courseId);
+  const course = mockCourses.find(c => c.id.toLowerCase() === params.courseId.toLowerCase());
 
   if (!course) {
     notFound();

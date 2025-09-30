@@ -12,6 +12,7 @@ import { mockCourses, mockStudents, mockGrades } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 
 export default function CoursesPage() {
 
