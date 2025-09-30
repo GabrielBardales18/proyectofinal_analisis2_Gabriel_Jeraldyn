@@ -26,6 +26,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { File, Sheet } from 'lucide-react';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+
+declare module 'jspdf' {
+  interface jsPDF {
+    autoTable: (options: any) => jsPDF;
+  }
+}
 
 const studentId = '1'; // Mocking for Ana Martinez
 const student = mockStudents.find(s => s.id === studentId);
@@ -77,6 +89,41 @@ export default function StudentDashboard() {
     return `Desglose de notas para el ${selectedBimester.replace('bimestre', 'Bimestre ')} en ${courseName} del año ${selectedYear}.`
   }
 
+  const handleExportPDF = () => {
+    const doc = new jsPDF();
+    doc.text(`Reporte de Calificaciones - ${student?.name || ''}`, 14, 16);
+    doc.autoTable({
+      startY: 20,
+      head: [['Curso', 'Profesor', 'Bim. 1', 'Bim. 2', 'Bim. 3', 'Bim. 4', 'Prom. Final']],
+      body: filteredData.map(d => [
+        d.courseName,
+        d.teacher,
+        calculateBimesterScore(d.bimestre1),
+        calculateBimesterScore(d.bimestre2),
+        calculateBimesterScore(d.bimestre3),
+        calculateBimesterScore(d.bimestre4),
+        d.average,
+      ]),
+    });
+    doc.save(`calificaciones_${student?.name?.replace(' ', '_')}.pdf`);
+  };
+
+  const handleExportExcel = () => {
+    const dataToExport = filteredData.map(d => ({
+      'Curso': d.courseName,
+      'Profesor': d.teacher,
+      'Bimestre 1': calculateBimesterScore(d.bimestre1),
+      'Bimestre 2': calculateBimesterScore(d.bimestre2),
+      'Bimestre 3': calculateBimesterScore(d.bimestre3),
+      'Bimestre 4': calculateBimesterScore(d.bimestre4),
+      'Promedio Final': d.average,
+    }));
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Calificaciones');
+    XLSX.writeFile(workbook, `calificaciones_${student?.name?.replace(' ', '_')}.xlsx`);
+  };
+
   return (
     <div className="grid gap-6">
        <div className='mb-2 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4'>
@@ -117,6 +164,21 @@ export default function StudentDashboard() {
                     <SelectItem value="bimestre4">Bimestre 4</SelectItem>
                 </SelectContent>
             </Select>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">Descargar Reporte</Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={handleExportPDF}>
+                  <File className="mr-2 h-4 w-4" />
+                  Exportar a PDF
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleExportExcel}>
+                  <Sheet className="mr-2 h-4 w-4" />
+                  Exportar a Excel
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
         </div>
       </div>
       <Card>
