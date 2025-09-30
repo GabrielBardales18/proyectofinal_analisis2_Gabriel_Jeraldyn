@@ -1,3 +1,4 @@
+
 'use client'
 
 import { Bell, BookOpen, FileDown, TrendingDown, TrendingUp, Users } from 'lucide-react';
@@ -44,6 +45,19 @@ export default function TeacherDashboard() {
     return { ...grade, studentName: student?.name, courseName: course?.name, average, trend };
   });
 
+  const studentsPerCourse = mockCourses.map(course => {
+    const studentCount = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId)).size;
+    return { id: course.id, name: course.name, studentCount };
+  });
+
+  const courseAverages = mockCourses.map(course => {
+    const gradesForCourse = mockGrades.filter(g => g.courseId === course.id);
+    const average = gradesForCourse.length > 0 
+      ? Math.round(gradesForCourse.reduce((acc, g) => acc + getAverage(g), 0) / gradesForCourse.length)
+      : 0;
+    return { name: course.name, average };
+  });
+
   return (
     <div className="grid gap-6">
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -54,7 +68,17 @@ export default function TeacherDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{mockStudents.length}</div>
-            <p className="text-xs text-muted-foreground">Gestionando estudiantes en todos los cursos</p>
+            <p className="text-xs text-muted-foreground mb-2">Gestionando estudiantes en todos los cursos</p>
+            <Table>
+                <TableBody>
+                    {studentsPerCourse.map(course => (
+                        <TableRow key={course.id}>
+                            <TableCell className="py-1">{course.name}</TableCell>
+                            <TableCell className="py-1 text-right font-bold">{course.studentCount}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
           </CardContent>
         </Card>
         <Card>
@@ -64,7 +88,17 @@ export default function TeacherDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{mockCourses.length}</div>
-            <p className="text-xs text-muted-foreground">Cursos totales que estás impartiendo</p>
+            <p className="text-xs text-muted-foreground mb-2">Cursos totales que estás impartiendo</p>
+             <Table>
+                <TableBody>
+                    {courseAverages.map(course => (
+                        <TableRow key={course.name}>
+                            <TableCell className="py-1">{course.name}</TableCell>
+                            <TableCell className="py-1 text-right font-bold">{course.average}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
           </CardContent>
         </Card>
         <Card>
@@ -74,7 +108,16 @@ export default function TeacherDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{mockNotifications.length}</div>
-            <p className="text-xs text-muted-foreground">Este año académico</p>
+            <p className="text-xs text-muted-foreground mb-2">Este año académico</p>
+             <Table>
+                <TableBody>
+                    {mockNotifications.slice(0,3).map(notification => (
+                        <TableRow key={notification.id}>
+                            <TableCell className="py-1 truncate">{notification.title}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </div>
@@ -156,8 +199,8 @@ export default function TeacherDashboard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-           <div className="grid gap-6 sm:grid-cols-2">
-             <div>
+           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+             <div className="lg:col-span-1">
                 <Label htmlFor="courseReport">Seleccionar Curso</Label>
                 <Select>
                     <SelectTrigger id="courseReport">
@@ -170,7 +213,7 @@ export default function TeacherDashboard() {
                     </SelectContent>
                 </Select>
              </div>
-             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+             <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Card className="flex flex-col justify-between">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-base">Reporte de Calificaciones</CardTitle>
@@ -214,3 +257,5 @@ export default function TeacherDashboard() {
     </div>
   );
 }
+
+    

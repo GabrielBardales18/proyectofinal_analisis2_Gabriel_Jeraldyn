@@ -1,3 +1,4 @@
+
 'use client'
 
 import { Bell, BookOpen, Users, BarChart, TrendingUp, TrendingDown, UserCheck, FileDown } from 'lucide-react';
@@ -9,7 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { mockStudents, mockCourses, mockGrades, getAverage } from '@/lib/mock-data';
+import { mockStudents, mockCourses, mockGrades, getAverage, mockNotifications } from '@/lib/mock-data';
 import {
   ChartContainer,
   ChartTooltip,
@@ -26,13 +27,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 const chartConfig = {
   average: {
@@ -55,6 +49,8 @@ export default function DirectorPage() {
         grade,
         students: studentsByGrade[grade]
     }));
+    
+    const graduatingStudents = mockStudents.filter(s => s.grade === '6to Grado');
 
     const gradeAverages = mockCourses.map(course => {
         const gradesForCourse = mockGrades.filter(g => g.courseId === course.id);
@@ -67,6 +63,11 @@ export default function DirectorPage() {
         }
     });
 
+    const studentsPerCourse = mockCourses.map(course => {
+        const studentCount = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId)).size;
+        return { name: course.name, studentCount };
+    });
+
   return (
     <div className="grid gap-6">
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -77,7 +78,23 @@ export default function DirectorPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalStudents}</div>
-            <p className="text-xs text-muted-foreground">Estudiantes inscritos en la escuela</p>
+            <p className="text-xs text-muted-foreground mb-2">Estudiantes inscritos en la escuela</p>
+             <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="h-8">Grado</TableHead>
+                    <TableHead className="h-8 text-right">#</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {chartData.map(data => (
+                        <TableRow key={data.grade}>
+                            <TableCell className="py-1">{data.grade}</TableCell>
+                            <TableCell className="py-1 text-right font-bold">{data.students}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
           </CardContent>
         </Card>
         <Card>
@@ -87,7 +104,23 @@ export default function DirectorPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalCourses}</div>
-            <p className="text-xs text-muted-foreground">Cursos ofrecidos este año</p>
+            <p className="text-xs text-muted-foreground mb-2">Cursos ofrecidos este año</p>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="h-8">Curso</TableHead>
+                        <TableHead className="h-8 text-right">Estudiantes</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {studentsPerCourse.map(course => (
+                        <TableRow key={course.name}>
+                            <TableCell className="py-1">{course.name}</TableCell>
+                            <TableCell className="py-1 text-right font-bold">{course.studentCount}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
           </CardContent>
         </Card>
          <Card>
@@ -96,8 +129,22 @@ export default function DirectorPage() {
             <UserCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{studentsByGrade['6to Grado'] || 0}</div>
-            <p className="text-xs text-muted-foreground">Estudiantes en el último año</p>
+            <div className="text-2xl font-bold">{graduatingStudents.length}</div>
+            <p className="text-xs text-muted-foreground mb-2">Estudiantes en el último año (6to Grado)</p>
+             <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="h-8">Estudiante</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {graduatingStudents.slice(0,3).map(student => (
+                        <TableRow key={student.id}>
+                            <TableCell className="py-1">{student.name}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
           </CardContent>
         </Card>
         <Card>
@@ -106,8 +153,22 @@ export default function DirectorPage() {
             <Bell className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">5</div>
-            <p className="text-xs text-muted-foreground">Enviadas este año académico</p>
+            <div className="text-2xl font-bold">{mockNotifications.length}</div>
+            <p className="text-xs text-muted-foreground mb-2">Enviadas este año académico</p>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="h-8">Recientes</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {mockNotifications.slice(0,3).map(notification => (
+                        <TableRow key={notification.id}>
+                            <TableCell className="py-1 truncate">{notification.title}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </div>
@@ -167,7 +228,7 @@ export default function DirectorPage() {
             Selecciona y genera informes personalizados en formato PDF o Excel.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
+        <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">Rendimiento de Cursos</CardTitle>
@@ -225,8 +286,48 @@ export default function DirectorPage() {
               </div>
             </CardContent>
           </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">Historial de Calificaciones</CardTitle>
+               <FileDown className="h-5 w-5 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+               <p className="text-sm text-muted-foreground mb-4">
+                Informe detallado de las calificaciones de todos los alumnos.
+              </p>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')}>
+                  PDF
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')}>
+                  Excel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">Reporte de Asistencia General</CardTitle>
+               <FileDown className="h-5 w-5 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+               <p className="text-sm text-muted-foreground mb-4">
+                Consolidado de asistencia de todos los cursos y estudiantes.
+              </p>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')}>
+                  PDF
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')}>
+                  Excel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </CardContent>
       </Card>
     </div>
   );
 }
+
+    

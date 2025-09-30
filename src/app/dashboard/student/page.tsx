@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
@@ -15,6 +16,14 @@ import {
   ChartTooltipContent,
   ChartConfig,
 } from '@/components/ui/chart';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+  } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { mockCourses, mockGrades, mockNotifications, getAverage, mockStudents } from '@/lib/mock-data';
@@ -39,6 +48,27 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 const overallAverage = Math.round(studentGrades.reduce((acc, grade) => acc + getAverage(grade), 0) / studentGrades.length);
+
+const courseAverages = studentGrades.map(grade => {
+    const course = mockCourses.find(c => c.id === grade.courseId);
+    return {
+        name: course?.name || 'Curso',
+        average: getAverage(grade)
+    }
+});
+
+const bimesterGrades = studentGrades.reduce((acc, grade) => {
+    const courseName = mockCourses.find(c => c.id === grade.courseId)?.name || 'N/A';
+    if (!acc['Bim. 1']) acc['Bim. 1'] = [];
+    if (!acc['Bim. 2']) acc['Bim. 2'] = [];
+    if (!acc['Bim. 3']) acc['Bim. 3'] = [];
+    if (!acc['Bim. 4']) acc['Bim. 4'] = [];
+    acc['Bim. 1'].push({ course: courseName, grade: grade.bimestre1 });
+    acc['Bim. 2'].push({ course: courseName, grade: grade.bimestre2 });
+    acc['Bim. 3'].push({ course: courseName, grade: grade.bimestre3 });
+    acc['Bim. 4'].push({ course: courseName, grade: grade.bimestre4 });
+    return acc;
+}, {} as Record<string, {course: string, grade: number}[]>);
 
 export default function StudentDashboard() {
   return (
@@ -66,24 +96,46 @@ export default function StudentDashboard() {
               <CardTitle>Resumen de Rendimiento</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
-                <div className="flex items-center gap-4 rounded-lg border p-4">
-                  <div className='flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground'>
-                      <span className='text-xl font-bold'>{overallAverage}</span>
-                  </div>
-                  <div>
-                      <p className='font-bold'>Promedio General</p>
-                      <p className='text-sm text-muted-foreground'>Todas las materias</p>
-                  </div>
-                </div>
-                 <div className="flex items-center gap-4 rounded-lg border p-4">
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-full ${overallAverage >= 80 ? 'bg-green-500' : 'bg-yellow-500'} text-white`}>
-                      <CheckCircle className='h-6 w-6' />
-                  </div>
-                  <div>
-                      <p className='font-bold'>{overallAverage >= 60 ? 'Aprobado' : 'Reprobado'}</p>
-                      <p className='text-sm text-muted-foreground'>Estado del año escolar</p>
-                  </div>
-                </div>
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className='text-sm font-medium'>Promedio General</CardTitle>
+                    <CheckCircle className='h-4 w-4 text-muted-foreground' />
+                  </CardHeader>
+                  <CardContent>
+                      <div className='text-2xl font-bold'>{overallAverage}</div>
+                      <p className='text-xs text-muted-foreground mb-2'>Todas las materias</p>
+                      <Table>
+                        <TableBody>
+                            {courseAverages.map(ca => (
+                                <TableRow key={ca.name}>
+                                    <TableCell className='py-1'>{ca.name}</TableCell>
+                                    <TableCell className='py-1 text-right font-bold'>{ca.average}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                      </Table>
+                  </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className='text-sm font-medium'>Estado del Año</CardTitle>
+                        <Badge variant={overallAverage >= 60 ? 'default' : 'destructive'} className={overallAverage >= 60 ? 'bg-green-500' : ''}>{overallAverage >= 60 ? 'Aprobado' : 'Reprobado'}</Badge>
+                    </CardHeader>
+                    <CardContent>
+                        <div className='text-2xl font-bold'>{overallAverage >= 60 ? 'Aprobado' : 'Reprobado'}</div>
+                        <p className='text-xs text-muted-foreground mb-2'>Según promedio general</p>
+                         <Table>
+                            <TableBody>
+                                {Object.keys(bimesterGrades).map(bim => (
+                                    <TableRow key={bim}>
+                                        <TableCell className='py-1'>{bim}</TableCell>
+                                        <TableCell className='py-1 text-right font-bold'>{Math.round(bimesterGrades[bim].reduce((acc, g) => acc + g.grade, 0) / bimesterGrades[bim].length)}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                         </Table>
+                    </CardContent>
+                 </Card>
             </CardContent>
           </Card>
         {studentGrades.map((grade) => {
@@ -192,3 +244,5 @@ export default function StudentDashboard() {
     </div>
   );
 }
+
+    
