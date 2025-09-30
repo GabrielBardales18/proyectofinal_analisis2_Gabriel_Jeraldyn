@@ -4,16 +4,16 @@
 import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { mockConversations, mockUsers, User, mockTeachers, mockDirector, Conversation } from '@/lib/mock-data';
-import { SendHorizonal, PlusCircle } from 'lucide-react';
+import { SendHorizonal, PlusCircle, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import Link from 'next/link';
 
 const currentUserId = '1'; // Ana Martinez
 
@@ -45,7 +45,6 @@ export default function StudentMessagesPage() {
     const handleStartNewConversation = (recipientId: string, text: string) => {
         if(!recipientId || !text.trim()) return;
         
-        // Check if a conversation already exists
         const existingConversation = conversations.find(c => c.participants.includes(recipientId));
         if (existingConversation) {
             handleSendMessage(text, existingConversation.id);
@@ -77,40 +76,52 @@ export default function StudentMessagesPage() {
 
   return (
     <>
-    <Card className="h-[calc(100vh-10rem)]">
-      <CardContent className="grid grid-cols-1 md:grid-cols-3 h-full p-0">
+    <div className="grid grid-cols-1 md:grid-cols-3 h-[calc(100vh-10rem)] border rounded-lg bg-card text-card-foreground shadow-sm">
         <div className="col-span-1 border-r flex flex-col">
-           <div className="p-4 border-b flex justify-between items-center">
-                <h2 className="text-xl font-semibold tracking-tight">Conversaciones</h2>
-                 <Button size="icon" variant="ghost" onClick={() => setIsNewMessageDialogOpen(true)}>
-                    <PlusCircle className="h-6 w-6"/>
-                    <span className="sr-only">Nuevo Mensaje</span>
-                </Button>
+           <div className="p-4 border-b">
+                <div className="flex justify-between items-center mb-4">
+                    <h2 className="text-xl font-semibold tracking-tight">Mensajes</h2>
+                    <Button size="icon" variant="ghost" onClick={() => setIsNewMessageDialogOpen(true)}>
+                        <PlusCircle className="h-6 w-6"/>
+                        <span className="sr-only">Nuevo Mensaje</span>
+                    </Button>
+                </div>
+                 <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input placeholder="Buscar conversaciones..." className="pl-10"/>
+                </div>
             </div>
             <ScrollArea className="flex-1">
-                <div className="space-y-2 p-4">
+                <nav className="flex flex-col gap-1 p-2">
                     {conversations.map(conv => {
                         const otherUser = getOtherParticipant(conv.participants);
                         const lastMessage = conv.messages[conv.messages.length - 1];
                         return (
-                             <Button
+                             <Link
                                 key={conv.id}
-                                variant={selectedConversationId === conv.id ? "secondary" : "ghost"}
-                                className="w-full justify-start h-auto py-3 px-4"
-                                onClick={() => setSelectedConversationId(conv.id)}
+                                href="#"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    setSelectedConversationId(conv.id)
+                                }}
+                                className={cn(
+                                    "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-accent hover:text-accent-foreground",
+                                    selectedConversationId === conv.id && "bg-accent text-accent-foreground"
+                                )}
                             >
-                                <Avatar className="h-10 w-10 mr-4">
+                                <Avatar className="h-9 w-9">
                                     <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
                                     <AvatarFallback>{otherUser?.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
-                                <div className="text-left w-full overflow-hidden">
-                                    <p className="font-semibold truncate">{otherUser?.name}</p>
-                                    <p className="text-sm text-muted-foreground truncate">{lastMessage?.text}</p>
+                                <div className="flex-1 overflow-hidden">
+                                    <p className="font-semibold truncate text-foreground">{otherUser?.name}</p>
+                                    <p className="text-sm truncate">{lastMessage?.text}</p>
                                 </div>
-                            </Button>
+                                <span className="text-xs text-muted-foreground">{lastMessage?.timestamp}</span>
+                            </Link>
                         )
                     })}
-                </div>
+                </nav>
             </ScrollArea>
         </div>
 
@@ -147,8 +158,8 @@ export default function StudentMessagesPage() {
                                     "max-w-xs md:max-w-md rounded-lg px-4 py-2",
                                     msg.senderId === currentUserId ? "bg-primary text-primary-foreground" : "bg-muted"
                                 )}>
-                                    <p>{msg.text}</p>
-                                    <p className={cn("text-xs mt-1", msg.senderId === currentUserId ? "text-primary-foreground/70" : "text-muted-foreground/70")}>{msg.timestamp}</p>
+                                    <p className="text-sm">{msg.text}</p>
+                                    <p className={cn("text-xs mt-1 text-right", msg.senderId === currentUserId ? "text-primary-foreground/70" : "text-muted-foreground/70")}>{msg.timestamp}</p>
                                 </div>
                             </div>
                         ))}
@@ -181,8 +192,7 @@ export default function StudentMessagesPage() {
             </div>
           )}
         </div>
-      </CardContent>
-    </Card>
+    </div>
      <NewMessageDialog 
         isOpen={isNewMessageDialogOpen}
         onClose={() => setIsNewMessageDialogOpen(false)}
@@ -250,3 +260,5 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
     )
 
 }
+
+    
