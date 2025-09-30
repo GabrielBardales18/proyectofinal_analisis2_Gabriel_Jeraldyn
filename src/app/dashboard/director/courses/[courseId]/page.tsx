@@ -21,9 +21,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { mockCourses, mockGrades, mockStudents, getAverage, Grade } from '@/lib/mock-data';
-import { ArrowLeft, ClipboardCheck, PenSquare, User } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 
@@ -33,8 +33,9 @@ type GradeWithStudentInfo = Grade & {
     average: number;
 }
 
-export default function CourseDetailPage({ params }: { params: { courseId: string } }) {
-  const courseId = params.courseId;
+export default function CourseDetailPage() {
+  const params = useParams();
+  const courseId = params.courseId as string;
   const course = mockCourses.find(c => c.id === courseId);
 
   if (!course) {
