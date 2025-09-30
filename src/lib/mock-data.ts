@@ -78,6 +78,14 @@ export const mockStudents: Student[] = [
   { id: '3', name: 'Sofia Gomez', grade: '5to Grado' },
   { id: '4', name: 'Luis Hernandez', grade: '4to Grado' },
   { id: '5', name: 'Isabella Diaz', grade: '4to Grado' },
+  { id: 'S6', name: 'Mateo González', grade: 'Primer Grado' },
+  { id: 'S7', name: 'Valentina Pérez', grade: 'Primer Grado' },
+  { id: 'S8', name: 'Sebastián Ramírez', grade: 'Segundo Grado' },
+  { id: 'S9', name: 'Camila Torres', grade: 'Segundo Grado' },
+  { id: 'S10', name: 'Benjamín Flores', grade: 'Tercer Grado' },
+  { id: 'S11', name: 'Julieta Morales', grade: 'Tercer Grado' },
+  { id: 'S12', name: 'Daniel Castillo', grade: 'Sexto Grado' },
+  { id: 'S13', name: 'Victoria Cruz', grade: 'Sexto Grado' },
 ];
 
 export const mockTeachers: Teacher[] = [
@@ -125,16 +133,21 @@ export const teacherGradeAssignments: Record<string, string[]> = {
 
 // Helper function to get a teacher for a course based on grade assignments
 export const getTeacherForCourse = (courseId: string, studentGrade: string): string => {
+    // Check if the course is assigned to the grade
+    const coursesForGrade = gradeCourseAssignments[studentGrade] || [];
+    if (!coursesForGrade.includes(courseId)) {
+        return 'No asignado';
+    }
+
+    // Find which teacher is assigned to that grade
     for (const teacherId in teacherGradeAssignments) {
         const assignedGrades = teacherGradeAssignments[teacherId];
         if (assignedGrades.includes(studentGrade)) {
-            const coursesForGrade = gradeCourseAssignments[studentGrade] || [];
-            if(coursesForGrade.includes(courseId)) {
-                const teacher = mockTeachers.find(t => t.id === teacherId);
-                return teacher ? teacher.name : 'No asignado';
-            }
+            const teacher = mockTeachers.find(t => t.id === teacherId);
+            return teacher ? teacher.name : 'No asignado';
         }
     }
+    
     return 'No asignado';
 };
 
