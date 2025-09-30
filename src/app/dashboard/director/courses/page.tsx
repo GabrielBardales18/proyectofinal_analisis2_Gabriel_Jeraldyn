@@ -1,7 +1,7 @@
 
 'use client'
 
-import { BookOpen } from 'lucide-react';
+import { BookOpen, FileDown } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -28,9 +28,15 @@ export default function DirectorCoursesPage() {
   return (
     <div className="grid gap-6">
       <Card>
-        <CardHeader>
-            <CardTitle>Cursos</CardTitle>
-            <CardDescription>Explore los cursos y los estudiantes matriculados en cada uno.</CardDescription>
+        <CardHeader className="flex flex-row justify-between items-center">
+            <div>
+                <CardTitle>Cursos</CardTitle>
+                <CardDescription>Explore los cursos y los estudiantes matriculados en cada uno.</CardDescription>
+            </div>
+             <Button variant="outline">
+              <FileDown className="mr-2 h-4 w-4" />
+              Generar Reporte de Cursos
+            </Button>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {coursesWithStudentCount.map(course => (

@@ -19,14 +19,11 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getAverage, mockCourses, mockStudents, mockNotifications, calculateBimesterScore } from '@/lib/mock-data';
-import Link from 'next/link';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, PieChart, Pie, Cell, CartesianGrid } from 'recharts';
-import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
-import { useMemo, useContext, useState } from 'react';
+import { getAverage, mockCourses, mockStudents } from '@/lib/mock-data';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { ChartContainer, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
+import { useMemo, useContext } from 'react';
 import { GradesContext } from '@/context/GradesContext';
-import { Progress } from '@/components/ui/progress';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 const chartConfig = {
@@ -53,7 +50,6 @@ const chartConfig = {
 
 export default function TeacherDashboard() {
   const { grades } = useContext(GradesContext);
-  const [selectedCourseForReport, setSelectedCourseForReport] = useState<string>('');
 
   const combinedData = useMemo(() => grades.map((grade) => {
     const student = mockStudents.find((s) => s.id === grade.studentId);
@@ -61,11 +57,6 @@ export default function TeacherDashboard() {
     const average = getAverage(grade);
     
     return { ...grade, studentName: student?.name, courseName: course?.name, average };
-  }), [grades]);
-
-  const studentsPerCourse = useMemo(() => mockCourses.map(course => {
-    const studentCount = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId)).size;
-    return { id: course.id, name: course.name, studentCount };
   }), [grades]);
 
   const totalStudents = mockStudents.length;
@@ -188,75 +179,6 @@ export default function TeacherDashboard() {
             </CardContent>
         </Card>
       </div>
-
-       <Card>
-        <CardHeader>
-          <CardTitle>Generación de Informes</CardTitle>
-          <CardDescription>
-            Selecciona un curso para generar informes de rendimiento y asistencia.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-             <div className="lg:col-span-1">
-                <p className="text-sm font-medium mb-2">Seleccionar Curso</p>
-                <Select value={selectedCourseForReport} onValueChange={setSelectedCourseForReport}>
-                    <SelectTrigger id="courseReport">
-                        <SelectValue placeholder="Seleccione un curso" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {mockCourses.map(course => (
-                            <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-             </div>
-             <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Card className="flex flex-col justify-between">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-base">Reporte de Calificaciones</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Calificaciones detalladas de los estudiantes del curso.
-                    </p>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')} disabled={!selectedCourseForReport}>
-                        PDF
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')} disabled={!selectedCourseForReport}>
-                        Excel
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card className="flex flex-col justify-between">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-base">Reporte de Asistencia</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Registro de asistencia mensual para el curso seleccionado.
-                    </p>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')} disabled={!selectedCourseForReport}>
-                        PDF
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')} disabled={!selectedCourseForReport}>
-                        Excel
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-             </div>
-           </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
-
-
-    
-
-    

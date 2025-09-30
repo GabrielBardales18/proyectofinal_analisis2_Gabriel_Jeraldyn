@@ -54,6 +54,7 @@ export default function DirectorLayout({
     { href: '/dashboard/director/students', icon: <Users />, label: 'Gestionar Estudiantes', tooltip: 'Gestionar Estudiantes' },
     { href: '/dashboard/director/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
     { href: '/dashboard/director/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
+    { href: '/dashboard/director/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ]
 
   return (

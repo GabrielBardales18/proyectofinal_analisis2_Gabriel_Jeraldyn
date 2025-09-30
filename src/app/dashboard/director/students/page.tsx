@@ -1,7 +1,8 @@
+
 'use client'
 
 import { useState, useMemo } from 'react';
-import { PenSquare, PlusCircle, Search, Trash2, Users } from 'lucide-react';
+import { FileDown, PenSquare, PlusCircle, Search, Trash2 } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -101,10 +102,16 @@ export default function DirectorStudentsPage() {
                     <CardTitle>Gestionar Estudiantes</CardTitle>
                     <CardDescription>Añadir, editar o eliminar registros de estudiantes.</CardDescription>
                 </div>
-                <Button onClick={openCreateForm}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Añadir Estudiante
-                </Button>
+                 <div className='flex gap-2'>
+                    <Button onClick={openCreateForm}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Añadir Estudiante
+                    </Button>
+                     <Button variant="outline">
+                        <FileDown className="mr-2 h-4 w-4" />
+                        Generar Reporte
+                    </Button>
+                </div>
             </div>
           </CardHeader>
           <CardContent>

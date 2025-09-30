@@ -7,7 +7,6 @@ import {
   Bell,
   BookOpen,
   ChevronDown,
-  ClipboardCheck,
   GraduationCap,
   Home,
   LogOut,
@@ -54,6 +53,7 @@ export default function TeacherLayout({
     { href: '/dashboard/teacher/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes y Asistencia' },
     { href: '/dashboard/teacher/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
     { href: '/dashboard/teacher/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
+    { href: '/dashboard/teacher/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ]
 
   return (
