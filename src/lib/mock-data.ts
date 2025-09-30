@@ -126,11 +126,19 @@ export const mockConversations: Conversation[] = [
         messages: [
             { id: 'MSG4', senderId: '2', text: 'Sra. Garcia, ¿podría revisar mi proyecto de ciencias?', timestamp: 'hace 3 horas' },
         ],
+    },
+     {
+        id: 'CONV4',
+        participants: ['D1', 'T1'], // Director y Sr. Juan Perez
+        messages: [
+            { id: 'MSG5', senderId: 'D1', text: 'Juan, necesito el reporte de notas de 5to grado para mañana.', timestamp: 'hace 5 horas' },
+             { id: 'MSG6', senderId: 'T1', text: 'Entendido, Director. Lo tendrá a primera hora.', timestamp: 'hace 4 horas' },
+        ],
     }
 ]
 
-// Ponderación: Actividades 30%, Parcial 30%, Examen Final 40%
+// Ponderación: Actividades 70%, Parcial 10%, Examen Final 20%
 export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
-    const weightedSum = (grade.actividades * 0.3) + (grade.parcial * 0.3) + (grade.examenFinal * 0.4);
+    const weightedSum = (grade.actividades * 0.7) + (grade.parcial * 0.1) + (grade.examenFinal * 0.2);
     return Math.round(weightedSum) || 0;
 }
