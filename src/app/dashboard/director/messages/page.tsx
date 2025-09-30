@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,7 @@ export default function DirectorMessagesPage() {
     const [conversations, setConversations] = useState(mockConversations.filter(c => c.participants.includes(currentUserId)));
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(conversations[0]?.id || null);
     const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
     
     const selectedConversation = conversations.find(c => c.id === selectedConversationId);
 
@@ -75,6 +76,14 @@ export default function DirectorMessagesPage() {
         return mockUsers.find(u => u.id === otherId);
     }
 
+    const filteredConversations = useMemo(() => {
+        if (!searchTerm) return conversations;
+        return conversations.filter(conv => {
+            const otherUser = getOtherParticipant(conv.participants);
+            return otherUser?.name.toLowerCase().includes(searchTerm.toLowerCase());
+        });
+    }, [conversations, searchTerm]);
+
   return (
     <>
     <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] h-[calc(100vh-10rem)]">
@@ -83,7 +92,12 @@ export default function DirectorMessagesPage() {
                 <h2 className="text-xl font-semibold tracking-tight mb-4">Bandeja de Entrada</h2>
                  <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input placeholder="Buscar conversaciones..." className="pl-10 bg-background"/>
+                    <Input 
+                        placeholder="Buscar conversaciones..." 
+                        className="pl-10 bg-background"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
                 </div>
             </div>
             <div className="p-4">
@@ -94,7 +108,7 @@ export default function DirectorMessagesPage() {
             </div>
             <ScrollArea className="flex-1">
                 <nav className="flex flex-col gap-1 p-2">
-                    {conversations.map(conv => {
+                    {filteredConversations.map(conv => {
                         const otherUser = getOtherParticipant(conv.participants);
                         const lastMessage = conv.messages[conv.messages.length - 1];
                         return (
