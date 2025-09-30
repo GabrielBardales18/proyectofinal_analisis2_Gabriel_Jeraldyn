@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UserPlus, User, FileText, GraduationCap } from 'lucide-react';
+import { UserPlus, User, FileText, GraduationCap, File, Sheet } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -21,9 +21,28 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { StudentsContext } from '@/context/StudentsContext';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { allGrades } from '@/lib/mock-data';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+
+declare module 'jspdf' {
+  interface jsPDF {
+    autoTable: (options: any) => jsPDF;
+  }
+}
+
 
 export default function EnrollPage() {
-  const { addStudent } = useContext(StudentsContext);
+  const { students, addStudent } = useContext(StudentsContext);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -37,15 +56,60 @@ export default function EnrollPage() {
       (e.target as HTMLFormElement).reset();
     }
   };
+  
+  const studentsByGrade = useMemo(() => {
+    return allGrades.reduce((acc, grade) => {
+      acc[grade] = students.filter(s => s.grade === grade);
+      return acc;
+    }, {} as Record<string, typeof students>);
+  }, [students]);
+
+  const handleExportPDF = () => {
+    const doc = new jsPDF();
+    doc.text("Reporte de Estudiantes Inscritos", 14, 16);
+    doc.autoTable({
+      startY: 20,
+      head: [['ID', 'Nombre', 'Grado', 'Email', 'Estado']],
+      body: students.map(student => [student.id, student.name, student.grade, student.email, student.status]),
+    });
+    doc.save('reporte_estudiantes_inscritos.pdf');
+  };
+
+  const handleExportExcel = () => {
+    const worksheet = XLSX.utils.json_to_sheet(students.map(student => ({
+      ID: student.id,
+      Nombre: student.name,
+      Grado: student.grade,
+      Email: student.email,
+      Estado: student.status,
+    })));
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Estudiantes');
+    XLSX.writeFile(workbook, 'reporte_estudiantes_inscritos.xlsx');
+  };
 
   return (
-    <div className="grid place-items-center">
-      <Card className="w-full max-w-2xl">
+    <div className="grid gap-6">
+      <Card>
         <CardHeader>
-          <CardTitle>Inscribir Nuevo Alumno</CardTitle>
-          <CardDescription>
-            Complete el formulario para registrar a un nuevo alumno en la escuela.
-          </CardDescription>
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+              <div>
+                  <CardTitle>Inscribir Nuevo Alumno</CardTitle>
+                  <CardDescription>
+                    Complete el formulario para registrar a un nuevo alumno en la escuela.
+                  </CardDescription>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={handleExportPDF}>
+                  <File className="mr-2 h-4 w-4" />
+                  Exportar a PDF
+                </Button>
+                <Button variant="outline" onClick={handleExportExcel}>
+                  <Sheet className="mr-2 h-4 w-4" />
+                  Exportar a Excel
+                </Button>
+              </div>
+          </div>
         </CardHeader>
         <CardContent>
           <form className="space-y-6" onSubmit={handleSubmit}>
@@ -98,6 +162,38 @@ export default function EnrollPage() {
           </form>
         </CardContent>
       </Card>
+      
+      <div className="grid gap-6">
+        {allGrades.map(grade => (
+            <Card key={grade}>
+                <CardHeader>
+                    <CardTitle>{grade}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {studentsByGrade[grade] && studentsByGrade[grade].length > 0 ? (
+                      <Table>
+                          <TableHeader>
+                              <TableRow>
+                                  <TableHead>Nombre del Estudiante</TableHead>
+                                  <TableHead>Correo Generado</TableHead>
+                              </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                              {studentsByGrade[grade].map(student => (
+                                  <TableRow key={student.id}>
+                                      <TableCell className="font-medium">{student.name}</TableCell>
+                                      <TableCell>{student.email}</TableCell>
+                                  </TableRow>
+                              ))}
+                          </TableBody>
+                      </Table>
+                  ) : (
+                      <p className="text-muted-foreground text-sm">No hay estudiantes inscritos en este grado.</p>
+                  )}
+                </CardContent>
+            </Card>
+        ))}
+      </div>
     </div>
   );
 }
