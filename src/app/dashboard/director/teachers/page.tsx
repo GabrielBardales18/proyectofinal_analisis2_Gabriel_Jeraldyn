@@ -120,6 +120,7 @@ export default function DirectorTeachersPage() {
           onClose={closeAssignmentForm}
           teacher={selectedTeacher}
           assignments={assignments[selectedTeacher.id] || []}
+          allAssignments={assignments}
           onSave={handleUpdateAssignments}
         />
       )}
@@ -132,12 +133,14 @@ function AssignmentForm({
   onClose,
   teacher,
   assignments,
+  allAssignments,
   onSave,
 }: {
   isOpen: boolean;
   onClose: () => void;
   teacher: Teacher;
   assignments: string[];
+  allAssignments: Record<string, string[]>;
   onSave: (teacherId: string, gradeNames: string[]) => void;
 }) {
   const [currentAssignments, setCurrentAssignments] = useState(assignments);
@@ -159,8 +162,17 @@ function AssignmentForm({
     onClose();
   };
   
-  const assignedGrades = currentAssignments;
-  const availableGrades = allGrades.filter(grade => !currentAssignments.includes(grade));
+  const assignedGradesInSchool = useMemo(() => {
+    return Object.entries(allAssignments).reduce<string[]>((acc, [teacherId, grades]) => {
+      // Exclude grades assigned to the current teacher being edited
+      if (teacherId !== teacher.id) {
+        acc.push(...grades);
+      }
+      return acc;
+    }, []);
+  }, [allAssignments, teacher.id]);
+
+  const availableGrades = allGrades.filter(grade => !assignedGradesInSchool.includes(grade) || currentAssignments.includes(grade));
 
 
   return (
@@ -181,14 +193,14 @@ function AssignmentForm({
                   <SelectValue placeholder="Seleccionar un grado" />
                 </SelectTrigger>
                 <SelectContent>
-                  {availableGrades.map(grade => (
+                  {availableGrades.filter(g => !currentAssignments.includes(g)).map(grade => (
                     <SelectItem key={grade} value={grade}>
                       {grade}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <Button onClick={handleAddGrade}>
+              <Button onClick={handleAddGrade} disabled={!selectedGrade}>
                 <PlusCircle className="h-4 w-4" />
                 <span className="sr-only">Añadir</span>
               </Button>
@@ -197,8 +209,8 @@ function AssignmentForm({
           <div className="space-y-2">
             <Label>Grados asignados</Label>
             <div className="space-y-2 rounded-md border p-2">
-                {assignedGrades.length > 0 ? (
-                    assignedGrades.map(grade => (
+                {currentAssignments.length > 0 ? (
+                    currentAssignments.map(grade => (
                         <div key={grade} className="flex items-center justify-between">
                             <span>{grade}</span>
                             <Button variant="ghost" size="icon" onClick={() => handleRemoveGrade(grade)}>
