@@ -14,6 +14,21 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+
+declare module 'jspdf' {
+  interface jsPDF {
+    autoTable: (options: any) => jsPDF;
+  }
+}
 
 export default function DirectorCoursesPage() {
 
@@ -25,6 +40,35 @@ export default function DirectorCoursesPage() {
     }
   });
 
+  const handleExportPDF = () => {
+    const doc = new jsPDF();
+    doc.text("Reporte de Cursos", 14, 16);
+    doc.autoTable({
+      startY: 20,
+      head: [['ID', 'Nombre del Curso', 'Profesor', 'Estudiantes Matriculados']],
+      body: coursesWithStudentCount.map(course => [
+        course.id,
+        course.name,
+        course.teacher,
+        course.studentCount,
+      ]),
+    });
+    doc.save('reporte_cursos.pdf');
+  };
+
+  const handleExportExcel = () => {
+    const worksheet = XLSX.utils.json_to_sheet(coursesWithStudentCount.map(course => ({
+      ID: course.id,
+      'Nombre del Curso': course.name,
+      Profesor: course.teacher,
+      'Estudiantes Matriculados': course.studentCount,
+    })));
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Cursos');
+    XLSX.writeFile(workbook, 'reporte_cursos.xlsx');
+  };
+
+
   return (
     <div className="grid gap-6">
       <Card>
@@ -33,10 +77,18 @@ export default function DirectorCoursesPage() {
                 <CardTitle>Cursos</CardTitle>
                 <CardDescription>Explore los cursos y los estudiantes matriculados en cada uno.</CardDescription>
             </div>
-             <Button variant="outline">
-              <FileDown className="mr-2 h-4 w-4" />
-              Generar Reporte de Cursos
-            </Button>
+             <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <FileDown className="mr-2 h-4 w-4" />
+                  Generar Reporte de Cursos
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={handleExportPDF}>Exportar a PDF</DropdownMenuItem>
+                <DropdownMenuItem onClick={handleExportExcel}>Exportar a Excel</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {coursesWithStudentCount.map(course => (

@@ -37,7 +37,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import Link from 'next/link';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+
+declare module 'jspdf' {
+  interface jsPDF {
+    autoTable: (options: any) => jsPDF;
+  }
+}
 
 export default function DirectorStudentsPage() {
     const [students, setStudents] = useState<Student[]>(mockStudents);
@@ -93,6 +107,24 @@ export default function DirectorStudentsPage() {
         return filtered;
     }, [students, nameFilter, courseFilter]);
 
+    const handleExportPDF = () => {
+        const doc = new jsPDF();
+        doc.text("Reporte de Estudiantes", 14, 16);
+        doc.autoTable({
+        startY: 20,
+        head: [['ID', 'Nombre', 'Grado']],
+        body: filteredStudents.map(student => [student.id, student.name, student.grade]),
+        });
+        doc.save('reporte_estudiantes.pdf');
+    };
+
+    const handleExportExcel = () => {
+        const worksheet = XLSX.utils.json_to_sheet(filteredStudents);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Estudiantes');
+        XLSX.writeFile(workbook, 'reporte_estudiantes.xlsx');
+    };
+
 
   return (
     <div className="grid gap-6">
@@ -108,10 +140,18 @@ export default function DirectorStudentsPage() {
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Añadir Estudiante
                     </Button>
-                     <Button variant="outline">
-                        <FileDown className="mr-2 h-4 w-4" />
-                        Generar Reporte
-                    </Button>
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline">
+                            <FileDown className="mr-2 h-4 w-4" />
+                            Generar Reporte
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem onClick={handleExportPDF}>Exportar a PDF</DropdownMenuItem>
+                            <DropdownMenuItem onClick={handleExportExcel}>Exportar a Excel</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             </div>
           </CardHeader>

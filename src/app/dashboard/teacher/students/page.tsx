@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { mockCourses, mockGrades, mockStudents, AttendanceRecord, AttendanceStatus } from '@/lib/mock-data';
+import { mockCourses, mockGrades, mockStudents, AttendanceStatus, Student } from '@/lib/mock-data';
 import { Calendar as CalendarIcon, Save, CheckCheck, FileDown } from 'lucide-react';
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -37,6 +37,21 @@ import { format } from "date-fns"
 import { es } from 'date-fns/locale'
 import { useSearchParams } from 'next/navigation';
 import { AttendanceContext } from '@/context/AttendanceContext';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+
+declare module 'jspdf' {
+  interface jsPDF {
+    autoTable: (options: any) => jsPDF;
+  }
+}
 
 const currentTeacherName = 'Sr. Juan Perez';
 
@@ -47,11 +62,10 @@ export default function TeacherStudentsPage() {
 
     const [selectedCourse, setSelectedCourse] = useState(courseIdFromQuery || (teacherCourses.length > 0 ? teacherCourses[0].id : ''));
     const [date, setDate] = useState<Date>(new Date());
-    const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
     
     const { dailyAttendances, saveAttendance } = useContext(AttendanceContext);
 
-    const studentsInCourse = useMemo(() => {
+    const studentsInCourse: Student[] = useMemo(() => {
         if (!selectedCourse) return [];
         const studentIdsInCourse = new Set(
             mockGrades
@@ -61,42 +75,42 @@ export default function TeacherStudentsPage() {
         return mockStudents.filter(student => studentIdsInCourse.has(student.id));
     }, [selectedCourse]);
 
-    useEffect(() => {
-        if (courseIdFromQuery) {
-            setSelectedCourse(courseIdFromQuery);
-        }
-    }, [courseIdFromQuery]);
-    
-    useEffect(() => {
-        if (!selectedCourse || !date) return;
-
+    const attendanceRecords = useMemo(() => {
         const dateString = format(date, 'yyyy-MM-dd');
         const todaysAttendance = dailyAttendances.find(
             att => att.courseId === selectedCourse && att.date === dateString
         );
 
         if (todaysAttendance) {
-            setAttendanceRecords(todaysAttendance.records);
-        } else {
-            // If no record found for the day, initialize with all students present
-            const initialRecords = studentsInCourse.map(student => ({
-                studentId: student.id,
-                status: 'presente' as AttendanceStatus,
-            }));
-            setAttendanceRecords(initialRecords);
+            return todaysAttendance.records;
         }
-
+        
+        return studentsInCourse.map(student => ({
+            studentId: student.id,
+            status: 'presente' as AttendanceStatus,
+        }));
     }, [selectedCourse, date, studentsInCourse, dailyAttendances]);
+
+    const [currentAttendance, setCurrentAttendance] = useState(attendanceRecords);
+
+    useEffect(() => {
+        setCurrentAttendance(attendanceRecords);
+    }, [attendanceRecords]);
+
+    useEffect(() => {
+        if (courseIdFromQuery) {
+            setSelectedCourse(courseIdFromQuery);
+        }
+    }, [courseIdFromQuery]);
     
     const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
-        setAttendanceRecords(prev => {
+        setCurrentAttendance(prev => {
             const existingRecord = prev.find(att => att.studentId === studentId);
             if (existingRecord) {
                 return prev.map(att => 
                     att.studentId === studentId ? { ...att, status } : att
                 );
             }
-            // This case should ideally not be hit if initialized correctly
             return [...prev, { studentId, status }];
         });
     };
@@ -106,7 +120,7 @@ export default function TeacherStudentsPage() {
     }
 
     const handleMarkAllPresent = () => {
-        setAttendanceRecords(studentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
+        setCurrentAttendance(studentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
     }
 
     const handleSaveAttendance = () => {
@@ -115,9 +129,54 @@ export default function TeacherStudentsPage() {
         saveAttendance({
             courseId: selectedCourse,
             date: format(date, "yyyy-MM-dd"),
-            records: attendanceRecords,
+            records: currentAttendance,
         });
         alert('Asistencia guardada exitosamente');
+    };
+
+    const handleExportPDF = () => {
+        if (!selectedCourse || !date) return;
+        const doc = new jsPDF();
+        const courseName = teacherCourses.find(c => c.id === selectedCourse)?.name;
+
+        doc.text(`Reporte de Asistencia`, 14, 16);
+        doc.text(`Curso: ${courseName}`, 14, 22);
+        doc.text(`Fecha: ${format(date, "PPP", { locale: es })}`, 14, 28);
+        
+        const tableData = currentAttendance.map(record => {
+            const student = studentsInCourse.find(s => s.id === record.studentId);
+            return [
+                student?.name || 'Desconocido',
+                student?.grade || '',
+                record.status,
+            ];
+        });
+
+        doc.autoTable({
+            startY: 35,
+            head: [['Estudiante', 'Grado', 'Estado']],
+            body: tableData,
+        });
+        doc.save(`asistencia_${courseName}_${format(date, "yyyy-MM-dd")}.pdf`);
+    };
+
+    const handleExportExcel = () => {
+         if (!selectedCourse || !date) return;
+        const courseName = teacherCourses.find(c => c.id === selectedCourse)?.name;
+        
+        const excelData = currentAttendance.map(record => {
+            const student = studentsInCourse.find(s => s.id === record.studentId);
+            return {
+                Estudiante: student?.name || 'Desconocido',
+                Grado: student?.grade || '',
+                Estado: record.status,
+            };
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(excelData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Asistencia');
+        XLSX.writeFile(workbook, `asistencia_${courseName}_${format(date, "yyyy-MM-dd")}.xlsx`);
     };
 
     return (
@@ -130,10 +189,18 @@ export default function TeacherStudentsPage() {
                             Selecciona un curso y una fecha para registrar o consultar la asistencia.
                         </CardDescription>
                     </div>
-                     <Button variant="outline">
-                        <FileDown className="mr-2 h-4 w-4" />
-                        Generar Reporte de Asistencia
-                    </Button>
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline">
+                            <FileDown className="mr-2 h-4 w-4" />
+                            Generar Reporte de Asistencia
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem onClick={handleExportPDF} disabled={studentsInCourse.length === 0}>Exportar a PDF</DropdownMenuItem>
+                            <DropdownMenuItem onClick={handleExportExcel} disabled={studentsInCourse.length === 0}>Exportar a Excel</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </CardHeader>
                 <CardContent>
                     <div className="mb-6 flex flex-col sm:flex-row gap-4">
@@ -197,7 +264,7 @@ export default function TeacherStudentsPage() {
                                             <TableCell>{student.grade}</TableCell>
                                             <TableCell className="text-right">
                                                 <Select 
-                                                    value={attendanceRecords.find(a => a.studentId === student.id)?.status || 'presente'}
+                                                    value={currentAttendance.find(a => a.studentId === student.id)?.status || 'presente'}
                                                     onValueChange={(status) => handleStatusChange(student.id, status as AttendanceStatus)}
                                                 >
                                                     <SelectTrigger>
