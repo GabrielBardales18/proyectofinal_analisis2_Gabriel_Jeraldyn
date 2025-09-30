@@ -47,6 +47,8 @@ const categoryColors = {
   actividad: 'bg-yellow-100 text-yellow-800',
 };
 
+const currentDirectorId = 'D1';
+
 export default function DirectorCalendarPage() {
   const { events, addEvent, updateEvent, deleteEvent } = useContext(CalendarContext);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
@@ -56,7 +58,7 @@ export default function DirectorCalendarPage() {
 
   const handleAddEvent = (event: Omit<CalendarEvent, 'id'>) => {
     try {
-      addEvent(event);
+      addEvent(event, currentDirectorId);
       setIsFormOpen(false);
       toast({
         title: 'Éxito',

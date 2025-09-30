@@ -22,6 +22,8 @@ import { es } from 'date-fns/locale';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 
+const currentDirectorId = 'D1';
+
 export default function DirectorNotificationsPage() {
   const { notifications, addNotification } = useContext(NotificationsContext);
   const [recipientType, setRecipientType] = useState<'all' | 'course' | 'teacher'>('all');
@@ -45,6 +47,7 @@ export default function DirectorNotificationsPage() {
       addNotification({
         title,
         description,
+        senderId: currentDirectorId,
         recipient: {
           type: recipientType,
           id: recipientId,

@@ -9,7 +9,7 @@ import { es } from 'date-fns/locale';
 
 interface CalendarContextType {
     events: CalendarEvent[];
-    addEvent: (newEvent: Omit<CalendarEvent, 'id'>) => void;
+    addEvent: (newEvent: Omit<CalendarEvent, 'id'>, senderId: string) => void;
     updateEvent: (updatedEvent: CalendarEvent) => void;
     deleteEvent: (eventId: string) => void;
 }
@@ -25,7 +25,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     const [events, setEvents] = useState<CalendarEvent[]>(mockCalendarEvents);
     const { addNotification } = useContext(NotificationsContext);
 
-    const addEvent = (newEventData: Omit<CalendarEvent, 'id'>) => {
+    const addEvent = (newEventData: Omit<CalendarEvent, 'id'>, senderId: string) => {
         const newEvent: CalendarEvent = {
             ...newEventData,
             id: `E${Date.now()}`,
@@ -36,6 +36,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         addNotification({
             title: `Nuevo Evento: ${newEvent.title}`,
             description: `Se ha agregado un nuevo evento para el ${format(newEvent.date, "PPP", { locale: es })}.`,
+            senderId: senderId,
             recipient: {
                 type: 'all',
                 id: 'all',

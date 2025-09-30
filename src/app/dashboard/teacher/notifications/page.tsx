@@ -14,12 +14,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { mockCourses, teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
+import { mockCourses, teacherGradeAssignments, gradeCourseAssignments, mockUsers } from '@/lib/mock-data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 const currentTeacherId = 'T1';
 
@@ -64,6 +65,7 @@ export default function NotificationsPage() {
             addNotification({
                 title,
                 description,
+                senderId: currentTeacherId,
                 recipient: { type: 'course', id: courseId },
                 date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
             });
@@ -83,6 +85,11 @@ export default function NotificationsPage() {
             });
         }
     };
+    
+    const getSenderRole = (senderId: string) => {
+        const user = mockUsers.find(u => u.id === senderId);
+        return user?.role;
+    }
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">
@@ -95,9 +102,14 @@ export default function NotificationsPage() {
         </CardHeader>
         <CardContent>
           <ul className="space-y-4">
-            {relevantNotifications.map((notification) => (
+            {relevantNotifications.map((notification) => {
+              const senderRole = getSenderRole(notification.senderId);
+              return (
               <li key={notification.id} className="flex items-start gap-4 rounded-lg border bg-card p-4 text-card-foreground shadow-sm">
-                <div className="mt-1 rounded-full bg-primary p-2 text-primary-foreground">
+                <div className={cn(
+                    "mt-1 rounded-full p-2 text-primary-foreground",
+                    senderRole === 'director' ? 'bg-secondary text-secondary-foreground' : 'bg-primary'
+                )}>
                   <Bell className="h-5 w-5" />
                 </div>
                 <div>
@@ -110,7 +122,7 @@ export default function NotificationsPage() {
                   </p>
                 </div>
               </li>
-            ))}
+            )})}
           </ul>
         </CardContent>
       </Card>
