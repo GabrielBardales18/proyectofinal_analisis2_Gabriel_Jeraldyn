@@ -4,6 +4,9 @@ export interface Student {
   id: string;
   name: string;
   grade: string;
+  status: 'active' | 'inactive';
+  email: string;
+  password?: string; // Should be handled securely in a real app
 }
 
 export interface Course {
@@ -50,8 +53,10 @@ export interface DailyAttendance {
 export interface User {
     id: string;
     name: string;
-    role: 'director' | 'teacher' | 'student';
-    avatar: string;
+    role: 'admin' | 'director' | 'teacher' | 'student';
+    avatar?: string;
+    email: string;
+    password?: string;
 }
 
 export interface Teacher extends User {
@@ -73,33 +78,37 @@ export interface Conversation {
 
 
 export const mockStudents: Student[] = [
-  { id: '1', name: 'Ana Martinez', grade: '5to Grado' },
-  { id: '2', name: 'Carlos Rodriguez', grade: '5to Grado' },
-  { id: '3', name: 'Sofia Gomez', grade: '5to Grado' },
-  { id: '4', name: 'Luis Hernandez', grade: '4to Grado' },
-  { id: '5', name: 'Isabella Diaz', grade: '4to Grado' },
-  { id: 'S6', name: 'Mateo González', grade: 'Primer Grado' },
-  { id: 'S7', name: 'Valentina Pérez', grade: 'Primer Grado' },
-  { id: 'S8', name: 'Sebastián Ramírez', grade: 'Segundo Grado' },
-  { id: 'S9', name: 'Camila Torres', grade: 'Segundo Grado' },
-  { id: 'S10', name: 'Benjamín Flores', grade: 'Tercer Grado' },
-  { id: 'S11', name: 'Julieta Morales', grade: 'Tercer Grado' },
-  { id: 'S12', name: 'Daniel Castillo', grade: 'Sexto Grado' },
-  { id: 'S13', name: 'Victoria Cruz', grade: 'Sexto Grado' },
+  { id: '1', name: 'Ana Martinez', grade: '5to Grado', status: 'active', email: 'ana.martinez@email.com', password: 'password123' },
+  { id: '2', name: 'Carlos Rodriguez', grade: '5to Grado', status: 'active', email: 'carlos.rodriguez@email.com', password: 'password123' },
+  { id: '3', name: 'Sofia Gomez', grade: '5to Grado', status: 'active', email: 'sofia.gomez@email.com', password: 'password123' },
+  { id: '4', name: 'Luis Hernandez', grade: '4to Grado', status: 'active', email: 'luis.hernandez@email.com', password: 'password123' },
+  { id: '5', name: 'Isabella Diaz', grade: '4to Grado', status: 'active', email: 'isabella.diaz@email.com', password: 'password123' },
+  { id: 'S6', name: 'Mateo González', grade: 'Primer Grado', status: 'inactive', email: 'mateo.gonzalez@email.com', password: 'password123' },
+  { id: 'S7', name: 'Valentina Pérez', grade: 'Primer Grado', status: 'active', email: 'valentina.perez@email.com', password: 'password123' },
+  { id: 'S8', name: 'Sebastián Ramírez', grade: 'Segundo Grado', status: 'inactive', email: 'sebastian.ramirez@email.com', password: 'password123' },
+  { id: 'S9', name: 'Camila Torres', grade: 'Segundo Grado', status: 'active', email: 'camila.torres@email.com', password: 'password123' },
+  { id: 'S10', name: 'Benjamín Flores', grade: 'Tercer Grado', status: 'active', email: 'benjamin.flores@email.com', password: 'password123' },
+  { id: 'S11', name: 'Julieta Morales', grade: 'Tercer Grado', status: 'active', email: 'julieta.morales@email.com', password: 'password123' },
+  { id: 'S12', name: 'Daniel Castillo', grade: 'Sexto Grado', status: 'active', email: 'daniel.castillo@email.com', password: 'password123' },
+  { id: 'S13', name: 'Victoria Cruz', grade: 'Sexto Grado', status: 'inactive', email: 'victoria.cruz@email.com', password: 'password123' },
 ];
 
 export const mockTeachers: Teacher[] = [
-    { id: 'T1', name: 'Sr. Juan Perez', role: 'teacher', avatar: '/avatars/teacher.png' },
-    { id: 'T2', name: 'Sra. Maria Garcia', role: 'teacher', avatar: '/avatars/teacher.png' },
-    { id: 'T3', name: 'Sra. Laura Morales', role: 'teacher', avatar: '/avatars/teacher.png' },
+    { id: 'T1', name: 'Sr. Juan Perez', role: 'teacher', avatar: '/avatars/teacher.png', email: 'juan.perez@email.com', password: 'password123' },
+    { id: 'T2', name: 'Sra. Maria Garcia', role: 'teacher', avatar: '/avatars/teacher.png', email: 'maria.garcia@email.com', password: 'password123' },
+    { id: 'T3', name: 'Sra. Laura Morales', role: 'teacher', avatar: '/avatars/teacher.png', email: 'laura.morales@email.com', password: 'password123' },
 ];
 
-export const mockDirector = { id: 'D1', name: 'Director', role: 'director' as const };
+export const mockDirector: User = { id: 'D1', name: 'Director', role: 'director', email: 'director@email.com', password: 'password123' };
+
+export const mockAdmin: User = { id: 'A1', name: 'Admin', role: 'admin', email: 'admin@escolares.com', password: 'Admin123!' };
+
 
 export const mockUsers: User[] = [
     ...mockStudents.map(s => ({...s, role: 'student' as const, avatar: '/avatars/student.png' })),
     ...mockTeachers,
     { ...mockDirector, avatar: '/avatars/director.png' },
+    mockAdmin,
 ];
 
 

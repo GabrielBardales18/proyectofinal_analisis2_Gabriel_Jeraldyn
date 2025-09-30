@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { GraduationCap, Lock, Mail } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -16,10 +17,25 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+// Hardcoded admin credentials
+const ADMIN_EMAIL = 'admin@escolares.com';
+const ADMIN_PASS = 'Admin123!';
+
 export default function LoginPage() {
   const [role, setRole] = useState('teacher');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const router = useRouter();
 
-  const dashboardUrl = `/dashboard/${role}`;
+  const handleLogin = () => {
+    // Check for admin credentials first
+    if (email === ADMIN_EMAIL && password === ADMIN_PASS) {
+      router.push('/dashboard/admin/users');
+    } else {
+      const dashboardUrl = `/dashboard/${role}`;
+      router.push(dashboardUrl);
+    }
+  };
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -42,47 +58,50 @@ export default function LoginPage() {
               <TabsTrigger value="teacher">Profesor</TabsTrigger>
               <TabsTrigger value="student">Estudiante</TabsTrigger>
             </TabsList>
-            <TabsContent value="director">
-              <LoginForm url={dashboardUrl} />
-            </TabsContent>
-            <TabsContent value="teacher">
-              <LoginForm url={dashboardUrl} />
-            </TabsContent>
-            <TabsContent value="student">
-              <LoginForm url={dashboardUrl} />
-            </TabsContent>
+            <div className="pt-4">
+               <form onSubmit={(e) => { e.preventDefault(); handleLogin(); }} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email">Correo electrónico</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                      id="email" 
+                      type="email" 
+                      placeholder="m@example.com" 
+                      required 
+                      className="pl-10" 
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password">Contraseña</Label>
+                    <Link href="#" className="text-sm text-primary underline-offset-4 hover:underline">
+                      ¿Olvidaste tu contraseña?
+                    </Link>
+                  </div>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                      id="password" 
+                      type="password" 
+                      required 
+                      className="pl-10" 
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
+                  Iniciar sesión
+                </Button>
+              </form>
+            </div>
           </Tabs>
         </CardContent>
       </Card>
     </main>
-  );
-}
-
-function LoginForm({ url }: { url: string }) {
-  return (
-    <form className="space-y-4 pt-4">
-      <div className="space-y-2">
-        <Label htmlFor="email">Correo electrónico</Label>
-        <div className="relative">
-          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input id="email" type="email" placeholder="m@example.com" required className="pl-10" />
-        </div>
-      </div>
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="password">Contraseña</Label>
-          <Link href="#" className="text-sm text-primary underline-offset-4 hover:underline">
-            ¿Olvidaste tu contraseña?
-          </Link>
-        </div>
-        <div className="relative">
-          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input id="password" type="password" required className="pl-10" />
-        </div>
-      </div>
-      <Button asChild className="w-full bg-primary hover:bg-primary/90">
-        <Link href={url}>Iniciar sesión</Link>
-      </Button>
-    </form>
   );
 }
