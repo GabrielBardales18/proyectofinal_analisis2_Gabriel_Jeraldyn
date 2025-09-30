@@ -32,7 +32,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
-import { ChartContainer, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
 
 const chartConfig = {
   students: {
@@ -42,6 +42,10 @@ const chartConfig = {
   average: {
     label: 'Promedio',
     color: 'hsl(var(--chart-2))',
+  },
+  studentCount: {
+    label: 'Estudiantes',
+    color: 'hsl(var(--chart-1))',
   },
 } satisfies ChartConfig;
 
@@ -61,7 +65,7 @@ export default function TeacherDashboard() {
 
   const studentsPerCourse = mockCourses.map(course => {
     const studentCount = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId)).size;
-    return { id: course.id, name: course.name, students: studentCount };
+    return { id: course.id, name: course.name, studentCount };
   });
 
   const courseAverages = mockCourses.map(course => {
@@ -89,7 +93,7 @@ export default function TeacherDashboard() {
                         <XAxis dataKey="name" hide />
                         <YAxis hide domain={[0, 'dataMax + 2']}/>
                         <ChartTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
-                        <Bar dataKey="students" fill="var(--color-students)" radius={2} />
+                        <Bar dataKey="studentCount" fill="var(--color-studentCount)" radius={2} />
                     </BarChart>
                 </ResponsiveContainer>
              </ChartContainer>
@@ -271,6 +275,8 @@ export default function TeacherDashboard() {
     </div>
   );
 }
+
+    
 
     
 
