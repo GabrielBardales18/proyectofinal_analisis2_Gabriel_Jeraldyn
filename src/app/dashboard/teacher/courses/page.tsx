@@ -60,7 +60,7 @@ export default function CoursesPage() {
                   </div>
                 </CardContent>
                  <div className="p-6 pt-0">
-                    <Link href={`/dashboard/teacher/courses/${course.id}`} className="w-full">
+                    <Link href={`/dashboard/teacher/course/${course.id}`} className="w-full">
                         <Button variant="outline" className="w-full">Ver detalles del curso</Button>
                     </Link>
                 </div>
