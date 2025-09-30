@@ -35,6 +35,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
+import { StudentsProvider } from '@/context/StudentsContext';
 
 export default function AdminLayout({
   children,
@@ -49,6 +50,7 @@ export default function AdminLayout({
   ]
 
   return (
+    <StudentsProvider>
       <SidebarProvider>
         <Sidebar>
           <SidebarHeader className="p-4">
@@ -116,5 +118,6 @@ export default function AdminLayout({
           <main className="flex-1 overflow-auto p-4 sm:p-6">{children}</main>
         </SidebarInset>
       </SidebarProvider>
+    </StudentsProvider>
   );
 }
