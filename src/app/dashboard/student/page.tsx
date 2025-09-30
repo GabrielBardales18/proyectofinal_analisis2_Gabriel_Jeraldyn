@@ -50,6 +50,7 @@ const combinedData: GradeWithCourseInfo[] = studentGrades.map(grade => {
 
 
 export default function StudentDashboard() {
+  const [selectedYear, setSelectedYear] = useState('2024');
   const [selectedCourse, setSelectedCourse] = useState('all');
   const [selectedBimester, setSelectedBimester] = useState('all');
 
@@ -59,11 +60,20 @@ export default function StudentDashboard() {
   }, []);
 
   const filteredData = useMemo(() => {
+    // Aquí se podría añadir lógica para filtrar por año si los datos tuvieran esa dimensión
     if (selectedCourse === 'all') {
       return combinedData;
     }
     return combinedData.filter(data => data.courseId === selectedCourse);
-  }, [selectedCourse]);
+  }, [selectedCourse, selectedYear]);
+
+  const getCardDescription = () => {
+    const courseName = selectedCourse === 'all' ? 'todos los cursos' : mockCourses.find(c => c.id === selectedCourse)?.name;
+    if (selectedBimester === 'all') {
+      return `Viendo el resumen anual para ${courseName} del año ${selectedYear}.`
+    }
+    return `Desglose de notas para el ${selectedBimester.replace('bimestre', 'Bimestre ')} en ${courseName} del año ${selectedYear}.`
+  }
 
   return (
     <div className="grid gap-6">
@@ -73,6 +83,15 @@ export default function StudentDashboard() {
           <p className='text-muted-foreground'>Viendo calificaciones para {student?.name}</p>
         </div>
         <div className='flex flex-col sm:flex-row gap-2'>
+           <Select value={selectedYear} onValueChange={setSelectedYear}>
+              <SelectTrigger className="w-full sm:w-[120px]">
+                <SelectValue placeholder="Año" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="2024">2024</SelectItem>
+                <SelectItem value="2023">2023</SelectItem>
+              </SelectContent>
+            </Select>
            <Select value={selectedCourse} onValueChange={setSelectedCourse}>
                 <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filtrar por curso" />
@@ -101,12 +120,7 @@ export default function StudentDashboard() {
       <Card>
         <CardHeader>
             <CardTitle>Resumen de Calificaciones</CardTitle>
-            <CardDescription>
-                {selectedBimester === 'all' 
-                    ? 'Calificaciones finales por curso y bimestre.'
-                    : `Desglose de notas para el ${selectedBimester.replace('bimestre', 'Bimestre ')}.`
-                }
-            </CardDescription>
+            <CardDescription>{getCardDescription()}</CardDescription>
         </CardHeader>
         <CardContent>
             <Table>
@@ -133,7 +147,7 @@ export default function StudentDashboard() {
                 <TableBody>
                     {filteredData.map(data => {
                         const bimesterKey = selectedBimester as keyof typeof data;
-                        const bimesterGrade = selectedBimester !== 'all' && typeof data[bimesterKey] === 'object' ? data[bimesterKey] : null;
+                        const bimesterGrade = selectedBimester !== 'all' && typeof data[bimesterKey] === 'object' ? data[bimesterKey] as any : null;
                         const bimesterScore = bimesterGrade ? calculateBimesterScore(bimesterGrade) : 0;
                         return(
                             <TableRow key={data.courseId}>
@@ -178,5 +192,3 @@ export default function StudentDashboard() {
     </div>
   );
 }
-
-  

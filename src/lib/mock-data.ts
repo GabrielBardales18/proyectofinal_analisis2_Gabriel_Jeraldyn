@@ -93,17 +93,23 @@ export const mockCourses: Course[] = [
 ]
 
 export const mockGrades: Grade[] = [
-  { studentId: '1', courseId: 'C1', bimestre1: { actividades: 70, parcial: 8, examen: 15 }, bimestre2: { actividades: 65, parcial: 7, examen: 18 }, bimestre3: { actividades: 68, parcial: 9, examen: 17 }, bimestre4: { actividades: 70, parcial: 10, examen: 20 } },
-  { studentId: '1', courseId: 'C2', bimestre1: { actividades: 60, parcial: 7, examen: 12 }, bimestre2: { actividades: 58, parcial: 8, examen: 15 }, bimestre3: { actividades: 65, parcial: 6, examen: 13 }, bimestre4: { actividades: 62, parcial: 7, examen: 16 } },
+  // Notas de Ana Martinez (id: 1)
+  { studentId: '1', courseId: 'C1', bimestre1: { actividades: 65, parcial: 8, examen: 15 }, bimestre2: { actividades: 60, parcial: 7, examen: 18 }, bimestre3: { actividades: 62, parcial: 9, examen: 17 }, bimestre4: { actividades: 65, parcial: 10, examen: 20 } },
+  { studentId: '1', courseId: 'C2', bimestre1: { actividades: 55, parcial: 7, examen: 12 }, bimestre2: { actividades: 58, parcial: 8, examen: 15 }, bimestre3: { actividades: 60, parcial: 6, examen: 13 }, bimestre4: { actividades: 55, parcial: 7, examen: 16 } },
   { studentId: '1', courseId: 'C3', bimestre1: { actividades: 68, parcial: 8, examen: 18 }, bimestre2: { actividades: 70, parcial: 9, examen: 15 }, bimestre3: { actividades: 65, parcial: 8, examen: 16 }, bimestre4: { actividades: 67, parcial: 7, examen: 17 } },
-  { studentId: '1', courseId: 'C4', bimestre1: { actividades: 70, parcial: 10, examen: 20 }, bimestre2: { actividades: 68, parcial: 9, examen: 18 }, bimestre3: { actividades: 69, parcial: 8, examen: 19 }, bimestre4: { actividades: 70, parcial: 9, examen: 20 } },
-  { studentId: '2', courseId: 'C1', bimestre1: { actividades: 50, parcial: 5, examen: 10 }, bimestre2: { actividades: 45, parcial: 6, examen: 12 }, bimestre3: { actividades: 48, parcial: 4, examen: 11 }, bimestre4: { actividades: 52, parcial: 5, examen: 13 } },
-  { studentId: '2', courseId: 'C2', bimestre1: { actividades: 55, parcial: 6, examen: 12 }, bimestre2: { actividades: 52, parcial: 7, examen: 10 }, bimestre3: { actividades: 50, parcial: 5, examen: 11 }, bimestre4: { actividades: 58, parcial: 6, examen: 14 } },
-  { studentId: '3', courseId: 'C1', bimestre1: { actividades: 70, parcial: 10, examen: 25 }, bimestre2: { actividades: 68, parcial: 9, examen: 28 }, bimestre3: { actividades: 65, parcial: 10, examen: 22 }, bimestre4: { actividades: 70, parcial: 9, examen: 26 } },
-  { studentId: '3', courseId: 'C2', bimestre1: { actividades: 69, parcial: 9, examen: 23 }, bimestre2: { actividades: 70, parcial: 8, examen: 20 }, bimestre3: { actividades: 68, parcial: 9, examen: 21 }, bimestre4: { actividades: 69, parcial: 10, examen: 24 } },
-  { studentId: '4', courseId: 'C3', bimestre1: { actividades: 60, parcial: 8, examen: 18 }, bimestre2: { actividades: 62, parcial: 7, examen: 15 }, bimestre3: { actividades: 58, parcial: 9, examen: 16 }, bimestre4: { actividades: 65, parcial: 8, examen: 17 } },
-  { studentId: '5', courseId: 'C4', bimestre1: { actividades: 65, parcial: 8, examen: 12 }, bimestre2: { actividades: 60, parcial: 7, examen: 15 }, bimestre3: { actividades: 62, parcial: 9, examen: 13 }, bimestre4: { actividades: 68, parcial: 8, examen: 16 } },
+  { studentId: '1', courseId: 'C4', bimestre1: { actividades: 70, parcial: 10, examen: 18 }, bimestre2: { actividades: 68, parcial: 9, examen: 18 }, bimestre3: { actividades: 69, parcial: 8, examen: 19 }, bimestre4: { actividades: 70, parcial: 9, examen: 20 } },
+  // Notas de Carlos Rodriguez (id: 2)
+  { studentId: '2', courseId: 'C1', bimestre1: { actividades: 40, parcial: 5, examen: 10 }, bimestre2: { actividades: 45, parcial: 6, examen: 12 }, bimestre3: { actividades: 42, parcial: 4, examen: 11 }, bimestre4: { actividades: 48, parcial: 5, examen: 13 } },
+  { studentId: '2', courseId: 'C2', bimestre1: { actividades: 50, parcial: 6, examen: 12 }, bimestre2: { actividades: 52, parcial: 7, examen: 10 }, bimestre3: { actividades: 48, parcial: 5, examen: 11 }, bimestre4: { actividades: 51, parcial: 6, examen: 14 } },
+  // Notas de Sofia Gomez (id: 3)
+  { studentId: '3', courseId: 'C1', bimestre1: { actividades: 68, parcial: 9, examen: 20 }, bimestre2: { actividades: 65, parcial: 8, examen: 22 }, bimestre3: { actividades: 60, parcial: 10, examen: 22 }, bimestre4: { actividades: 65, parcial: 9, examen: 20 } },
+  { studentId: '3', courseId: 'C2', bimestre1: { actividades: 69, parcial: 9, examen: 18 }, bimestre2: { actividades: 70, parcial: 8, examen: 20 }, bimestre3: { actividades: 68, parcial: 9, examen: 19 }, bimestre4: { actividades: 69, parcial: 10, examen: 20 } },
+  // Notas de Luis Hernandez (id: 4)
+  { studentId: '4', courseId: 'C3', bimestre1: { actividades: 55, parcial: 8, examen: 18 }, bimestre2: { actividades: 60, parcial: 7, examen: 15 }, bimestre3: { actividades: 58, parcial: 9, examen: 16 }, bimestre4: { actividades: 62, parcial: 8, examen: 17 } },
+  // Notas de Isabella Diaz (id: 5)
+  { studentId: '5', courseId: 'C4', bimestre1: { actividades: 60, parcial: 8, examen: 12 }, bimestre2: { actividades: 55, parcial: 7, examen: 15 }, bimestre3: { actividades: 62, parcial: 9, examen: 13 }, bimestre4: { actividades: 65, parcial: 8, examen: 16 } },
 ];
+
 
 export const mockNotifications: Notification[] = [
   { id: 'N1', title: 'Nuevas calificaciones publicadas', description: 'Las calificaciones del segundo bimestre de Matemáticas ya están disponibles.', date: 'hace 2 días'},
@@ -146,7 +152,8 @@ export const mockConversations: Conversation[] = [
 
 export const calculateBimesterScore = (bimester: BimesterGrade) => {
     if (!bimester) return 0;
-    const score = (bimester.actividades * 0.7) + (bimester.parcial * 0.1) + (bimester.examen * 0.2);
+    // Suma directa de las puntuaciones
+    const score = bimester.actividades + bimester.parcial + bimester.examen;
     return Math.round(score);
 }
 
