@@ -34,6 +34,7 @@ export interface Notification {
   title: string;
   description: string;
   date: string;
+  courseId?: string; // 'all' or a specific course ID
 }
 
 export type AttendanceStatus = 'presente' | 'ausente' | 'tardanza_justificada' | 'tardanza_no_justificada';
@@ -76,13 +77,21 @@ export interface Conversation {
     messages: Message[];
 }
 
+export interface CalendarEvent {
+    id: string;
+    title: string;
+    date: Date;
+    description?: string;
+    category: 'reunion' | 'academico' | 'feriado' | 'actividad';
+}
+
 
 export const mockStudents: Student[] = [
-  { id: '1', name: 'Ana Martinez', grade: '5to Grado', status: 'active', email: 'ana.martinez@email.com', password: 'password123' },
-  { id: '2', name: 'Carlos Rodriguez', grade: '5to Grado', status: 'active', email: 'carlos.rodriguez@email.com', password: 'password123' },
-  { id: '3', name: 'Sofia Gomez', grade: '5to Grado', status: 'active', email: 'sofia.gomez@email.com', password: 'password123' },
-  { id: '4', name: 'Luis Hernandez', grade: '4to Grado', status: 'active', email: 'luis.hernandez@email.com', password: 'password123' },
-  { id: '5', name: 'Isabella Diaz', grade: '4to Grado', status: 'active', email: 'isabella.diaz@email.com', password: 'password123' },
+  { id: '1', name: 'Ana Martinez', grade: 'Quinto Grado', status: 'active', email: 'ana.martinez@email.com', password: 'password123' },
+  { id: '2', name: 'Carlos Rodriguez', grade: 'Quinto Grado', status: 'active', email: 'carlos.rodriguez@email.com', password: 'password123' },
+  { id: '3', name: 'Sofia Gomez', grade: 'Quinto Grado', status: 'active', email: 'sofia.gomez@email.com', password: 'password123' },
+  { id: '4', name: 'Luis Hernandez', grade: 'Cuarto Grado', status: 'active', email: 'luis.hernandez@email.com', password: 'password123' },
+  { id: '5', name: 'Isabella Diaz', grade: 'Cuarto Grado', status: 'active', email: 'isabella.diaz@email.com', password: 'password123' },
   { id: 'S6', name: 'Mateo González', grade: 'Primer Grado', status: 'inactive', email: 'mateo.gonzalez@email.com', password: 'password123' },
   { id: 'S7', name: 'Valentina Pérez', grade: 'Primer Grado', status: 'active', email: 'valentina.perez@email.com', password: 'password123' },
   { id: 'S8', name: 'Sebastián Ramírez', grade: 'Segundo Grado', status: 'inactive', email: 'sebastian.ramirez@email.com', password: 'password123' },
@@ -183,10 +192,10 @@ export const mockGrades: Grade[] = [
 
 
 export const mockNotifications: Notification[] = [
-  { id: 'N1', title: 'Nuevas calificaciones publicadas', description: 'Las calificaciones del segundo bimestre de Matemáticas ya están disponibles.', date: 'hace 2 días'},
-  { id: 'N2', title: 'Conferencias de padres y maestros', description: 'Las inscripciones para las conferencias de padres y maestros ya están abiertas para el próximo mes.', date: 'hace 4 días'},
-  { id: 'N3', title: 'Feriado escolar', description: 'Recordatorio: No hay clases este próximo viernes por feriado nacional.', date: 'hace 1 semana'},
-]
+  { id: 'N1', title: 'Nuevas calificaciones publicadas', description: 'Las calificaciones del segundo bimestre de Matemáticas ya están disponibles.', date: 'hace 2 días', courseId: 'C1'},
+  { id: 'N2', title: 'Conferencias de padres y maestros', description: 'Las inscripciones para las conferencias de padres y maestros ya están abiertas para el próximo mes.', date: 'hace 4 días', courseId: 'all'},
+  { id: 'N3', title: 'Feriado escolar', description: 'Recordatorio: No hay clases este próximo viernes por feriado nacional.', date: 'hace 1 semana', courseId: 'all'},
+];
 
 export const mockConversations: Conversation[] = [
     {
@@ -240,7 +249,15 @@ export const mockAttendance: DailyAttendance[] = [
             { studentId: '3', status: 'tardanza_justificada' },
         ]
     }
-]
+];
+
+export const mockCalendarEvents: CalendarEvent[] = [
+    { id: 'E1', title: 'Entrega de Calificaciones - Bimestre 2', date: new Date(2024, 7, 15), category: 'academico' },
+    { id: 'E2', title: 'Reunión General de Padres', date: new Date(2024, 7, 20), category: 'reunion', description: 'Reunión para discutir el progreso del año escolar.' },
+    { id: 'E3', title: 'Día del Deporte', date: new Date(2024, 8, 5), category: 'actividad' },
+    { id: 'E4', title: 'Feriado - Día de la Independencia', date: new Date(2024, 8, 15), category: 'feriado' },
+];
+
 
 
 export const calculateBimesterScore = (bimester: BimesterGrade) => {

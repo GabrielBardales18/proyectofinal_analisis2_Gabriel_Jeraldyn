@@ -15,6 +15,7 @@ import {
   User,
   UserPlus,
   Users,
+  Calendar,
 } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -54,6 +55,7 @@ export default function DirectorLayout({
     { href: '/dashboard/director/teachers', icon: <User />, label: 'Profesores', tooltip: 'Gestionar Profesores' },
     { href: '/dashboard/director/grades', icon: <GraduationCap />, label: 'Grados', tooltip: 'Gestionar Grados y Cursos' },
     { href: '/dashboard/director/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
+    { href: '/dashboard/director/calendar', icon: <Calendar />, label: 'Calendario Escolar', tooltip: 'Calendario Escolar' },
     { href: '/dashboard/director/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
     { href: '/dashboard/director/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ]

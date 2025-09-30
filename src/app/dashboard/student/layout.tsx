@@ -13,6 +13,7 @@ import {
   MessageCircle,
   Settings,
   User,
+  Calendar,
 } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -47,6 +48,7 @@ export default function StudentLayout({
   
   const menuItems = [
     { href: '/dashboard/student', icon: <Home />, label: 'Calificaciones', tooltip: 'Calificaciones', exact: true },
+    { href: '/dashboard/student/calendar', icon: <Calendar />, label: 'Calendario', tooltip: 'Calendario Escolar' },
     { href: '/dashboard/student/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
     { href: '/dashboard/student/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ];
@@ -80,7 +82,7 @@ export default function StudentLayout({
                   <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                        <Avatar className="h-9 w-9">
                           <AvatarImage src="https://placehold.co/100x100.png" alt="Usuario" data-ai-hint="user avatar" />
-                          <AvatarFallback>U</AvatarFallback>
+                          <AvatarFallback>A</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start text-left">
                           <p className="font-medium">Ana Martinez</p>

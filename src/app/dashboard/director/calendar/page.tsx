@@ -1,0 +1,259 @@
+
+'use client';
+
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { PlusCircle, PenSquare, Trash2, Calendar as CalendarIcon, Briefcase, PartyPopper, FerrisWheel } from 'lucide-react';
+import { mockCalendarEvents, CalendarEvent } from "@/lib/mock-data";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+
+const categoryIcons = {
+  reunion: <Briefcase className="h-5 w-5" />,
+  academico: <FerrisWheel className="h-5 w-5" />,
+  feriado: <PartyPopper className="h-5 w-5" />,
+  actividad: <FerrisWheel className="h-5 w-5" />,
+};
+
+const categoryColors = {
+  reunion: 'bg-blue-100 text-blue-800',
+  academico: 'bg-purple-100 text-purple-800',
+  feriado: 'bg-green-100 text-green-800',
+  actividad: 'bg-yellow-100 text-yellow-800',
+};
+
+export default function DirectorCalendarPage() {
+  const [events, setEvents] = useState<CalendarEvent[]>(mockCalendarEvents);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+
+  const handleAddEvent = (event: Omit<CalendarEvent, 'id'>) => {
+    const newEvent: CalendarEvent = { ...event, id: `E${Date.now()}` };
+    setEvents(prev => [...prev, newEvent].sort((a, b) => a.date.getTime() - b.date.getTime()));
+    setIsFormOpen(false);
+  };
+
+  const handleUpdateEvent = (updatedEvent: CalendarEvent) => {
+    setEvents(prev => prev.map(e => e.id === updatedEvent.id ? updatedEvent : e).sort((a, b) => a.date.getTime() - b.date.getTime()));
+    setIsFormOpen(false);
+    setEditingEvent(null);
+  }
+
+  const handleDeleteEvent = (eventId: string) => {
+    if (confirm('¿Está seguro de que desea eliminar este evento?')) {
+        setEvents(prev => prev.filter(e => e.id !== eventId));
+    }
+  };
+
+  const openEditForm = (event: CalendarEvent) => {
+    setEditingEvent(event);
+    setIsFormOpen(true);
+  }
+
+  const openCreateForm = () => {
+    setEditingEvent(null);
+    setIsFormOpen(true);
+  }
+
+  const eventsOnSelectedDate = events.filter(
+    event => format(event.date, 'yyyy-MM-dd') === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '')
+  );
+
+  return (
+    <div className="grid gap-6 md:grid-cols-3">
+        <div className="md:col-span-2 grid gap-6">
+            <Card>
+                <CardHeader className="flex flex-row justify-between items-center">
+                    <div>
+                        <CardTitle>Calendario Escolar</CardTitle>
+                        <CardDescription>Gestionar y visualizar los eventos importantes del ciclo escolar.</CardDescription>
+                    </div>
+                    <Button onClick={openCreateForm}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Crear Evento
+                    </Button>
+                </CardHeader>
+                <CardContent>
+                    <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
+                        className="rounded-md border w-full"
+                        locale={es}
+                        modifiers={{
+                            event: events.map(e => e.date)
+                        }}
+                        modifiersStyles={{
+                            event: { 
+                                border: '2px solid hsl(var(--primary))',
+                                borderRadius: '50%',
+                             }
+                        }}
+                    />
+                </CardContent>
+            </Card>
+        </div>
+        <div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Eventos para {selectedDate ? format(selectedDate, 'PPP', { locale: es }) : '...'}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                     <ul className="space-y-4">
+                        {eventsOnSelectedDate.length > 0 ? (
+                            eventsOnSelectedDate.map(event => (
+                                <li key={event.id} className="flex items-start gap-4 p-3 rounded-lg border">
+                                    <div className={cn("mt-1 rounded-full p-2", categoryColors[event.category])}>
+                                        {categoryIcons[event.category]}
+                                    </div>
+                                    <div className="flex-1">
+                                        <p className="font-semibold">{event.title}</p>
+                                        {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
+                                        <div className="mt-2 flex gap-2">
+                                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditForm(event)}>
+                                                <PenSquare className="h-4 w-4" />
+                                            </Button>
+                                            <Button variant="destructive" size="icon" className="h-7 w-7" onClick={() => handleDeleteEvent(event.id)}>
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </li>
+                            ))
+                        ) : (
+                            <p className="text-sm text-muted-foreground text-center py-4">No hay eventos para esta fecha.</p>
+                        )}
+                    </ul>
+                </CardContent>
+            </Card>
+        </div>
+        <EventFormDialog
+            isOpen={isFormOpen}
+            onClose={() => setIsFormOpen(false)}
+            onSubmit={editingEvent ? handleUpdateEvent : handleAddEvent}
+            event={editingEvent}
+        />
+    </div>
+  );
+}
+
+
+function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean, onClose: () => void, onSubmit: (event: any) => void, event: CalendarEvent | null }) {
+    const [date, setDate] = useState<Date | undefined>(event?.date);
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        const title = formData.get('title') as string;
+        const description = formData.get('description') as string;
+        const category = formData.get('category') as CalendarEvent['category'];
+        
+        if (!date) {
+            alert("Por favor seleccione una fecha.");
+            return;
+        }
+
+        const eventData = { title, description, category, date };
+
+        if (event) {
+            onSubmit({ ...event, ...eventData });
+        } else {
+            onSubmit(eventData);
+        }
+        onClose();
+    };
+
+    if (!isOpen) return null;
+
+    return (
+        <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+                <DialogTitle>{event ? 'Editar Evento' : 'Crear Nuevo Evento'}</DialogTitle>
+                <DialogDescription>
+                    {event ? 'Realice cambios en el evento aquí.' : 'Complete los detalles para crear un nuevo evento.'}
+                </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit}>
+            <div className="grid gap-4 py-4">
+                <div className="space-y-2">
+                    <Label htmlFor="title">Título del Evento</Label>
+                    <Input id="title" name="title" defaultValue={event?.title} required />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="date">Fecha</Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <Button
+                            variant={"outline"}
+                            className={cn(
+                                "w-full justify-start text-left font-normal",
+                                !date && "text-muted-foreground"
+                            )}
+                        >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {date ? format(date, "PPP", { locale: es }) : <span>Seleccione una fecha</span>}
+                        </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                        <Calendar
+                            mode="single"
+                            selected={date}
+                            onSelect={setDate}
+                            initialFocus
+                            locale={es}
+                        />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="category">Categoría</Label>
+                    <Select name="category" defaultValue={event?.category} required>
+                        <SelectTrigger id="category">
+                        <SelectValue placeholder="Seleccione una categoría" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="reunion">Reunión</SelectItem>
+                            <SelectItem value="academico">Evento Académico</SelectItem>
+                            <SelectItem value="feriado">Feriado</SelectItem>
+                            <SelectItem value="actividad">Actividad Extracurricular</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="description">Descripción (Opcional)</Label>
+                    <Textarea id="description" name="description" defaultValue={event?.description} />
+                </div>
+            </div>
+            <DialogFooter>
+                <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+                <Button type="submit">Guardar Cambios</Button>
+            </DialogFooter>
+            </form>
+        </DialogContent>
+        </Dialog>
+    );
+}

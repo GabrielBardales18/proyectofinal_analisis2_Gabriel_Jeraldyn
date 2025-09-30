@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useContext, useState } from 'react';
 import { Bell } from 'lucide-react';
 import {
   Card,
@@ -13,10 +14,38 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { mockNotifications, mockCourses } from '@/lib/mock-data';
+import { mockCourses } from '@/lib/mock-data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { NotificationsContext } from '@/context/NotificationsContext';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 export default function DirectorNotificationsPage() {
+  const { notifications, addNotification } = useContext(NotificationsContext);
+  const [courseId, setCourseId] = useState('all');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title || !description) {
+      alert('Por favor, complete el título y el mensaje.');
+      return;
+    }
+
+    addNotification({
+      title,
+      description,
+      courseId,
+      date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
+    });
+
+    setTitle('');
+    setDescription('');
+    setCourseId('all');
+    alert('¡Notificación enviada exitosamente!');
+  };
+
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <Card className="lg:col-span-3">
@@ -28,7 +57,7 @@ export default function DirectorNotificationsPage() {
         </CardHeader>
         <CardContent>
           <ul className="space-y-4">
-            {mockNotifications.map((notification) => (
+            {notifications.map((notification) => (
               <li key={notification.id} className="flex items-start gap-4 rounded-lg border bg-card p-4 text-card-foreground shadow-sm">
                 <div className="mt-1 rounded-full bg-primary p-2 text-primary-foreground">
                   <Bell className="h-5 w-5" />
@@ -48,44 +77,49 @@ export default function DirectorNotificationsPage() {
         </CardContent>
       </Card>
 
-      <Card className="lg:col-span-2">
+      <Card className="lg:col-span-2 h-fit">
         <CardHeader>
           <CardTitle>Enviar Notificación</CardTitle>
           <CardDescription>
             Transmitir un mensaje a todos los estudiantes y padres.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="course">Curso</Label>
-             <Select>
-                <SelectTrigger id="course">
-                    <SelectValue placeholder="Seleccione un destinatario" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">Enviar a todos</SelectItem>
-                    {mockCourses.map(course => (
-                        <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="title">Título</Label>
-            <Input id="title" placeholder="Ej: Calificaciones publicadas" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="message">Mensaje</Label>
-            <Textarea
-              id="message"
-              placeholder="Escribe tu mensaje aquí."
-              className="min-h-[120px]"
-            />
-          </div>
-          <Button className="w-full">
-            <Bell className="mr-2 h-4 w-4" />
-            Enviar Notificación
-          </Button>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="course">Curso</Label>
+              <Select value={courseId} onValueChange={setCourseId}>
+                  <SelectTrigger id="course">
+                      <SelectValue placeholder="Seleccione un destinatario" />
+                  </SelectTrigger>
+                  <SelectContent>
+                      <SelectItem value="all">Enviar a todos</SelectItem>
+                      {mockCourses.map(course => (
+                          <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                      ))}
+                  </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="title">Título</Label>
+              <Input id="title" placeholder="Ej: Calificaciones publicadas" value={title} onChange={(e) => setTitle(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="message">Mensaje</Label>
+              <Textarea
+                id="message"
+                placeholder="Escribe tu mensaje aquí."
+                className="min-h-[120px]"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full">
+              <Bell className="mr-2 h-4 w-4" />
+              Enviar Notificación
+            </Button>
+          </form>
         </CardContent>
       </Card>
     </div>
