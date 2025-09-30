@@ -2,7 +2,7 @@
 
 'use client'
 
-import { useState } from 'react';
+import { useContext } from 'react';
 import {
   Table,
   TableBody,
@@ -20,11 +20,12 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockGrades, mockStudents, getAverage, Grade } from '@/lib/mock-data';
-import { ArrowLeft, ClipboardCheck, PenSquare, User } from 'lucide-react';
+import { mockCourses, mockStudents, getAverage, Grade } from '@/lib/mock-data';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { GradesContext } from '@/context/GradesContext';
 
 
 type GradeWithStudentInfo = Grade & {
@@ -33,14 +34,17 @@ type GradeWithStudentInfo = Grade & {
     average: number;
 }
 
-export default function CourseDetailPage({ params }: { params: { courseId: string } }) {
-  const course = mockCourses.find(c => c.id === params.courseId);
+export default function CourseDetailPage() {
+  const params = useParams();
+  const courseId = params.courseId as string;
+  const course = mockCourses.find(c => c.id === courseId);
+  const { grades } = useContext(GradesContext);
 
   if (!course) {
     notFound();
   }
   
-  const courseGrades = mockGrades.filter(g => g.courseId === course.id);
+  const courseGrades = grades.filter(g => g.courseId === course.id);
   const combinedData: GradeWithStudentInfo[] = courseGrades.map((grade) => {
     const student = mockStudents.find((s) => s.id === grade.studentId);
     const average = getAverage(grade);
@@ -76,10 +80,9 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
                 <TableHead>Estudiante</TableHead>
                 <TableHead>Grado</TableHead>
                 <TableHead className="text-center">Prom.</TableHead>
-                <TableHead className="text-center">Bim. 1</TableHead>
-                <TableHead className="text-center">Bim. 2</TableHead>
-                <TableHead className="text-center">Bim. 3</TableHead>
-                <TableHead className="text-center">Bim. 4</TableHead>
+                <TableHead className="text-center">Actividades</TableHead>
+                <TableHead className="text-center">Parcial</TableHead>
+                <TableHead className="text-center">Ex. Final</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -99,10 +102,9 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
                       {data.average}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-center">{data.bimestre1}</TableCell>
-                  <TableCell className="text-center">{data.bimestre2}</TableCell>
-                  <TableCell className="text-center">{data.bimestre3}</TableCell>
-                  <TableCell className="text-center">{data.bimestre4}</TableCell>
+                  <TableCell className="text-center">{data.actividades}</TableCell>
+                  <TableCell className="text-center">{data.parcial}</TableCell>
+                  <TableCell className="text-center">{data.examenFinal}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -112,3 +114,4 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
     </div>
   );
 }
+

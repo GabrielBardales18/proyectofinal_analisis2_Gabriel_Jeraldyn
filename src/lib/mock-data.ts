@@ -1,4 +1,5 @@
 
+
 export interface Student {
   id: string;
   name: string;
@@ -14,10 +15,9 @@ export interface Course {
 export interface Grade {
   studentId: string;
   courseId: string;
-  bimestre1: number;
-  bimestre2: number;
-  bimestre3: number;
-  bimestre4: number;
+  actividades: number;
+  parcial: number;
+  examenFinal: number;
 }
 
 export interface Notification {
@@ -51,16 +51,16 @@ export const mockCourses: Course[] = [
 ]
 
 export const mockGrades: Grade[] = [
-  { studentId: '1', courseId: 'C1', bimestre1: 85, bimestre2: 90, bimestre3: 88, bimestre4: 92 },
-  { studentId: '1', courseId: 'C2', bimestre1: 90, bimestre2: 95, bimestre3: 92, bimestre4: 89 },
-  { studentId: '1', courseId: 'C3', bimestre1: 78, bimestre2: 82, bimestre3: 85, bimestre4: 80 },
-  { studentId: '1', courseId: 'C4', bimestre1: 92, bimestre2: 88, bimestre3: 94, bimestre4: 91 },
-  { studentId: '2', courseId: 'C1', bimestre1: 70, bimestre2: 75, bimestre3: 72, bimestre4: 78 },
-  { studentId: '2', courseId: 'C2', bimestre1: 80, bimestre2: 82, bimestre3: 85, bimestre4: 88 },
-  { studentId: '3', courseId: 'C1', bimestre1: 95, bimestre2: 98, bimestre3: 96, bimestre4: 100 },
-  { studentId: '3', courseId: 'C2', bimestre1: 92, bimestre2: 94, bimestre3: 90, bimestre4: 95 },
-  { studentId: '4', courseId: 'C3', bimestre1: 88, bimestre2: 85, bimestre3: 90, bimestre4: 92 },
-  { studentId: '5', courseId: 'C4', bimestre1: 82, bimestre2: 80, bimestre3: 84, bimestre4: 88 },
+  { studentId: '1', courseId: 'C1', actividades: 85, parcial: 90, examenFinal: 88 },
+  { studentId: '1', courseId: 'C2', actividades: 90, parcial: 95, examenFinal: 92 },
+  { studentId: '1', courseId: 'C3', actividades: 78, parcial: 82, examenFinal: 85 },
+  { studentId: '1', courseId: 'C4', actividades: 92, parcial: 88, examenFinal: 94 },
+  { studentId: '2', courseId: 'C1', actividades: 70, parcial: 75, examenFinal: 72 },
+  { studentId: '2', courseId: 'C2', actividades: 80, parcial: 82, examenFinal: 85 },
+  { studentId: '3', courseId: 'C1', actividades: 95, parcial: 98, examenFinal: 96 },
+  { studentId: '3', courseId: 'C2', actividades: 92, parcial: 94, examenFinal: 90 },
+  { studentId: '4', courseId: 'C3', actividades: 88, parcial: 85, examenFinal: 90 },
+  { studentId: '5', courseId: 'C4', actividades: 82, parcial: 80, examenFinal: 84 },
 ];
 
 export const mockNotifications: Notification[] = [
@@ -69,7 +69,8 @@ export const mockNotifications: Notification[] = [
   { id: 'N3', title: 'Feriado escolar', description: 'Recordatorio: No hay clases este próximo viernes por feriado nacional.', date: 'hace 1 semana'},
 ]
 
+// Ponderación: Actividades 30%, Parcial 30%, Examen Final 40%
 export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
-    const sum = grade.bimestre1 + grade.bimestre2 + grade.bimestre3 + grade.bimestre4;
-    return Math.round(sum / 4) || 0;
+    const weightedSum = (grade.actividades * 0.3) + (grade.parcial * 0.3) + (grade.examenFinal * 0.4);
+    return Math.round(weightedSum) || 0;
 }
