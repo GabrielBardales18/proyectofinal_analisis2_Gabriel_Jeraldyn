@@ -86,16 +86,16 @@ export const mockCourses: Course[] = [
 ]
 
 export const mockGrades: Grade[] = [
-  { studentId: '1', courseId: 'C1', actividades: 85, parcial: 90, examenFinal: 88 },
-  { studentId: '1', courseId: 'C2', actividades: 90, parcial: 95, examenFinal: 92 },
-  { studentId: '1', courseId: 'C3', actividades: 78, parcial: 82, examenFinal: 85 },
-  { studentId: '1', courseId: 'C4', actividades: 92, parcial: 88, examenFinal: 94 },
-  { studentId: '2', courseId: 'C1', actividades: 70, parcial: 75, examenFinal: 72 },
-  { studentId: '2', courseId: 'C2', actividades: 80, parcial: 82, examenFinal: 85 },
-  { studentId: '3', courseId: 'C1', actividades: 95, parcial: 98, examenFinal: 96 },
-  { studentId: '3', courseId: 'C2', actividades: 92, parcial: 94, examenFinal: 90 },
-  { studentId: '4', courseId: 'C3', actividades: 88, parcial: 85, examenFinal: 90 },
-  { studentId: '5', courseId: 'C4', actividades: 82, parcial: 80, examenFinal: 84 },
+  { studentId: '1', courseId: 'C1', actividades: 65, parcial: 8, examenFinal: 25 },
+  { studentId: '1', courseId: 'C2', actividades: 68, parcial: 9, examenFinal: 28 },
+  { studentId: '1', courseId: 'C3', actividades: 55, parcial: 7, examenFinal: 22 },
+  { studentId: '1', courseId: 'C4', actividades: 69, parcial: 9, examenFinal: 29 },
+  { studentId: '2', courseId: 'C1', actividades: 50, parcial: 5, examenFinal: 15 },
+  { studentId: '2', courseId: 'C2', actividades: 60, parcial: 8, examenFinal: 20 },
+  { studentId: '3', courseId: 'C1', actividades: 70, parcial: 10, examenFinal: 30 },
+  { studentId: '3', courseId: 'C2', actividades: 68, parcial: 9, examenFinal: 27 },
+  { studentId: '4', courseId: 'C3', actividades: 62, parcial: 8, examenFinal: 24 },
+  { studentId: '5', courseId: 'C4', actividades: 58, parcial: 7, examenFinal: 23 },
 ];
 
 export const mockNotifications: Notification[] = [
@@ -137,8 +137,8 @@ export const mockConversations: Conversation[] = [
     }
 ]
 
-// Ponderación: Actividades 70%, Parcial 10%, Examen Final 20%
+// Ponderación: Actividades 70, Parcial 10, Examen Final 30
 export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
-    const weightedSum = (grade.actividades * 0.7) + (grade.parcial * 0.1) + (grade.examenFinal * 0.2);
-    return Math.round(weightedSum) || 0;
+    const sum = grade.actividades + grade.parcial + grade.examenFinal;
+    return Math.round(sum) || 0;
 }
