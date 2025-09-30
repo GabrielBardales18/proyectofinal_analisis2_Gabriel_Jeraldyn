@@ -48,9 +48,8 @@ export default function TeacherLayout({
   
   const menuItems = [
     { href: '/dashboard/teacher', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control' },
-    { href: '/dashboard/teacher/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes' },
+    { href: '/dashboard/teacher/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes y Asistencia' },
     { href: '/dashboard/teacher/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
-    { href: '/dashboard/teacher/attendance', icon: <ClipboardCheck />, label: 'Asistencia', tooltip: 'Asistencia' },
     { href: '/dashboard/teacher/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ]
 
@@ -69,7 +68,7 @@ export default function TeacherLayout({
           <SidebarMenu>
             {menuItems.map((item) => (
                <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={pathname === item.href}>
+                <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={pathname.startsWith(item.href)}>
                   {item.icon}
                   <span>{item.label}</span>
                 </SidebarMenuButton>

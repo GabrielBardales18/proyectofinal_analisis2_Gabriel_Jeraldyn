@@ -1,15 +1,7 @@
+
 'use client'
 
 import { useState, useMemo } from 'react';
-import { PenSquare, PlusCircle, Search } from 'lucide-react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import {
   Card,
   CardContent,
@@ -19,202 +11,189 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { mockStudents, Student, mockCourses, mockGrades } from '@/lib/mock-data';
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { mockCourses, mockGrades, mockStudents, Student, Attendance, AttendanceStatus } from '@/lib/mock-data';
+import { Calendar as CalendarIcon, Save, CheckCheck } from 'lucide-react';
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { format } from "date-fns"
+import { es } from 'date-fns/locale'
 
-export default function StudentsPage() {
-    const [students, setStudents] = useState<Student[]>(mockStudents);
-    const [isFormOpen, setIsFormOpen] = useState(false);
-    const [editingStudent, setEditingStudent] = useState<Student | null>(null);
-    const [nameFilter, setNameFilter] = useState('');
-    const [courseFilter, setCourseFilter] = useState('all');
+export default function TeacherStudentsPage() {
+    const [selectedCourse, setSelectedCourse] = useState('');
+    const [date, setDate] = useState<Date>(new Date());
+    const [attendance, setAttendance] = useState<Attendance[]>([]);
 
-    const handleAddStudent = (student: Omit<Student, 'id'>) => {
-        const newStudent = { ...student, id: (students.length + 1).toString() };
-        setStudents([...students, newStudent]);
-    };
+    const studentsInCourse = useMemo(() => {
+        if (!selectedCourse) return [];
 
-    const handleUpdateStudent = (student: Student) => {
-        setStudents(students.map(s => s.id === student.id ? student : s));
-    };
+        const studentIdsInCourse = new Set(
+            mockGrades
+                .filter(grade => grade.courseId === selectedCourse)
+                .map(grade => grade.studentId)
+        );
 
-    const openEditForm = (student: Student) => {
-        setEditingStudent(student);
-        setIsFormOpen(true);
-    }
+        return mockStudents.filter(student => studentIdsInCourse.has(student.id));
 
-    const openCreateForm = () => {
-        setEditingStudent(null);
-        setIsFormOpen(true);
-    }
+    }, [selectedCourse]);
     
-    const closeForm = () => {
-        setIsFormOpen(false);
-        setEditingStudent(null);
-    }
-
-    const filteredStudents = useMemo(() => {
-        let filtered = students;
-
-        if (nameFilter) {
-            filtered = filtered.filter(student =>
-                student.name.toLowerCase().includes(nameFilter.toLowerCase())
-            );
-        }
-
-        if (courseFilter !== 'all') {
-            const studentIdsInCourse = mockGrades
-                .filter(grade => grade.courseId === courseFilter)
-                .map(grade => grade.studentId);
-            filtered = filtered.filter(student => studentIdsInCourse.includes(student.id));
-        }
-
-        return filtered;
-    }, [students, nameFilter, courseFilter]);
-
-
-  return (
-    <div className="grid gap-6">
-        <Card>
-          <CardHeader>
-            <div className="flex justify-between items-center">
-                <div>
-                    <CardTitle>Gestionar Estudiantes</CardTitle>
-                    <CardDescription>Añadir o editar registros de estudiantes.</CardDescription>
-                </div>
-                <Button onClick={openCreateForm}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Añadir Estudiante
-                </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="mb-4 flex items-center gap-4">
-                <div className="relative w-full max-w-sm">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input
-                        placeholder="Filtrar por nombre..."
-                        value={nameFilter}
-                        onChange={(e) => setNameFilter(e.target.value)}
-                        className="pl-10"
-                    />
-                </div>
-                <Select value={courseFilter} onValueChange={setCourseFilter}>
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Filtrar por curso" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">Todos los cursos</SelectItem>
-                        {mockCourses.map(course => (
-                            <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>ID</TableHead>
-                  <TableHead>Nombre</TableHead>
-                  <TableHead>Grado</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredStudents.map((student) => (
-                  <TableRow key={student.id}>
-                    <TableCell className="font-medium">{student.id}</TableCell>
-                    <TableCell>{student.name}</TableCell>
-                    <TableCell>{student.grade}</TableCell>
-                    <TableCell className="text-right space-x-2">
-                        <Button variant="ghost" size="icon" onClick={() => openEditForm(student)}>
-                            <PenSquare className="h-4 w-4" />
-                            <span className="sr-only">Editar</span>
-                        </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-        <StudentFormDialog 
-            isOpen={isFormOpen} 
-            onClose={closeForm}
-            onSubmit={editingStudent ? handleUpdateStudent : handleAddStudent}
-            student={editingStudent}
-        />
-    </div>
-  );
-}
-
-function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boolean, onClose: () => void, onSubmit: (student: any) => void, student: Student | null }) {
+    const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
+        setAttendance(prev => {
+            const existingRecord = prev.find(att => att.studentId === studentId);
+            if (existingRecord) {
+                return prev.map(att => 
+                    att.studentId === studentId ? { ...att, status } : att
+                );
+            }
+            return [...prev, { studentId, status }];
+        });
+    };
     
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        const name = formData.get('name') as string;
-        const grade = formData.get('grade') as string;
-        if(student) {
-            onSubmit({ id: student.id, name, grade });
-        } else {
-            onSubmit({ name, grade });
-        }
-        onClose();
+    const handleCourseChange = (courseId: string) => {
+        setSelectedCourse(courseId);
+        const newStudentsInCourse = mockStudents.filter(student => 
+            mockGrades.some(g => g.courseId === courseId && g.studentId === student.id)
+        );
+        // Initialize attendance for the new course
+        setAttendance(newStudentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
     }
 
-    if(!isOpen) return null;
+    const handleMarkAllPresent = () => {
+        setAttendance(studentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
+    }
+
+    const handleSaveAttendance = () => {
+        // Here you would typically send the data to your backend
+        console.log('Guardando asistencia:', {
+            courseId: selectedCourse,
+            date: format(date, "PPP", { locale: es }),
+            attendance,
+        });
+        alert('Asistencia guardada exitosamente (simulación)');
+    };
+    
+    // Initialize attendance when studentsInCourse changes
+    useMemo(() => {
+        setAttendance(studentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
+    }, [studentsInCourse]);
+
 
     return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>{student ? 'Editar Estudiante' : 'Añadir Nuevo Estudiante'}</DialogTitle>
-          <DialogDescription>
-            {student ? 'Realice cambios en el perfil del estudiante aquí.' : 'Complete los detalles para agregar un nuevo estudiante.'}
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit}>
-            <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="name" className="text-right">Nombre</Label>
-                <Input id="name" name="name" defaultValue={student?.name} className="col-span-3" />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="grade" className="text-right">Grado</Label>
-                 <Select name="grade" defaultValue={student?.grade}>
-                    <SelectTrigger className="col-span-3">
-                        <SelectValue placeholder="Seleccione un grado" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="4to Grado">4to Grado</SelectItem>
-                        <SelectItem value="5to Grado">5to Grado</SelectItem>
-                        <SelectItem value="6to Grado">6to Grado</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-            </div>
-            <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit">Guardar cambios</Button>
-            </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  )
+        <div className="grid gap-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Estudiantes y Asistencia</CardTitle>
+                    <CardDescription>
+                        Selecciona un curso y una fecha para ver los estudiantes y registrar la asistencia.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="mb-6 flex flex-col sm:flex-row gap-4">
+                        <div className='flex-1'>
+                            <p className="text-sm font-medium mb-2">Curso</p>
+                             <Select value={selectedCourse} onValueChange={handleCourseChange}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Seleccione un curso" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {mockCourses.map(course => (
+                                        <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className='flex-1'>
+                            <p className="text-sm font-medium mb-2">Fecha</p>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                <Button
+                                    variant={"outline"}
+                                    className="w-full justify-start text-left font-normal"
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {date ? format(date, "PPP", { locale: es }) : <span>Seleccione una fecha</span>}
+                                </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                <Calendar
+                                    mode="single"
+                                    selected={date}
+                                    onSelect={(d) => setDate(d || new Date())}
+                                    initialFocus
+                                    locale={es}
+                                />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                    </div>
+                    {selectedCourse && (
+                        <>
+                            <div className="mb-4 flex justify-end">
+                                <Button variant="secondary" onClick={handleMarkAllPresent}>
+                                    <CheckCheck className="mr-2 h-4 w-4" />
+                                    Marcar todos como presentes
+                                </Button>
+                            </div>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Estudiante</TableHead>
+                                        <TableHead>Grado</TableHead>
+                                        <TableHead className="w-[250px] text-right">Estado de Asistencia</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {studentsInCourse.map(student => (
+                                        <TableRow key={student.id}>
+                                            <TableCell className="font-medium">{student.name}</TableCell>
+                                            <TableCell>{student.grade}</TableCell>
+                                            <TableCell className="text-right">
+                                                <Select 
+                                                    value={attendance.find(a => a.studentId === student.id)?.status || 'presente'}
+                                                    onValueChange={(status) => handleStatusChange(student.id, status as AttendanceStatus)}
+                                                >
+                                                    <SelectTrigger>
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="presente">Presente</SelectItem>
+                                                        <SelectItem value="ausente">Ausente</SelectItem>
+                                                        <SelectItem value="tardanza_justificada">Tardanza justificada</SelectItem>
+                                                        <SelectItem value="tardanza_no_justificada">Tardanza no justificada</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                            <div className="mt-6 flex justify-end">
+                                <Button onClick={handleSaveAttendance}>
+                                    <Save className="mr-2 h-4 w-4" />
+                                    Guardar Asistencia
+                                </Button>
+                            </div>
+                        </>
+                    )}
+                </CardContent>
+            </Card>
+        </div>
+    );
 }
