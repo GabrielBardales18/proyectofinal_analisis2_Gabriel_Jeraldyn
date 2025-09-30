@@ -1,5 +1,8 @@
 
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   Bell,
   BookOpen,
@@ -41,6 +44,16 @@ export default function DirectorLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+
+  const menuItems = [
+    { href: '/dashboard/director', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control' },
+    { href: '/dashboard/director/enroll', icon: <UserPlus />, label: 'Inscribir Alumnos', tooltip: 'Inscribir Alumnos' },
+    { href: '/dashboard/director/students', icon: <Users />, label: 'Gestionar Estudiantes', tooltip: 'Gestionar Estudiantes' },
+    { href: '/dashboard/director/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
+    { href: '/dashboard/director/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
+  ]
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -54,36 +67,14 @@ export default function DirectorLayout({
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/director" tooltip="Panel de control" isActive>
-                <Home />
-                <span>Panel de control</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/director/enroll" tooltip="Inscribir Alumnos">
-                <UserPlus />
-                <span>Inscribir Alumnos</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/director/students" tooltip="Gestionar Estudiantes">
-                <Users />
-                <span>Gestionar Estudiantes</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/director/courses" tooltip="Cursos">
-                <BookOpen />
-                <span>Cursos</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/director/notifications" tooltip="Notificaciones">
-                <Bell />
-                <span>Notificaciones</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {menuItems.map((item) => (
+               <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={pathname === item.href}>
+                  {item.icon}
+                  <span>{item.label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="p-4">
