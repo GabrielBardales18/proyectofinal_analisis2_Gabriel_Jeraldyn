@@ -55,6 +55,10 @@ export interface User {
     avatar: string;
 }
 
+export interface Teacher extends User {
+    role: 'teacher';
+}
+
 export interface Message {
     id: string;
     senderId: string;
@@ -77,17 +81,17 @@ export const mockStudents: Student[] = [
   { id: '5', name: 'Isabella Diaz', grade: '4to Grado' },
 ];
 
-export const mockTeachers = [
-    { id: 'T1', name: 'Sr. Juan Perez', role: 'teacher' as const },
-    { id: 'T2', name: 'Sra. Maria Garcia', role: 'teacher' as const },
-    { id: 'T3', name: 'Sra. Laura Morales', role: 'teacher' as const },
+export const mockTeachers: Teacher[] = [
+    { id: 'T1', name: 'Sr. Juan Perez', role: 'teacher', avatar: '/avatars/teacher.png' },
+    { id: 'T2', name: 'Sra. Maria Garcia', role: 'teacher', avatar: '/avatars/teacher.png' },
+    { id: 'T3', name: 'Sra. Laura Morales', role: 'teacher', avatar: '/avatars/teacher.png' },
 ];
 
 export const mockDirector = { id: 'D1', name: 'Director', role: 'director' as const };
 
 export const mockUsers: User[] = [
     ...mockStudents.map(s => ({...s, role: 'student' as const, avatar: '/avatars/student.png' })),
-    ...mockTeachers.map(t => ({...t, avatar: '/avatars/teacher.png'})),
+    ...mockTeachers,
     { ...mockDirector, avatar: '/avatars/director.png' },
 ];
 
@@ -98,6 +102,12 @@ export const mockCourses: Course[] = [
     { id: 'C3', name: 'Historia', teacher: 'Sr. Juan Perez' },
     { id: 'C4', name: 'Lenguaje', teacher: 'Sra. Laura Morales' },
 ]
+
+export const teacherCourseAssignments: Record<string, string[]> = {
+    'T1': ['C1', 'C3'], // Sr. Juan Perez enseña Matemáticas e Historia
+    'T2': ['C2'],       // Sra. Maria Garcia enseña Ciencias
+    'T3': ['C4'],       // Sra. Laura Morales enseña Lenguaje
+};
 
 export const mockGrades: Grade[] = [
   // Notas de Ana Martinez (id: 1)

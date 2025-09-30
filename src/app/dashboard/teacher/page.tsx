@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getAverage, mockCourses, mockStudents } from '@/lib/mock-data';
+import { getAverage, mockCourses, mockStudents, teacherCourseAssignments } from '@/lib/mock-data';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
 import { useMemo, useContext } from 'react';
@@ -47,13 +47,13 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-const currentTeacherName = 'Sr. Juan Perez';
+const currentTeacherId = 'T1';
 
 
 export default function TeacherDashboard() {
   const { grades } = useContext(GradesContext);
-  const teacherCourses = mockCourses.filter(course => course.teacher === currentTeacherName);
-  const teacherCourseIds = teacherCourses.map(course => course.id);
+  const teacherCourseIds = useMemo(() => teacherCourseAssignments[currentTeacherId] || [], []);
+  const teacherCourses = useMemo(() => mockCourses.filter(course => teacherCourseIds.includes(course.id)), [teacherCourseIds]);
 
   const combinedData = useMemo(() => grades
     .filter(grade => teacherCourseIds.includes(grade.courseId))

@@ -126,7 +126,7 @@ export default function DirectorStudentsPage() {
           <CardHeader>
             <div className="flex justify-between items-center">
                 <div>
-                    <CardTitle>Gestionar Estudiantes</CardTitle>
+                    <CardTitle>Estudiantes</CardTitle>
                     <CardDescription>Añadir, editar o eliminar registros de estudiantes.</CardDescription>
                 </div>
                  <div className='flex gap-2'>
@@ -248,9 +248,12 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
                         <SelectValue placeholder="Seleccione un grado" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="4to Grado">4to Grado</SelectItem>
-                        <SelectItem value="5to Grado">5to Grado</SelectItem>
-                        <SelectItem value="6to Grado">6to Grado</SelectItem>
+                        <SelectItem value="Primer Grado">Primer Grado</SelectItem>
+                        <SelectItem value="Segundo Grado">Segundo Grado</SelectItem>
+                        <SelectItem value="Tercer Grado">Tercer Grado</SelectItem>
+                        <SelectItem value="Cuarto Grado">Cuarto Grado</SelectItem>
+                        <SelectItem value="Quinto Grado">Quinto Grado</SelectItem>
+                        <SelectItem value="Sexto Grado">Sexto Grado</SelectItem>
                     </SelectContent>
                 </Select>
             </div>

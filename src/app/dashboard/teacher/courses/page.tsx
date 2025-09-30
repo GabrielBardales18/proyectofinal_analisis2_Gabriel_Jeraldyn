@@ -9,17 +9,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { mockCourses, mockStudents, mockGrades } from '@/lib/mock-data';
+import { mockCourses, mockStudents, mockGrades, teacherCourseAssignments } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 
-const currentTeacherName = 'Sr. Juan Perez';
+const currentTeacherId = 'T1';
 
 export default function CoursesPage() {
 
-  const teacherCourses = mockCourses.filter(course => course.teacher === currentTeacherName);
+  const teacherCourseIds = teacherCourseAssignments[currentTeacherId] || [];
+  const teacherCourses = mockCourses.filter(course => teacherCourseIds.includes(course.id));
 
   const coursesWithStudentCount = teacherCourses.map(course => {
     const studentIds = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId));

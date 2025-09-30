@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { mockCourses, mockGrades, mockStudents, AttendanceStatus, Student } from '@/lib/mock-data';
+import { mockCourses, mockGrades, mockStudents, AttendanceStatus, Student, teacherCourseAssignments } from '@/lib/mock-data';
 import { Calendar as CalendarIcon, Save, CheckCheck, File, Sheet } from 'lucide-react';
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -47,12 +47,13 @@ declare module 'jspdf' {
   }
 }
 
-const currentTeacherName = 'Sr. Juan Perez';
+const currentTeacherId = 'T1';
 
 export default function TeacherStudentsPage() {
     const searchParams = useSearchParams();
     const courseIdFromQuery = searchParams.get('courseId');
-    const teacherCourses = mockCourses.filter(course => course.teacher === currentTeacherName);
+    const teacherCourseIds = useMemo(() => teacherCourseAssignments[currentTeacherId] || [], []);
+    const teacherCourses = useMemo(() => mockCourses.filter(course => teacherCourseIds.includes(course.id)), [teacherCourseIds]);
 
     const [selectedCourse, setSelectedCourse] = useState(courseIdFromQuery || (teacherCourses.length > 0 ? teacherCourses[0].id : ''));
     const [date, setDate] = useState<Date>(new Date());
@@ -92,10 +93,10 @@ export default function TeacherStudentsPage() {
     }, [attendanceRecords]);
 
     useEffect(() => {
-        if (courseIdFromQuery) {
+        if (courseIdFromQuery && teacherCourseIds.includes(courseIdFromQuery)) {
             setSelectedCourse(courseIdFromQuery);
         }
-    }, [courseIdFromQuery]);
+    }, [courseIdFromQuery, teacherCourseIds]);
     
     const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
         setCurrentAttendance(prev => {
