@@ -71,16 +71,17 @@ export default function StudentDashboard() {
       <Card>
         <CardHeader>
             <CardTitle>Resumen de Calificaciones</CardTitle>
-            <CardDescription>Calificaciones detalladas por curso y zona de trabajo.</CardDescription>
+            <CardDescription>Calificaciones detalladas por curso y bimestre.</CardDescription>
         </CardHeader>
         <CardContent>
             <Table>
                 <TableHeader>
                     <TableRow>
                         <TableHead>Curso</TableHead>
-                        <TableHead className="text-center">Actividades</TableHead>
-                        <TableHead className="text-center">Parcial</TableHead>
-                        <TableHead className="text-center">Ex. Final</TableHead>
+                        <TableHead className="text-center">Bim. 1</TableHead>
+                        <TableHead className="text-center">Bim. 2</TableHead>
+                        <TableHead className="text-center">Bim. 3</TableHead>
+                        <TableHead className="text-center">Bim. 4</TableHead>
                         <TableHead className="text-center">Prom. Final</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -91,12 +92,13 @@ export default function StudentDashboard() {
                                 <div>{data.courseName}</div>
                                 <div className='text-xs text-muted-foreground'>{data.teacher}</div>
                             </TableCell>
-                            <TableCell className="text-center">{data.actividades}</TableCell>
-                            <TableCell className="text-center">{data.parcial}</TableCell>
-                            <TableCell className="text-center">{data.examenFinal}</TableCell>
+                            <TableCell className="text-center">{data.bimestre1}</TableCell>
+                            <TableCell className="text-center">{data.bimestre2}</TableCell>
+                            <TableCell className="text-center">{data.bimestre3}</TableCell>
+                            <TableCell className="text-center">{data.bimestre4}</TableCell>
                             <TableCell className="text-center">
-                                <Badge variant={data.average >= 70 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                                    className={`text-base ${data.average >= 70 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
+                                <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                                    className={`text-base ${data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
                                     {data.average}
                                 </Badge>
                             </TableCell>

@@ -1,5 +1,4 @@
 
-
 'use client'
 
 import { useContext } from 'react';
@@ -80,9 +79,10 @@ export default function CourseDetailPage() {
                 <TableHead>Estudiante</TableHead>
                 <TableHead>Grado</TableHead>
                 <TableHead className="text-center">Prom.</TableHead>
-                <TableHead className="text-center">Actividades</TableHead>
-                <TableHead className="text-center">Parcial</TableHead>
-                <TableHead className="text-center">Ex. Final</TableHead>
+                <TableHead className="text-center">Bim. 1</TableHead>
+                <TableHead className="text-center">Bim. 2</TableHead>
+                <TableHead className="text-center">Bim. 3</TableHead>
+                <TableHead className="text-center">Bim. 4</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -97,14 +97,15 @@ export default function CourseDetailPage() {
                     </TableCell>
                   <TableCell>{data.studentGrade}</TableCell>
                    <TableCell className="text-center">
-                     <Badge variant={data.average >= 70 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                            className={data.average >= 70 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
+                     <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                            className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
                       {data.average}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-center">{data.actividades}</TableCell>
-                  <TableCell className="text-center">{data.parcial}</TableCell>
-                  <TableCell className="text-center">{data.examenFinal}</TableCell>
+                  <TableCell className="text-center">{data.bimestre1}</TableCell>
+                  <TableCell className="text-center">{data.bimestre2}</TableCell>
+                  <TableCell className="text-center">{data.bimestre3}</TableCell>
+                  <TableCell className="text-center">{data.bimestre4}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

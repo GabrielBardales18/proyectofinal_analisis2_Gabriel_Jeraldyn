@@ -109,9 +109,10 @@ export default function CourseDetailPage() {
               <TableRow>
                 <TableHead>Estudiante</TableHead>
                 <TableHead className="text-center">Prom.</TableHead>
-                <TableHead className="text-center">Actividades</TableHead>
-                <TableHead className="text-center">Parcial</TableHead>
-                <TableHead className="text-center">Ex. Final</TableHead>
+                <TableHead className="text-center">Bim. 1</TableHead>
+                <TableHead className="text-center">Bim. 2</TableHead>
+                <TableHead className="text-center">Bim. 3</TableHead>
+                <TableHead className="text-center">Bim. 4</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
@@ -120,14 +121,15 @@ export default function CourseDetailPage() {
                 <TableRow key={data.studentId}>
                   <TableCell className="font-medium">{data.studentName}</TableCell>
                    <TableCell className="text-center">
-                     <Badge variant={data.average >= 70 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                            className={data.average >= 70 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
+                     <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                            className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
                       {data.average}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-center">{data.actividades}</TableCell>
-                  <TableCell className="text-center">{data.parcial}</TableCell>
-                  <TableCell className="text-center">{data.examenFinal}</TableCell>
+                  <TableCell className="text-center">{data.bimestre1}</TableCell>
+                  <TableCell className="text-center">{data.bimestre2}</TableCell>
+                  <TableCell className="text-center">{data.bimestre3}</TableCell>
+                  <TableCell className="text-center">{data.bimestre4}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" onClick={() => handleOpenForm(data)}>
                         <PenSquare className="h-4 w-4" />
@@ -162,9 +164,10 @@ function GradeFormDialog({ isOpen, onClose, onSubmit, grade }: { isOpen: boolean
         const updatedGrade: Grade = {
             studentId: grade.studentId,
             courseId: grade.courseId,
-            actividades: Number(formData.get('actividades')),
-            parcial: Number(formData.get('parcial')),
-            examenFinal: Number(formData.get('examenFinal')),
+            bimestre1: Number(formData.get('bimestre1')),
+            bimestre2: Number(formData.get('bimestre2')),
+            bimestre3: Number(formData.get('bimestre3')),
+            bimestre4: Number(formData.get('bimestre4')),
         };
         onSubmit(updatedGrade);
     }
@@ -181,18 +184,22 @@ function GradeFormDialog({ isOpen, onClose, onSubmit, grade }: { isOpen: boolean
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
-            <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="actividades" className="text-right">Actividades</Label>
-                    <Input id="actividades" name="actividades" type="number" defaultValue={grade.actividades} className="col-span-3" />
+            <div className="grid gap-4 py-4 sm:grid-cols-2">
+                <div className="grid grid-cols-4 sm:grid-cols-1 items-center sm:items-start gap-4 sm:gap-2">
+                    <Label htmlFor="bimestre1" className="text-right sm:text-left">Bimestre 1</Label>
+                    <Input id="bimestre1" name="bimestre1" type="number" defaultValue={grade.bimestre1} className="col-span-3 sm:col-span-1" />
                 </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="parcial" className="text-right">Parcial</Label>
-                    <Input id="parcial" name="parcial" type="number" defaultValue={grade.parcial} className="col-span-3" />
+                <div className="grid grid-cols-4 sm:grid-cols-1 items-center sm:items-start gap-4 sm:gap-2">
+                    <Label htmlFor="bimestre2" className="text-right sm:text-left">Bimestre 2</Label>
+                    <Input id="bimestre2" name="bimestre2" type="number" defaultValue={grade.bimestre2} className="col-span-3 sm:col-span-1" />
                 </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="examenFinal" className="text-right">Examen Final</Label>
-                    <Input id="examenFinal" name="examenFinal" type="number" defaultValue={grade.examenFinal} className="col-span-3" />
+                <div className="grid grid-cols-4 sm:grid-cols-1 items-center sm:items-start gap-4 sm:gap-2">
+                    <Label htmlFor="bimestre3" className="text-right sm:text-left">Bimestre 3</Label>
+                    <Input id="bimestre3" name="bimestre3" type="number" defaultValue={grade.bimestre3} className="col-span-3 sm:col-span-1" />
+                </div>
+                <div className="grid grid-cols-4 sm:grid-cols-1 items-center sm:items-start gap-4 sm:gap-2">
+                    <Label htmlFor="bimestre4" className="text-right sm:text-left">Bimestre 4</Label>
+                    <Input id="bimestre4" name="bimestre4" type="number" defaultValue={grade.bimestre4} className="col-span-3 sm:col-span-1" />
                 </div>
             </div>
             <DialogFooter>

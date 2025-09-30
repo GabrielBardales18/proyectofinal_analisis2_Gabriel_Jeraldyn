@@ -15,9 +15,10 @@ export interface Course {
 export interface Grade {
   studentId: string;
   courseId: string;
-  actividades: number;
-  parcial: number;
-  examenFinal: number;
+  bimestre1: number;
+  bimestre2: number;
+  bimestre3: number;
+  bimestre4: number;
 }
 
 export interface Notification {
@@ -86,17 +87,16 @@ export const mockCourses: Course[] = [
 ]
 
 export const mockGrades: Grade[] = [
-  // Notas con valores cuya suma no excede 100
-  { studentId: '1', courseId: 'C1', actividades: 65, parcial: 8, examenFinal: 25 },   // Suma: 98
-  { studentId: '1', courseId: 'C2', actividades: 68, parcial: 9, examenFinal: 20 },    // Suma: 97
-  { studentId: '1', courseId: 'C3', actividades: 55, parcial: 7, examenFinal: 22 },    // Suma: 84
-  { studentId: '1', courseId: 'C4', actividades: 69, parcial: 9, examenFinal: 19 },    // Suma: 97
-  { studentId: '2', courseId: 'C1', actividades: 50, parcial: 5, examenFinal: 15 },    // Suma: 70
-  { studentId: '2', courseId: 'C2', actividades: 60, parcial: 8, examenFinal: 20 },    // Suma: 88
-  { studentId: '3', courseId: 'C1', actividades: 70, parcial: 10, examenFinal: 18 },   // Suma: 98
-  { studentId: '3', courseId: 'C2', actividades: 68, parcial: 9, examenFinal: 17 },    // Suma: 94
-  { studentId: '4', courseId: 'C3', actividades: 62, parcial: 8, examenFinal: 24 },    // Suma: 94
-  { studentId: '5', courseId: 'C4', actividades: 58, parcial: 7, examenFinal: 23 },    // Suma: 88
+  { studentId: '1', courseId: 'C1', bimestre1: 90, bimestre2: 85, bimestre3: 88, bimestre4: 92 },
+  { studentId: '1', courseId: 'C2', bimestre1: 82, bimestre2: 78, bimestre3: 80, bimestre4: 85 },
+  { studentId: '1', courseId: 'C3', bimestre1: 88, bimestre2: 90, bimestre3: 85, bimestre4: 87 },
+  { studentId: '1', courseId: 'C4', bimestre1: 92, bimestre2: 88, bimestre3: 90, bimestre4: 94 },
+  { studentId: '2', courseId: 'C1', bimestre1: 70, bimestre2: 65, bimestre3: 68, bimestre4: 72 },
+  { studentId: '2', courseId: 'C2', bimestre1: 75, bimestre2: 72, bimestre3: 70, bimestre4: 78 },
+  { studentId: '3', courseId: 'C1', bimestre1: 95, bimestre2: 98, bimestre3: 92, bimestre4: 96 },
+  { studentId: '3', courseId: 'C2', bimestre1: 93, bimestre2: 90, bimestre3: 88, bimestre4: 91 },
+  { studentId: '4', courseId: 'C3', bimestre1: 80, bimestre2: 82, bimestre3: 78, bimestre4: 85 },
+  { studentId: '5', courseId: 'C4', bimestre1: 85, bimestre2: 80, bimestre3: 82, bimestre4: 88 },
 ];
 
 export const mockNotifications: Notification[] = [
@@ -139,6 +139,6 @@ export const mockConversations: Conversation[] = [
 ]
 
 export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
-    const sum = grade.actividades + grade.parcial + grade.examenFinal;
-    return Math.round(sum) || 0;
+    const sum = grade.bimestre1 + grade.bimestre2 + grade.bimestre3 + grade.bimestre4;
+    return Math.round(sum / 4) || 0;
 }
