@@ -38,6 +38,11 @@ export default function NotificationsPage() {
         return mockCourses.filter(course => courseIds.has(course.id));
     }, []);
 
+    const relevantNotifications = useMemo(() => {
+      const teacherCourseIds = teacherCourses.map(c => c.id);
+      return notifications.filter(n => n.courseId === 'all' || teacherCourseIds.includes(n.courseId || ''));
+    }, [notifications, teacherCourses]);
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!title || !description || !courseId) {
@@ -64,12 +69,12 @@ export default function NotificationsPage() {
         <CardHeader>
           <CardTitle>Historial de Notificaciones</CardTitle>
           <CardDescription>
-            Revisa los mensajes que has enviado a los estudiantes y padres.
+            Revisa los mensajes que has enviado y los anuncios del director.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <ul className="space-y-4">
-            {notifications.map((notification) => (
+            {relevantNotifications.map((notification) => (
               <li key={notification.id} className="flex items-start gap-4 rounded-lg border bg-card p-4 text-card-foreground shadow-sm">
                 <div className="mt-1 rounded-full bg-primary p-2 text-primary-foreground">
                   <Bell className="h-5 w-5" />

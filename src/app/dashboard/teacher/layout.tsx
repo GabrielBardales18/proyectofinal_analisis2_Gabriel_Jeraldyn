@@ -16,7 +16,7 @@ import {
   Users,
   Calendar,
 } from 'lucide-react';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -41,6 +41,9 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { NotificationsContext } from '@/context/NotificationsContext';
+import { mockCourses, teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
+
+const currentTeacherId = 'T1';
 
 export default function TeacherLayout({
   children,
@@ -50,12 +53,32 @@ export default function TeacherLayout({
   const pathname = usePathname();
   const { notifications } = useContext(NotificationsContext);
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
+  
+  const teacherCourses = useMemo(() => {
+    const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
+    const courseIds = new Set<string>();
+    assignedGrades.forEach(grade => {
+        const coursesForGrade = gradeCourseAssignments[grade] || [];
+        coursesForGrade.forEach(courseId => courseIds.add(courseId));
+    });
+    return mockCourses.filter(course => courseIds.has(course.id));
+  }, []);
+
+  const relevantNotifications = useMemo(() => {
+    const teacherCourseIds = teacherCourses.map(c => c.id);
+    return notifications.filter(n => n.courseId === 'all' || teacherCourseIds.includes(n.courseId || ''));
+  }, [notifications, teacherCourses]);
 
   useEffect(() => {
-    if (notifications.length > 0) {
-      setHasNewNotifications(true);
+    // Check for new notifications relevant to the teacher
+    if (relevantNotifications.length > notifications.length) {
+       setHasNewNotifications(true);
     }
-  }, [notifications]);
+    // A simplified check for demonstration
+    if(relevantNotifications.length > 0) {
+        setHasNewNotifications(true);
+    }
+  }, [relevantNotifications, notifications.length]);
   
   const menuItems = [
     { href: '/dashboard/teacher', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
