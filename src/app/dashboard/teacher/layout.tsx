@@ -3,6 +3,7 @@ import {
   Bell,
   BookOpen,
   ChevronDown,
+  ClipboardCheck,
   GraduationCap,
   Home,
   LogOut,
@@ -68,6 +69,12 @@ export default function TeacherLayout({
               <SidebarMenuButton href="/dashboard/teacher/courses" tooltip="Cursos">
                 <BookOpen />
                 <span>Cursos</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton href="/dashboard/teacher/attendance" tooltip="Asistencia">
+                <ClipboardCheck />
+                <span>Asistencia</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>

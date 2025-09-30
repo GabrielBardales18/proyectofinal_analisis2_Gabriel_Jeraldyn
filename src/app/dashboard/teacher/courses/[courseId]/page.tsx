@@ -18,7 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { mockCourses, mockGrades, mockStudents, getAverage } from '@/lib/mock-data';
-import { ArrowLeft, PenSquare } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, PenSquare } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -38,17 +38,25 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
 
   return (
     <div className="grid gap-6">
-      <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" asChild>
-            <Link href="/dashboard/teacher/courses">
-                <ArrowLeft className="h-4 w-4" />
-                <span className="sr-only">Atrás</span>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+            <Button variant="outline" size="icon" asChild>
+                <Link href="/dashboard/teacher/courses">
+                    <ArrowLeft className="h-4 w-4" />
+                    <span className="sr-only">Atrás</span>
+                </Link>
+            </Button>
+            <div>
+                <h1 className="text-2xl font-bold">{course.name}</h1>
+                <p className="text-muted-foreground">Impartido por {course.teacher}</p>
+            </div>
+        </div>
+        <Button asChild>
+            <Link href={`/dashboard/teacher/attendance?courseId=${course.id}`}>
+                <ClipboardCheck className="mr-2 h-4 w-4" />
+                Tomar Asistencia
             </Link>
         </Button>
-        <div>
-            <h1 className="text-2xl font-bold">{course.name}</h1>
-            <p className="text-muted-foreground">Impartido por {course.teacher}</p>
-        </div>
       </div>
       <Card>
         <CardHeader>

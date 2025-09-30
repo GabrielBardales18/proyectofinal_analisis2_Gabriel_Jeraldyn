@@ -26,6 +26,14 @@ export interface Notification {
   date: string;
 }
 
+export type AttendanceStatus = 'presente' | 'ausente' | 'tardanza_justificada' | 'tardanza_no_justificada';
+
+export interface Attendance {
+    studentId: string;
+    status: AttendanceStatus;
+}
+
+
 export const mockStudents: Student[] = [
   { id: '1', name: 'Ana Martinez', grade: '5to Grado' },
   { id: '2', name: 'Carlos Rodriguez', grade: '5to Grado' },
