@@ -15,6 +15,7 @@ import {
   User,
   Calendar,
 } from 'lucide-react';
+import { useContext, useEffect, useState } from 'react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -38,6 +39,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
+import { NotificationsContext } from '@/context/NotificationsContext';
 
 export default function StudentLayout({
   children,
@@ -45,6 +47,15 @@ export default function StudentLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { notifications } = useContext(NotificationsContext);
+  const [hasNewNotifications, setHasNewNotifications] = useState(false);
+
+  useEffect(() => {
+    // A more realistic approach would check for unread notifications
+    if (notifications.length > 0) {
+      setHasNewNotifications(true);
+    }
+  }, [notifications]);
   
   const menuItems = [
     { href: '/dashboard/student', icon: <Home />, label: 'Calificaciones', tooltip: 'Calificaciones', exact: true },
@@ -117,10 +128,20 @@ export default function StudentLayout({
                <SidebarTrigger className="md:hidden" />
                <h1 className="text-xl font-semibold">Portal del Estudiante</h1>
             </div>
-             <Button>
-              <Download className="mr-2 h-4 w-4" />
-              Descargar reporte
-            </Button>
+            <div className="flex items-center gap-4">
+              <Link href="/dashboard/student/notifications" onClick={() => setHasNewNotifications(false)}>
+                <Button variant="outline" size="icon" className="relative">
+                  <Bell className="h-5 w-5" />
+                  {hasNewNotifications && (
+                    <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500" />
+                  )}
+                </Button>
+              </Link>
+              <Button>
+                <Download className="mr-2 h-4 w-4" />
+                Descargar reporte
+              </Button>
+            </div>
           </header>
           <main className="flex-1 overflow-auto p-4 sm:p-6">{children}</main>
         </SidebarInset>

@@ -16,6 +16,7 @@ import {
   Users,
   Calendar,
 } from 'lucide-react';
+import { useContext, useEffect, useState } from 'react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
+import { NotificationsContext } from '@/context/NotificationsContext';
 
 export default function TeacherLayout({
   children,
@@ -46,6 +48,14 @@ export default function TeacherLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { notifications } = useContext(NotificationsContext);
+  const [hasNewNotifications, setHasNewNotifications] = useState(false);
+
+  useEffect(() => {
+    if (notifications.length > 0) {
+      setHasNewNotifications(true);
+    }
+  }, [notifications]);
   
   const menuItems = [
     { href: '/dashboard/teacher', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
@@ -119,6 +129,16 @@ export default function TeacherLayout({
             <div className="flex items-center gap-4">
               <SidebarTrigger className="md:hidden" />
               <h1 className="text-xl font-semibold">Portal del Profesor</h1>
+            </div>
+            <div className="flex items-center gap-4">
+              <Link href="/dashboard/teacher/notifications" onClick={() => setHasNewNotifications(false)}>
+                <Button variant="outline" size="icon" className="relative">
+                  <Bell className="h-5 w-5" />
+                  {hasNewNotifications && (
+                    <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500" />
+                  )}
+                </Button>
+              </Link>
             </div>
           </header>
           <main className="flex-1 overflow-auto p-4 sm:p-6">{children}</main>
