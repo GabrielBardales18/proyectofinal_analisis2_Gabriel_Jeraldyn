@@ -37,7 +37,6 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { GradesProvider } from '@/context/GradesContext';
 
 export default function StudentLayout({
   children,
@@ -53,7 +52,6 @@ export default function StudentLayout({
   ];
 
   return (
-    <GradesProvider>
       <SidebarProvider>
         <Sidebar>
           <SidebarHeader className="p-4">
@@ -125,6 +123,5 @@ export default function StudentLayout({
           <main className="flex-1 overflow-auto p-4 sm:p-6">{children}</main>
         </SidebarInset>
       </SidebarProvider>
-    </GradesProvider>
   );
 }
