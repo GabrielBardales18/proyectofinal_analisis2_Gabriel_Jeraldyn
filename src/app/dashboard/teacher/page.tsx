@@ -1,7 +1,8 @@
 
+
 'use client'
 
-import { Bell, BookOpen, FileDown, Users } from 'lucide-react';
+import { Bell, BookOpen, UserCheck, Users } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -32,6 +33,7 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
 import { useMemo, useContext } from 'react';
 import { GradesContext } from '@/context/GradesContext';
+import { Progress } from '@/components/ui/progress';
 
 const chartConfig = {
   average: {
@@ -61,13 +63,7 @@ export default function TeacherDashboard() {
     return { id: course.id, name: course.name, studentCount };
   }), [grades]);
 
-  const courseAverages = useMemo(() => mockCourses.map(course => {
-    const gradesForCourse = grades.filter(g => g.courseId === course.id);
-    const average = gradesForCourse.length > 0 
-      ? Math.round(gradesForCourse.reduce((acc, g) => acc + getAverage(g), 0) / gradesForCourse.length)
-      : 0;
-    return { name: course.name, average };
-  }), [grades]);
+  const dailyAttendancePercentage = 95; // Simulación de asistencia diaria
 
   return (
     <div className="grid gap-6">
@@ -94,22 +90,15 @@ export default function TeacherDashboard() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Cursos asignados</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Asistencia Diaria</CardTitle>
+            <UserCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockCourses.length}</div>
-            <p className="text-xs text-muted-foreground mb-2">Promedio de rendimiento</p>
-             <ChartContainer config={chartConfig} className="h-[120px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={courseAverages} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
-                        <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)} />
-                        <YAxis hide domain={[50, 100]} />
-                        <ChartTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
-                        <Bar dataKey="average" fill="var(--color-average)" radius={2} />
-                    </BarChart>
-                </ResponsiveContainer>
-             </ChartContainer>
+            <div className="text-2xl font-bold">{dailyAttendancePercentage}%</div>
+            <p className="text-xs text-muted-foreground mb-2">
+              Porcentaje de asistencia para el día de hoy.
+            </p>
+            <Progress value={dailyAttendancePercentage} className="h-2" />
           </CardContent>
         </Card>
         <Card>
