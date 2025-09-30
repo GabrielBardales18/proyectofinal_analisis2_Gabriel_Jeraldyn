@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Bell } from 'lucide-react';
@@ -12,7 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { mockNotifications } from '@/lib/mock-data';
+import { mockNotifications, mockCourses } from '@/lib/mock-data';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function NotificationsPage() {
   return (
@@ -54,6 +56,19 @@ export default function NotificationsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="course">Curso</Label>
+                <Select>
+                    <SelectTrigger id="course">
+                        <SelectValue placeholder="Seleccione un curso" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {mockCourses.map(course => (
+                            <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
           <div className="space-y-2">
             <Label htmlFor="title">Título</Label>
             <Input id="title" placeholder="Ej: Calificaciones publicadas" />
