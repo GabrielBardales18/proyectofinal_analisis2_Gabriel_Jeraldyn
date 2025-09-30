@@ -7,6 +7,8 @@ export interface Student {
   status: 'active' | 'inactive';
   email: string;
   password?: string; // Should be handled securely in a real app
+  parentName?: string;
+  birthCertificate?: string;
 }
 
 export interface Course {
@@ -90,8 +92,8 @@ export interface CalendarEvent {
 
 
 export const mockStudents: Student[] = [
-  { id: '1', name: 'Ana Martinez', grade: 'Quinto Grado', status: 'active', email: 'ana.martinez@email.com', password: 'password123' },
-  { id: '2', name: 'Carlos Rodriguez', grade: 'Quinto Grado', status: 'active', email: 'carlos.rodriguez@email.com', password: 'password123' },
+  { id: '1', name: 'Ana Martinez', grade: 'Quinto Grado', status: 'active', email: 'ana.martinez@email.com', password: 'password123', parentName: 'Maria Garcia', birthCertificate: '1111 22222 0101' },
+  { id: '2', name: 'Carlos Rodriguez', grade: 'Quinto Grado', status: 'active', email: 'carlos.rodriguez@email.com', password: 'password123', parentName: 'Jose Rodriguez', birthCertificate: '2222 33333 0101' },
   { id: '3', name: 'Sofia Gomez', grade: 'Quinto Grado', status: 'active', email: 'sofia.gomez@email.com', password: 'password123' },
   { id: '4', name: 'Luis Hernandez', grade: 'Cuarto Grado', status: 'active', email: 'luis.hernandez@email.com', password: 'password123' },
   { id: '5', name: 'Isabella Diaz', grade: 'Cuarto Grado', status: 'active', email: 'isabella.diaz@email.com', password: 'password123' },

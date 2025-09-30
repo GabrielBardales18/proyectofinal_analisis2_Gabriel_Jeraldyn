@@ -29,7 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { allGrades } from '@/lib/mock-data';
+import { allGrades, Student } from '@/lib/mock-data';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -51,10 +51,12 @@ export default function EnrollPage() {
     const formData = new FormData(e.currentTarget);
     const name = formData.get('studentName') as string;
     const grade = formData.get('grade') as string;
+    const parentName = formData.get('parentName') as string;
+    const birthCertificate = formData.get('birthCertificate') as string;
 
-    if (name && grade) {
+    if (name && grade && parentName && birthCertificate) {
       try {
-        addStudent({ name, grade });
+        addStudent({ name, grade, parentName, birthCertificate });
         toast({
           title: 'Éxito',
           description: 'Alumno inscrito exitosamente! Ahora puede ser activado en el portal de Administrador.',
@@ -82,19 +84,18 @@ export default function EnrollPage() {
     doc.text("Reporte de Estudiantes Inscritos", 14, 16);
     doc.autoTable({
       startY: 20,
-      head: [['ID', 'Nombre', 'Grado', 'Email', 'Estado']],
-      body: students.map(student => [student.id, student.name, student.grade, student.email, student.status]),
+      head: [['Nombre del Alumno', 'Grado', 'Nombre del Padre/Encargado', 'CUI']],
+      body: students.map(student => [student.name, student.grade, student.parentName || '', student.birthCertificate || '']),
     });
     doc.save('reporte_estudiantes_inscritos.pdf');
   };
 
   const handleExportExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(students.map(student => ({
-      ID: student.id,
-      Nombre: student.name,
-      Grado: student.grade,
-      Email: student.email,
-      Estado: student.status,
+      'Nombre del Alumno': student.name,
+      'Grado': student.grade,
+      'Nombre del Padre/Encargado': student.parentName || '',
+      'CUI': student.birthCertificate || '',
     })));
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Estudiantes');
