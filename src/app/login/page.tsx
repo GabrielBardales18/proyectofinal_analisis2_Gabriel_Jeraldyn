@@ -2,7 +2,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { GraduationCap, Lock, Mail } from 'lucide-react';
 
@@ -16,7 +15,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 
 // Hardcoded credentials
@@ -39,16 +38,14 @@ export default function LoginPage() {
     
     // Check if user exists and password is correct
     if (userCredentials && userCredentials.pass === password) {
-       // If user is admin, they can only log in as admin
-       if (userCredentials.role === 'admin' && role !== 'admin' && email === 'admin@escolares.com') {
-           toast({
+       // If user is not admin, check if they are logging in with the correct role tab
+       if (userCredentials.role !== 'admin' && userCredentials.role !== role) {
+            toast({
               variant: 'destructive',
-              title: 'Acceso Denegado',
-              description: 'La cuenta de administrador solo puede iniciar sesión como administrador.',
-           });
-           // Simulate setting the admin tab for login
-           setRole('director'); // A bit of a hack, assuming admin logs in via a non-student/teacher tab
-           return;
+              title: 'Rol Incorrecto',
+              description: `Por favor, inicie sesión desde la pestaña de ${userCredentials.role}.`,
+            });
+            return;
        }
 
        // Map form role to system role for routing
