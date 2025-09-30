@@ -1,0 +1,61 @@
+
+'use client'
+
+import React, { createContext, useState, ReactNode } from 'react';
+import { mockStudents, Student } from '@/lib/mock-data';
+
+interface StudentsContextType {
+    students: Student[];
+    addStudent: (newStudent: Omit<Student, 'id' | 'status' | 'email' | 'password'>) => void;
+    updateStudent: (updatedStudent: Student) => void;
+    updateStudentStatus: (studentId: string, status: 'active' | 'inactive') => void;
+    deleteStudent: (studentId: string) => void;
+}
+
+export const StudentsContext = createContext<StudentsContextType>({
+    students: [],
+    addStudent: () => {},
+    updateStudent: () => {},
+    updateStudentStatus: () => {},
+    deleteStudent: () => {},
+});
+
+export const StudentsProvider = ({ children }: { children: ReactNode }) => {
+    const [students, setStudents] = useState<Student[]>(mockStudents);
+
+    const addStudent = (newStudentData: Omit<Student, 'id' | 'status' | 'email' | 'password'>) => {
+        const nameParts = newStudentData.name.toLowerCase().split(' ');
+        const email = `${nameParts[0]}.${nameParts.length > 1 ? nameParts[1].charAt(0) : ''}${students.length + 1}@email.com`;
+        
+        const newStudent: Student = {
+            ...newStudentData,
+            id: `S${students.length + 1}${Date.now()}`,
+            status: 'inactive',
+            email: email,
+            password: 'password123', // Default password
+        };
+        setStudents(prev => [...prev, newStudent]);
+    };
+
+    const updateStudent = (updatedStudent: Student) => {
+        setStudents(prev => 
+            prev.map(s => (s.id === updatedStudent.id ? updatedStudent : s))
+        );
+    };
+
+    const updateStudentStatus = (studentId: string, status: 'active' | 'inactive') => {
+        setStudents(prev => 
+            prev.map(s => (s.id === studentId ? { ...s, status } : s))
+        );
+    }
+    
+    const deleteStudent = (studentId: string) => {
+        setStudents(prev => prev.filter(s => s.id !== studentId));
+    };
+
+    return (
+        <StudentsContext.Provider value={{ students, addStudent, updateStudent, updateStudentStatus, deleteStudent }}>
+            {children}
+        </StudentsContext.Provider>
+    );
+};

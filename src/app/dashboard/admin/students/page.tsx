@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useContext } from 'react';
 import {
   Table,
   TableBody,
@@ -18,7 +18,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { mockStudents, Student } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -26,16 +25,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { StudentsContext } from '@/context/StudentsContext';
+import { Student } from '@/lib/mock-data';
 
 export default function AdminStudentsPage() {
-  const [students, setStudents] = useState<Student[]>(mockStudents);
+  const { students, updateStudentStatus } = useContext(StudentsContext);
 
   const handleStatusChange = (studentId: string, newStatus: 'active' | 'inactive') => {
-    setStudents(prevStudents =>
-      prevStudents.map(student =>
-        student.id === studentId ? { ...student, status: newStatus } : student
-      )
-    );
+    updateStudentStatus(studentId, newStatus);
   };
 
   return (
@@ -59,7 +56,7 @@ export default function AdminStudentsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {students.map(student => (
+            {students.map((student: Student) => (
               <TableRow key={student.id}>
                 <TableCell className="font-medium">{student.name}</TableCell>
                 <TableCell>{student.grade}</TableCell>

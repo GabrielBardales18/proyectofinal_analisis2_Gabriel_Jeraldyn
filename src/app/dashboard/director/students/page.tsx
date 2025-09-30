@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useContext } from 'react';
 import { File, PenSquare, PlusCircle, Search, Sheet, Trash2 } from 'lucide-react';
 import {
   Table,
@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { mockStudents, Student, mockCourses, mockGrades } from '@/lib/mock-data';
+import { Student, mockCourses, mockGrades } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -40,6 +40,7 @@ import {
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { StudentsContext } from '@/context/StudentsContext';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -48,23 +49,22 @@ declare module 'jspdf' {
 }
 
 export default function DirectorStudentsPage() {
-    const [students, setStudents] = useState<Student[]>(mockStudents);
+    const { students, addStudent, updateStudent, deleteStudent } = useContext(StudentsContext);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingStudent, setEditingStudent] = useState<Student | null>(null);
     const [nameFilter, setNameFilter] = useState('');
     const [courseFilter, setCourseFilter] = useState('all');
 
-    const handleAddStudent = (student: Omit<Student, 'id'>) => {
-        const newStudent = { ...student, id: (students.length + 1).toString() };
-        setStudents([...students, newStudent]);
+    const handleAddStudent = (student: Omit<Student, 'id' | 'status' | 'email' | 'password'>) => {
+        addStudent(student);
     };
 
     const handleUpdateStudent = (student: Student) => {
-        setStudents(students.map(s => s.id === student.id ? student : s));
+        updateStudent(student);
     };
 
     const handleDeleteStudent = (studentId: string) => {
-        setStudents(students.filter(s => s.id !== studentId));
+        deleteStudent(studentId);
     };
 
     const openEditForm = (student: Student) => {
@@ -217,7 +217,8 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
         const name = formData.get('name') as string;
         const grade = formData.get('grade') as string;
         if(student) {
-            onSubmit({ id: student.id, name, grade });
+            // This is just a partial update for the fields in this form
+            onSubmit({ ...student, name, grade });
         } else {
             onSubmit({ name, grade });
         }
@@ -239,11 +240,11 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
             <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="name" className="text-right">Nombre</Label>
-                <Input id="name" name="name" defaultValue={student?.name} className="col-span-3" />
+                <Input id="name" name="name" defaultValue={student?.name} className="col-span-3" required />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="grade" className="text-right">Grado</Label>
-                 <Select name="grade" defaultValue={student?.grade}>
+                 <Select name="grade" defaultValue={student?.grade} required>
                     <SelectTrigger className="col-span-3">
                         <SelectValue placeholder="Seleccione un grado" />
                     </SelectTrigger>

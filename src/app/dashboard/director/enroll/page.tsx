@@ -1,6 +1,7 @@
 
 'use client'
 
+import { useContext } from 'react';
 import {
   Card,
   CardContent,
@@ -19,14 +20,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { StudentsContext } from '@/context/StudentsContext';
 
 export default function EnrollPage() {
+  const { addStudent } = useContext(StudentsContext);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Handle form submission logic
-    alert('Alumno inscrito exitosamente!');
-    (e.target as HTMLFormElement).reset();
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get('studentName') as string;
+    const grade = formData.get('grade') as string;
+
+    if (name && grade) {
+      addStudent({ name, grade });
+      alert('Alumno inscrito exitosamente! Ahora puede ser activado en el portal de Administrador.');
+      (e.target as HTMLFormElement).reset();
+    }
   };
 
   return (
