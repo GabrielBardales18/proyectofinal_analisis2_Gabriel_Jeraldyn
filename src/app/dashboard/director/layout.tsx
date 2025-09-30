@@ -79,7 +79,7 @@ export default function DirectorLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/teacher/notifications" tooltip="Notificaciones">
+              <SidebarMenuButton href="/dashboard/director/notifications" tooltip="Notificaciones">
                 <Bell />
                 <span>Notificaciones</span>
               </SidebarMenuButton>
