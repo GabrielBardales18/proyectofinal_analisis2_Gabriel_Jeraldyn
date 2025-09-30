@@ -14,6 +14,7 @@ import {
   Settings,
   User,
   Users,
+  Calendar,
 } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -50,6 +51,7 @@ export default function TeacherLayout({
     { href: '/dashboard/teacher', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
     { href: '/dashboard/teacher/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes y Asistencia' },
     { href: '/dashboard/teacher/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
+    { href: '/dashboard/teacher/calendar', icon: <Calendar />, label: 'Calendario Escolar', tooltip: 'Calendario Escolar' },
     { href: '/dashboard/teacher/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
     { href: '/dashboard/teacher/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ]
