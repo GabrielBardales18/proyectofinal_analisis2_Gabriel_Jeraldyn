@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import {
   Table,
   TableBody,
@@ -27,66 +27,166 @@ import {
 } from '@/components/ui/select';
 import { StudentsContext } from '@/context/StudentsContext';
 import { Student } from '@/lib/mock-data';
+import { Button } from '@/components/ui/button';
+import { PenSquare } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function AdminStudentsPage() {
-  const { students, updateStudentStatus } = useContext(StudentsContext);
+  const { students, updateStudent, updateStudentStatus } = useContext(StudentsContext);
+  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
 
   const handleStatusChange = (studentId: string, newStatus: 'active' | 'inactive') => {
     updateStudentStatus(studentId, newStatus);
   };
+  
+  const handleUpdateStudent = (student: Student) => {
+    updateStudent(student);
+    setEditingStudent(null);
+  };
+
+  const closeForm = () => {
+    setEditingStudent(null);
+  }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Activar Estudiantes</CardTitle>
-        <CardDescription>
-          Aquí puede ver los estudiantes inscritos y cambiar su estado de activo a inactivo.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nombre del Estudiante</TableHead>
-              <TableHead>Grado</TableHead>
-              <TableHead>Correo Generado</TableHead>
-              <TableHead>Contraseña</TableHead>
-              <TableHead className="text-center">Estado</TableHead>
-              <TableHead className="text-right w-[180px]">Cambiar Estado</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {students.map((student: Student) => (
-              <TableRow key={student.id}>
-                <TableCell className="font-medium">{student.name}</TableCell>
-                <TableCell>{student.grade}</TableCell>
-                <TableCell>{student.email}</TableCell>
-                <TableCell>{student.password}</TableCell>
-                <TableCell className="text-center">
-                  <Badge variant={student.status === 'active' ? 'default' : 'secondary'}
-                   className={student.status === 'active' ? 'bg-green-500' : ''}>
-                    {student.status === 'active' ? 'Activo' : 'Inactivo'}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  <Select
-                    value={student.status}
-                    onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(student.id, newStatus)}
-                  >
-                    <SelectTrigger>
-                        <SelectValue placeholder="Cambiar estado" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="active">Activo</SelectItem>
-                        <SelectItem value="inactive">Inactivo</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </TableCell>
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>Activar y Gestionar Estudiantes</CardTitle>
+          <CardDescription>
+            Active, desactive y edite la información de la cuenta de los estudiantes inscritos.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nombre del Estudiante</TableHead>
+                <TableHead>Grado</TableHead>
+                <TableHead>Correo Generado</TableHead>
+                <TableHead>Contraseña</TableHead>
+                <TableHead className="text-center">Estado</TableHead>
+                <TableHead className="text-right w-[280px]">Acciones</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+            </TableHeader>
+            <TableBody>
+              {students.map((student: Student) => (
+                <TableRow key={student.id}>
+                  <TableCell className="font-medium">{student.name}</TableCell>
+                  <TableCell>{student.grade}</TableCell>
+                  <TableCell>{student.email}</TableCell>
+                  <TableCell>{student.password}</TableCell>
+                  <TableCell className="text-center">
+                    <Badge variant={student.status === 'active' ? 'default' : 'secondary'}
+                    className={student.status === 'active' ? 'bg-green-500' : ''}>
+                      {student.status === 'active' ? 'Activo' : 'Inactivo'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right space-x-2">
+                    <div className='flex items-center justify-end gap-2'>
+                        <Button variant="ghost" size="icon" onClick={() => setEditingStudent(student)}>
+                            <PenSquare className="h-4 w-4" />
+                            <span className="sr-only">Editar</span>
+                        </Button>
+                        <Select
+                            value={student.status}
+                            onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(student.id, newStatus)}
+                        >
+                            <SelectTrigger className="w-[120px]">
+                                <SelectValue placeholder="Cambiar estado" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="active">Activo</SelectItem>
+                                <SelectItem value="inactive">Inactivo</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+      <StudentFormDialog
+        student={editingStudent}
+        isOpen={!!editingStudent}
+        onClose={closeForm}
+        onSubmit={handleUpdateStudent}
+      />
+    </>
   );
+}
+
+function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boolean, onClose: () => void, onSubmit: (student: Student) => void, student: Student | null }) {
+    
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if(!student) return;
+
+        const formData = new FormData(e.currentTarget);
+        const name = formData.get('name') as string;
+        const email = formData.get('email') as string;
+        const password = formData.get('password') as string;
+        
+        const updatedStudent: Student = {
+            ...student,
+            name: name || student.name,
+            email: email || student.email,
+        };
+
+        if (password) {
+            updatedStudent.password = password;
+        }
+        
+        onSubmit(updatedStudent);
+    }
+
+    if(!isOpen || !student) return null;
+
+    return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Editar Estudiante</DialogTitle>
+          <DialogDescription>
+            Realice cambios en la información de la cuenta del estudiante <span className="font-semibold">{student.name}</span>.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit}>
+            <div className="grid gap-4 py-4">
+                <div className="space-y-2">
+                    <Label htmlFor="name">Nombre Completo</Label>
+                    <Input id="name" name="name" defaultValue={student.name} required />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="email">Correo Electrónico</Label>
+                    <Input id="email" name="email" type="email" defaultValue={student.email} required />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="password">Nueva Contraseña</Label>
+                    <Input id="password" name="password" type="password" placeholder="Dejar en blanco para no cambiar" />
+                </div>
+                <div className="space-y-2">
+                    <Label>Grado</Label>
+                    <Input value={student.grade} disabled />
+                </div>
+            </div>
+            <DialogFooter>
+                <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+                <Button type="submit">Guardar Cambios</Button>
+            </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
 }

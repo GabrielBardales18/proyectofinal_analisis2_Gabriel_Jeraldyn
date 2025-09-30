@@ -7,7 +7,7 @@ import { mockStudents, Student } from '@/lib/mock-data';
 interface StudentsContextType {
     students: Student[];
     addStudent: (newStudent: Omit<Student, 'id' | 'status' | 'email' | 'password'>) => void;
-    updateStudent: (updatedStudent: Student) => void;
+    updateStudent: (updatedStudent: Partial<Student> & { id: string }) => void;
     updateStudentStatus: (studentId: string, status: 'active' | 'inactive') => void;
     deleteStudent: (studentId: string) => void;
 }
@@ -37,9 +37,9 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         setStudents(prev => [...prev, newStudent]);
     };
 
-    const updateStudent = (updatedStudent: Student) => {
+    const updateStudent = (updatedStudentData: Partial<Student> & { id: string }) => {
         setStudents(prev => 
-            prev.map(s => (s.id === updatedStudent.id ? updatedStudent : s))
+            prev.map(s => (s.id === updatedStudentData.id ? { ...s, ...updatedStudentData } : s))
         );
     };
 
