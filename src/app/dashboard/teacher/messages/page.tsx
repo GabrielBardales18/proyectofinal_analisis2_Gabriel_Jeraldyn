@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { Card } from '@/components/ui/card';
 
 const currentUserId = 'T1'; // Sr. Juan Perez
 
@@ -77,20 +78,20 @@ export default function TeacherMessagesPage() {
 
   return (
     <>
-    <div className="grid grid-cols-1 md:grid-cols-3 h-[calc(100vh-10rem)] border rounded-lg bg-card text-card-foreground shadow-sm">
-        <div className="col-span-1 border-r flex flex-col">
+    <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] h-[calc(100vh-10rem)]">
+        <div className="border-r bg-card text-card-foreground flex flex-col">
            <div className="p-4 border-b">
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-semibold tracking-tight">Mensajes</h2>
-                    <Button size="icon" variant="ghost" onClick={() => setIsNewMessageDialogOpen(true)}>
-                        <PlusCircle className="h-6 w-6"/>
-                        <span className="sr-only">Nuevo Mensaje</span>
-                    </Button>
-                </div>
+                <h2 className="text-xl font-semibold tracking-tight mb-4">Bandeja de Entrada</h2>
                  <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input placeholder="Buscar conversaciones..." className="pl-10"/>
+                    <Input placeholder="Buscar conversaciones..." className="pl-10 bg-background"/>
                 </div>
+            </div>
+            <div className="p-4">
+                <Button className="w-full" variant="outline" onClick={() => setIsNewMessageDialogOpen(true)}>
+                    <PlusCircle className="mr-2 h-4 w-4"/>
+                    Nuevo Mensaje
+                </Button>
             </div>
             <ScrollArea className="flex-1">
                 <nav className="flex flex-col gap-1 p-2">
@@ -106,19 +107,22 @@ export default function TeacherMessagesPage() {
                                     setSelectedConversationId(conv.id)
                                 }}
                                 className={cn(
-                                    "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-accent hover:text-accent-foreground",
+                                    "flex items-start gap-4 rounded-lg p-3 text-muted-foreground transition-all hover:bg-accent hover:text-accent-foreground",
                                     selectedConversationId === conv.id && "bg-accent text-accent-foreground"
                                 )}
                             >
-                                <Avatar className="h-9 w-9">
+                                <Avatar className="h-10 w-10 border">
                                     <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
                                     <AvatarFallback>{otherUser?.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
                                 <div className="flex-1 overflow-hidden">
-                                    <p className="font-semibold truncate text-foreground">{otherUser?.name}</p>
-                                    <p className="text-sm truncate">{lastMessage?.text}</p>
+                                    <div className="flex justify-between items-center">
+                                        <p className="font-semibold truncate text-foreground">{otherUser?.name}</p>
+                                        <span className="text-xs">{lastMessage?.timestamp}</span>
+                                    </div>
+                                    <p className="text-sm truncate capitalize text-muted-foreground/80">{otherUser?.role}</p>
+                                    <p className="text-sm truncate mt-1">{lastMessage?.text}</p>
                                 </div>
-                                <span className="text-xs text-muted-foreground">{lastMessage?.timestamp}</span>
                             </Link>
                         )
                     })}
@@ -126,54 +130,56 @@ export default function TeacherMessagesPage() {
             </ScrollArea>
         </div>
 
-        <div className="col-span-2 flex flex-col h-full">
+        <div className="flex flex-col h-full bg-muted/20">
           {selectedConversation ? (
             <>
-                <div className="p-4 border-b flex items-center gap-4">
-                     <Avatar className="h-10 w-10">
+                <div className="p-4 border-b flex items-center gap-4 bg-card">
+                     <Avatar className="h-10 w-10 border">
                         <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
                         <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div>
-                        <h2 className="text-xl font-semibold tracking-tight">{getOtherParticipant(selectedConversation.participants)?.name}</h2>
+                         <h2 className="text-lg font-semibold tracking-tight">{getOtherParticipant(selectedConversation.participants)?.name}</h2>
                          <p className="text-sm text-muted-foreground capitalize">{getOtherParticipant(selectedConversation.participants)?.role}</p>
                     </div>
                 </div>
                 <ScrollArea className="flex-1 p-4">
-                    <div className="space-y-4">
+                    <div className="space-y-6">
                         {selectedConversation.messages.map(msg => (
                             <div
                                 key={msg.id}
                                 className={cn(
-                                    "flex items-end gap-2",
+                                    "flex items-end gap-3",
                                     msg.senderId === currentUserId ? "justify-end" : "justify-start"
                                 )}
                             >
                                 {msg.senderId !== currentUserId && (
-                                    <Avatar className="h-8 w-8">
+                                    <Avatar className="h-9 w-9 border">
                                          <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
                                         <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                 )}
-                                <div className={cn(
-                                    "max-w-xs md:max-w-md rounded-lg px-4 py-2",
-                                    msg.senderId === currentUserId ? "bg-primary text-primary-foreground" : "bg-muted"
-                                )}>
-                                    <p className="text-sm">{msg.text}</p>
-                                    <p className={cn("text-xs mt-1 text-right", msg.senderId === currentUserId ? "text-primary-foreground/70" : "text-muted-foreground/70")}>{msg.timestamp}</p>
+                                <div className="flex flex-col gap-1">
+                                    <Card className={cn(
+                                        "max-w-md w-fit rounded-xl px-4 py-3",
+                                        msg.senderId === currentUserId ? "bg-primary text-primary-foreground rounded-br-none" : "bg-card rounded-bl-none"
+                                    )}>
+                                        <p className="text-sm">{msg.text}</p>
+                                    </Card>
+                                    <span className={cn("text-xs text-muted-foreground", msg.senderId === currentUserId ? "text-right" : "text-left")}>{msg.timestamp}</span>
                                 </div>
                             </div>
                         ))}
                     </div>
                 </ScrollArea>
-                <div className="p-4 border-t">
+                <div className="p-4 border-t bg-card">
                     <form onSubmit={(e) => {
                         e.preventDefault();
                         const input = e.currentTarget.message as HTMLInputElement;
                         handleSendMessage(input.value);
                         input.value = '';
                     }} className="flex items-center gap-2">
-                        <Input name="message" placeholder="Escribe tu mensaje..." autoComplete='off'/>
+                        <Input name="message" placeholder="Escribe tu mensaje..." autoComplete='off' className="bg-background"/>
                         <Button type="submit" size="icon" className="flex-shrink-0">
                             <SendHorizonal className="h-5 w-5"/>
                             <span className="sr-only">Enviar</span>
@@ -183,9 +189,10 @@ export default function TeacherMessagesPage() {
             </>
           ) : (
              <div className="flex flex-1 items-center justify-center">
-                <div className="text-center">
-                    <p className="text-muted-foreground mb-4">Selecciona una conversación o empieza una nueva.</p>
-                     <Button onClick={() => setIsNewMessageDialogOpen(true)}>
+                 <div className="text-center">
+                    <h3 className="text-xl font-semibold">Bienvenido a su bandeja de entrada</h3>
+                    <p className="text-muted-foreground my-2">Seleccione una conversación para empezar a chatear o envíe un nuevo mensaje.</p>
+                     <Button onClick={() => setIsNewMessageDialogOpen(true)} className="mt-4">
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Nuevo Mensaje
                     </Button>
