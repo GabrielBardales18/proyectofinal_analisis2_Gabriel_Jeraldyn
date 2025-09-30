@@ -176,8 +176,8 @@ export default function TeacherDashboard() {
                         <TableCell className="font-medium">{data.studentName}</TableCell>
                         <TableCell>{data.courseName}</TableCell>
                         <TableCell className="text-center">
-                          <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                                  className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
+                          <Badge variant={data.average >= 70 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                                  className={data.average >= 70 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
                             {data.average}
                           </Badge>
                         </TableCell>

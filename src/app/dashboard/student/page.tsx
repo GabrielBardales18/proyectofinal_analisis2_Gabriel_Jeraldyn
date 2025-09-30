@@ -95,8 +95,8 @@ export default function StudentDashboard() {
                             <TableCell className="text-center">{data.parcial}</TableCell>
                             <TableCell className="text-center">{data.examenFinal}</TableCell>
                             <TableCell className="text-center">
-                                <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                                    className={`text-base ${data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
+                                <Badge variant={data.average >= 70 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                                    className={`text-base ${data.average >= 70 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
                                     {data.average}
                                 </Badge>
                             </TableCell>

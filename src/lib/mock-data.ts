@@ -86,16 +86,17 @@ export const mockCourses: Course[] = [
 ]
 
 export const mockGrades: Grade[] = [
-  { studentId: '1', courseId: 'C1', actividades: 65, parcial: 8, examenFinal: 25 },
-  { studentId: '1', courseId: 'C2', actividades: 68, parcial: 9, examenFinal: 28 },
-  { studentId: '1', courseId: 'C3', actividades: 55, parcial: 7, examenFinal: 22 },
-  { studentId: '1', courseId: 'C4', actividades: 69, parcial: 9, examenFinal: 29 },
-  { studentId: '2', courseId: 'C1', actividades: 50, parcial: 5, examenFinal: 15 },
-  { studentId: '2', courseId: 'C2', actividades: 60, parcial: 8, examenFinal: 20 },
-  { studentId: '3', courseId: 'C1', actividades: 70, parcial: 10, examenFinal: 30 },
-  { studentId: '3', courseId: 'C2', actividades: 68, parcial: 9, examenFinal: 27 },
-  { studentId: '4', courseId: 'C3', actividades: 62, parcial: 8, examenFinal: 24 },
-  { studentId: '5', courseId: 'C4', actividades: 58, parcial: 7, examenFinal: 23 },
+  // Notas con valores cuya suma no excede 100
+  { studentId: '1', courseId: 'C1', actividades: 65, parcial: 8, examenFinal: 25 },   // Suma: 98
+  { studentId: '1', courseId: 'C2', actividades: 68, parcial: 9, examenFinal: 20 },    // Suma: 97
+  { studentId: '1', courseId: 'C3', actividades: 55, parcial: 7, examenFinal: 22 },    // Suma: 84
+  { studentId: '1', courseId: 'C4', actividades: 69, parcial: 9, examenFinal: 19 },    // Suma: 97
+  { studentId: '2', courseId: 'C1', actividades: 50, parcial: 5, examenFinal: 15 },    // Suma: 70
+  { studentId: '2', courseId: 'C2', actividades: 60, parcial: 8, examenFinal: 20 },    // Suma: 88
+  { studentId: '3', courseId: 'C1', actividades: 70, parcial: 10, examenFinal: 18 },   // Suma: 98
+  { studentId: '3', courseId: 'C2', actividades: 68, parcial: 9, examenFinal: 17 },    // Suma: 94
+  { studentId: '4', courseId: 'C3', actividades: 62, parcial: 8, examenFinal: 24 },    // Suma: 94
+  { studentId: '5', courseId: 'C4', actividades: 58, parcial: 7, examenFinal: 23 },    // Suma: 88
 ];
 
 export const mockNotifications: Notification[] = [
@@ -137,7 +138,6 @@ export const mockConversations: Conversation[] = [
     }
 ]
 
-// Ponderación: Actividades 70, Parcial 10, Examen Final 30
 export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
     const sum = grade.actividades + grade.parcial + grade.examenFinal;
     return Math.round(sum) || 0;
