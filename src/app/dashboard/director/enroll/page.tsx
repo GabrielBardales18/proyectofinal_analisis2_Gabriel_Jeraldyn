@@ -11,7 +11,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UserPlus, User, FileText } from 'lucide-react';
+import { UserPlus, User, FileText, GraduationCap } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function EnrollPage() {
 
@@ -33,12 +40,33 @@ export default function EnrollPage() {
         </CardHeader>
         <CardContent>
           <form className="space-y-6" onSubmit={handleSubmit}>
-            <div className="space-y-2">
-              <Label htmlFor="studentName">Nombre completo del alumno</Label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input id="studentName" name="studentName" placeholder="Ej: Juan José Pérez García" required className="pl-10" />
-              </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                <Label htmlFor="studentName">Nombre completo del alumno</Label>
+                <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input id="studentName" name="studentName" placeholder="Ej: Juan José Pérez García" required className="pl-10" />
+                </div>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="grade">Grado</Label>
+                     <div className="relative">
+                         <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Select name="grade" required>
+                            <SelectTrigger id="grade" className="pl-10">
+                                <SelectValue placeholder="Seleccione un grado" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Primer Grado">Primer Grado</SelectItem>
+                                <SelectItem value="Segundo Grado">Segundo Grado</SelectItem>
+                                <SelectItem value="Tercer Grado">Tercer Grado</SelectItem>
+                                <SelectItem value="Cuarto Grado">Cuarto Grado</SelectItem>
+                                <SelectItem value="Quinto Grado">Quinto Grado</SelectItem>
+                                <SelectItem value="Sexto Grado">Sexto Grado</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="parentName">Nombre completo del padre o encargado</Label>
