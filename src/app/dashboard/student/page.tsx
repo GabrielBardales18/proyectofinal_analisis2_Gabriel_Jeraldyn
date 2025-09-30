@@ -19,7 +19,7 @@ import {
     TableRow,
   } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockGrades, mockStudents, Grade, getAverage } from '@/lib/mock-data';
+import { mockCourses, mockGrades, mockStudents, Grade, getAverage, calculateBimesterScore } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -120,10 +120,10 @@ export default function StudentDashboard() {
                                 <div>{data.courseName}</div>
                                 <div className='text-xs text-muted-foreground'>{data.teacher}</div>
                             </TableCell>
-                            <TableCell className="text-center">{data.bimestre1}</TableCell>
-                            <TableCell className="text-center">{data.bimestre2}</TableCell>
-                            <TableCell className="text-center">{data.bimestre3}</TableCell>
-                            <TableCell className="text-center">{data.bimestre4}</TableCell>
+                            <TableCell className="text-center">{calculateBimesterScore(data.bimestre1)}</TableCell>
+                            <TableCell className="text-center">{calculateBimesterScore(data.bimestre2)}</TableCell>
+                            <TableCell className="text-center">{calculateBimesterScore(data.bimestre3)}</TableCell>
+                            <TableCell className="text-center">{calculateBimesterScore(data.bimestre4)}</TableCell>
                             <TableCell className="text-center">
                                 <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
                                     className={`text-base ${data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
@@ -139,4 +139,3 @@ export default function StudentDashboard() {
     </div>
   );
 }
-

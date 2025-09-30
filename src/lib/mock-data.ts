@@ -12,13 +12,19 @@ export interface Course {
   teacher: string;
 }
 
+export interface BimesterGrade {
+    actividades: number;
+    parcial: number;
+    examen: number;
+}
+
 export interface Grade {
   studentId: string;
   courseId: string;
-  bimestre1: number;
-  bimestre2: number;
-  bimestre3: number;
-  bimestre4: number;
+  bimestre1: BimesterGrade;
+  bimestre2: BimesterGrade;
+  bimestre3: BimesterGrade;
+  bimestre4: BimesterGrade;
 }
 
 export interface Notification {
@@ -73,7 +79,7 @@ export const mockTeachers = [
 export const mockDirector = { id: 'D1', name: 'Director', role: 'director' as const };
 
 export const mockUsers: User[] = [
-    { id: '1', name: 'Ana Martinez', role: 'student', avatar: '/avatars/student.png' },
+    ...mockStudents.map(s => ({...s, role: 'student' as const, avatar: '/avatars/student.png' })),
     ...mockTeachers.map(t => ({...t, avatar: '/avatars/teacher.png'})),
     { ...mockDirector, avatar: '/avatars/director.png' },
 ];
@@ -87,16 +93,16 @@ export const mockCourses: Course[] = [
 ]
 
 export const mockGrades: Grade[] = [
-  { studentId: '1', courseId: 'C1', bimestre1: 90, bimestre2: 85, bimestre3: 88, bimestre4: 92 },
-  { studentId: '1', courseId: 'C2', bimestre1: 82, bimestre2: 78, bimestre3: 80, bimestre4: 85 },
-  { studentId: '1', courseId: 'C3', bimestre1: 88, bimestre2: 90, bimestre3: 85, bimestre4: 87 },
-  { studentId: '1', courseId: 'C4', bimestre1: 92, bimestre2: 88, bimestre3: 90, bimestre4: 94 },
-  { studentId: '2', courseId: 'C1', bimestre1: 70, bimestre2: 65, bimestre3: 68, bimestre4: 72 },
-  { studentId: '2', courseId: 'C2', bimestre1: 75, bimestre2: 72, bimestre3: 70, bimestre4: 78 },
-  { studentId: '3', courseId: 'C1', bimestre1: 95, bimestre2: 98, bimestre3: 92, bimestre4: 96 },
-  { studentId: '3', courseId: 'C2', bimestre1: 93, bimestre2: 90, bimestre3: 88, bimestre4: 91 },
-  { studentId: '4', courseId: 'C3', bimestre1: 80, bimestre2: 82, bimestre3: 78, bimestre4: 85 },
-  { studentId: '5', courseId: 'C4', bimestre1: 85, bimestre2: 80, bimestre3: 82, bimestre4: 88 },
+  { studentId: '1', courseId: 'C1', bimestre1: { actividades: 70, parcial: 8, examen: 15 }, bimestre2: { actividades: 65, parcial: 7, examen: 18 }, bimestre3: { actividades: 68, parcial: 9, examen: 17 }, bimestre4: { actividades: 70, parcial: 10, examen: 20 } },
+  { studentId: '1', courseId: 'C2', bimestre1: { actividades: 60, parcial: 7, examen: 12 }, bimestre2: { actividades: 58, parcial: 8, examen: 15 }, bimestre3: { actividades: 65, parcial: 6, examen: 13 }, bimestre4: { actividades: 62, parcial: 7, examen: 16 } },
+  { studentId: '1', courseId: 'C3', bimestre1: { actividades: 68, parcial: 8, examen: 18 }, bimestre2: { actividades: 70, parcial: 9, examen: 15 }, bimestre3: { actividades: 65, parcial: 8, examen: 16 }, bimestre4: { actividades: 67, parcial: 7, examen: 17 } },
+  { studentId: '1', courseId: 'C4', bimestre1: { actividades: 70, parcial: 10, examen: 20 }, bimestre2: { actividades: 68, parcial: 9, examen: 18 }, bimestre3: { actividades: 69, parcial: 8, examen: 19 }, bimestre4: { actividades: 70, parcial: 9, examen: 20 } },
+  { studentId: '2', courseId: 'C1', bimestre1: { actividades: 50, parcial: 5, examen: 10 }, bimestre2: { actividades: 45, parcial: 6, examen: 12 }, bimestre3: { actividades: 48, parcial: 4, examen: 11 }, bimestre4: { actividades: 52, parcial: 5, examen: 13 } },
+  { studentId: '2', courseId: 'C2', bimestre1: { actividades: 55, parcial: 6, examen: 12 }, bimestre2: { actividades: 52, parcial: 7, examen: 10 }, bimestre3: { actividades: 50, parcial: 5, examen: 11 }, bimestre4: { actividades: 58, parcial: 6, examen: 14 } },
+  { studentId: '3', courseId: 'C1', bimestre1: { actividades: 70, parcial: 10, examen: 25 }, bimestre2: { actividades: 68, parcial: 9, examen: 28 }, bimestre3: { actividades: 65, parcial: 10, examen: 22 }, bimestre4: { actividades: 70, parcial: 9, examen: 26 } },
+  { studentId: '3', courseId: 'C2', bimestre1: { actividades: 69, parcial: 9, examen: 23 }, bimestre2: { actividades: 70, parcial: 8, examen: 20 }, bimestre3: { actividades: 68, parcial: 9, examen: 21 }, bimestre4: { actividades: 69, parcial: 10, examen: 24 } },
+  { studentId: '4', courseId: 'C3', bimestre1: { actividades: 60, parcial: 8, examen: 18 }, bimestre2: { actividades: 62, parcial: 7, examen: 15 }, bimestre3: { actividades: 58, parcial: 9, examen: 16 }, bimestre4: { actividades: 65, parcial: 8, examen: 17 } },
+  { studentId: '5', courseId: 'C4', bimestre1: { actividades: 65, parcial: 8, examen: 12 }, bimestre2: { actividades: 60, parcial: 7, examen: 15 }, bimestre3: { actividades: 62, parcial: 9, examen: 13 }, bimestre4: { actividades: 68, parcial: 8, examen: 16 } },
 ];
 
 export const mockNotifications: Notification[] = [
@@ -138,7 +144,18 @@ export const mockConversations: Conversation[] = [
     }
 ]
 
+export const calculateBimesterScore = (bimester: BimesterGrade) => {
+    if (!bimester) return 0;
+    const score = (bimester.actividades * 0.7) + (bimester.parcial * 0.1) + (bimester.examen * 0.2);
+    return Math.round(score);
+}
+
 export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
-    const sum = grade.bimestre1 + grade.bimestre2 + grade.bimestre3 + grade.bimestre4;
+    const bimester1Score = calculateBimesterScore(grade.bimestre1);
+    const bimester2Score = calculateBimesterScore(grade.bimestre2);
+    const bimester3Score = calculateBimesterScore(grade.bimestre3);
+    const bimester4Score = calculateBimesterScore(grade.bimestre4);
+    
+    const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
     return Math.round(sum / 4) || 0;
 }

@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockStudents, getAverage, Grade } from '@/lib/mock-data';
+import { mockCourses, mockStudents, getAverage, Grade, BimesterGrade, calculateBimesterScore } from '@/lib/mock-data';
 import { ArrowLeft, ClipboardCheck, PenSquare } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
@@ -31,10 +31,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { GradesContext } from '@/context/GradesContext';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 type GradeWithStudentInfo = Grade & {
     studentName?: string;
@@ -126,15 +128,26 @@ export default function CourseDetailPage() {
                       {data.average}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-center">{data.bimestre1}</TableCell>
-                  <TableCell className="text-center">{data.bimestre2}</TableCell>
-                  <TableCell className="text-center">{data.bimestre3}</TableCell>
-                  <TableCell className="text-center">{data.bimestre4}</TableCell>
+                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre1)}</TableCell>
+                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre2)}</TableCell>
+                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre3)}</TableCell>
+                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre4)}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => handleOpenForm(data)}>
-                        <PenSquare className="h-4 w-4" />
-                        <span className="sr-only">Editar calificación</span>
-                    </Button>
+                    <Dialog open={isFormOpen && editingGrade?.studentId === data.studentId} onOpenChange={(isOpen) => !isOpen && handleCloseForm()}>
+                      <DialogTrigger asChild>
+                        <Button variant="ghost" size="icon" onClick={() => handleOpenForm(data)}>
+                            <PenSquare className="h-4 w-4" />
+                            <span className="sr-only">Editar calificación</span>
+                        </Button>
+                      </DialogTrigger>
+                      {editingGrade && (
+                        <GradeFormDialog
+                            onSubmit={handleUpdateGrade}
+                            grade={editingGrade}
+                            onClose={handleCloseForm}
+                        />
+                      )}
+                    </Dialog>
                   </TableCell>
                 </TableRow>
               ))}
@@ -142,72 +155,85 @@ export default function CourseDetailPage() {
           </Table>
         </CardContent>
       </Card>
-      {editingGrade && (
-        <GradeFormDialog
-            isOpen={isFormOpen}
-            onClose={handleCloseForm}
-            onSubmit={handleUpdateGrade}
-            grade={editingGrade}
-        />
-      )}
     </div>
   );
 }
 
 
-function GradeFormDialog({ isOpen, onClose, onSubmit, grade }: { isOpen: boolean, onClose: () => void, onSubmit: (grade: Grade) => void, grade: GradeWithStudentInfo | null }) {
+function GradeFormDialog({ onClose, onSubmit, grade }: { onClose: () => void, onSubmit: (grade: Grade) => void, grade: GradeWithStudentInfo }) {
     
+    const [bimestre1, setBimestre1] = useState(grade.bimestre1);
+    const [bimestre2, setBimestre2] = useState(grade.bimestre2);
+    const [bimestre3, setBimestre3] = useState(grade.bimestre3);
+    const [bimestre4, setBimestre4] = useState(grade.bimestre4);
+
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!grade) return;
-        const formData = new FormData(e.currentTarget);
+        
         const updatedGrade: Grade = {
             studentId: grade.studentId,
             courseId: grade.courseId,
-            bimestre1: Number(formData.get('bimestre1')),
-            bimestre2: Number(formData.get('bimestre2')),
-            bimestre3: Number(formData.get('bimestre3')),
-            bimestre4: Number(formData.get('bimestre4')),
+            bimestre1,
+            bimestre2,
+            bimestre3,
+            bimestre4,
         };
         onSubmit(updatedGrade);
     }
-
-    if(!isOpen || !grade) return null;
-
+    
     return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Editar Calificaciones</DialogTitle>
-          <DialogDescription>
-            Modificar las notas para el estudiante <span className="font-semibold">{grade.studentName}</span>.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit}>
-            <div className="grid gap-4 py-4 sm:grid-cols-2">
-                <div className="grid grid-cols-4 sm:grid-cols-1 items-center sm:items-start gap-4 sm:gap-2">
-                    <Label htmlFor="bimestre1" className="text-right sm:text-left">Bimestre 1</Label>
-                    <Input id="bimestre1" name="bimestre1" type="number" defaultValue={grade.bimestre1} className="col-span-3 sm:col-span-1" />
-                </div>
-                <div className="grid grid-cols-4 sm:grid-cols-1 items-center sm:items-start gap-4 sm:gap-2">
-                    <Label htmlFor="bimestre2" className="text-right sm:text-left">Bimestre 2</Label>
-                    <Input id="bimestre2" name="bimestre2" type="number" defaultValue={grade.bimestre2} className="col-span-3 sm:col-span-1" />
-                </div>
-                <div className="grid grid-cols-4 sm:grid-cols-1 items-center sm:items-start gap-4 sm:gap-2">
-                    <Label htmlFor="bimestre3" className="text-right sm:text-left">Bimestre 3</Label>
-                    <Input id="bimestre3" name="bimestre3" type="number" defaultValue={grade.bimestre3} className="col-span-3 sm:col-span-1" />
-                </div>
-                <div className="grid grid-cols-4 sm:grid-cols-1 items-center sm:items-start gap-4 sm:gap-2">
-                    <Label htmlFor="bimestre4" className="text-right sm:text-left">Bimestre 4</Label>
-                    <Input id="bimestre4" name="bimestre4" type="number" defaultValue={grade.bimestre4} className="col-span-3 sm:col-span-1" />
-                </div>
-            </div>
-            <DialogFooter>
+    <DialogContent className="sm:max-w-lg">
+      <DialogHeader>
+        <DialogTitle>Editar Calificaciones</DialogTitle>
+        <DialogDescription>
+          Modificar las notas para el estudiante <span className="font-semibold">{grade.studentName}</span>.
+        </DialogDescription>
+      </DialogHeader>
+      <form onSubmit={handleSubmit}>
+          <Tabs defaultValue="bimestre1" className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
+                <TabsTrigger value="bimestre1">Bimestre 1</TabsTrigger>
+                <TabsTrigger value="bimestre2">Bimestre 2</TabsTrigger>
+                <TabsTrigger value="bimestre3">Bimestre 3</TabsTrigger>
+                <TabsTrigger value="bimestre4">Bimestre 4</TabsTrigger>
+            </TabsList>
+            <BimesterFormTab value="bimestre1" bimesterGrade={bimestre1} setBimesterGrade={setBimestre1} />
+            <BimesterFormTab value="bimestre2" bimesterGrade={bimestre2} setBimesterGrade={setBimestre2} />
+            <BimesterFormTab value="bimestre3" bimesterGrade={bimestre3} setBimesterGrade={setBimestre3} />
+            <BimesterFormTab value="bimestre4" bimesterGrade={bimestre4} setBimesterGrade={setBimestre4} />
+          </Tabs>
+          <DialogFooter className="mt-4">
             <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
             <Button type="submit">Guardar Cambios</Button>
-            </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </DialogFooter>
+      </form>
+    </DialogContent>
   )
+}
+
+function BimesterFormTab({ value, bimesterGrade, setBimesterGrade }: { value: string, bimesterGrade: BimesterGrade, setBimesterGrade: (grade: BimesterGrade) => void }) {
+    
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value: inputValue } = e.target;
+        setBimesterGrade({ ...bimesterGrade, [name]: Number(inputValue) });
+    }
+    
+    return (
+        <TabsContent value={value}>
+            <div className="grid gap-4 py-4 sm:grid-cols-3">
+                <div className="space-y-2">
+                    <Label htmlFor={`${value}-actividades`}>Actividades (70%)</Label>
+                    <Input id={`${value}-actividades`} name="actividades" type="number" value={bimesterGrade.actividades} onChange={handleChange} />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor={`${value}-parcial`}>Parcial (10%)</Label>
+                    <Input id={`${value}-parcial`} name="parcial" type="number" value={bimesterGrade.parcial} onChange={handleChange} />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor={`${value}-examen`}>Examen (20%)</Label>
+                    <Input id={`${value}-examen`} name="examen" type="number" value={bimesterGrade.examen} onChange={handleChange} />
+                </div>
+            </div>
+        </TabsContent>
+    )
 }

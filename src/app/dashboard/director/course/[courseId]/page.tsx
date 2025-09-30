@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockStudents, getAverage, Grade } from '@/lib/mock-data';
+import { mockCourses, mockStudents, getAverage, Grade, calculateBimesterScore } from '@/lib/mock-data';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
@@ -102,10 +102,10 @@ export default function CourseDetailPage() {
                       {data.average}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-center">{data.bimestre1}</TableCell>
-                  <TableCell className="text-center">{data.bimestre2}</TableCell>
-                  <TableCell className="text-center">{data.bimestre3}</TableCell>
-                  <TableCell className="text-center">{data.bimestre4}</TableCell>
+                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre1)}</TableCell>
+                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre2)}</TableCell>
+                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre3)}</TableCell>
+                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre4)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
