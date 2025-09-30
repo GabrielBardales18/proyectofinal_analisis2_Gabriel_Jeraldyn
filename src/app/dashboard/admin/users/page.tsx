@@ -39,26 +39,66 @@ import { User } from '@/lib/mock-data';
 import { PlusCircle, Trash2, PenSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { UsersContext } from '@/context/UsersContext';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminUsersPage() {
   const { users, addUser, updateUser, deleteUser } = useContext(UsersContext);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
+  const { toast } = useToast();
 
   const displayedUsers = useMemo(() => {
     return users.filter(u => u.role === 'teacher' || u.role === 'director');
   }, [users]);
 
   const handleAddUser = (user: Omit<User, 'id'>) => {
-    addUser(user);
+    try {
+      addUser(user);
+      toast({
+        title: 'Éxito',
+        description: 'Usuario creado exitosamente.',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo crear el usuario.',
+      });
+    }
   };
 
   const handleUpdateUser = (updatedUser: User) => {
-    updateUser(updatedUser);
+    try {
+      updateUser(updatedUser);
+      toast({
+        title: 'Éxito',
+        description: 'Usuario actualizado exitosamente.',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo actualizar el usuario.',
+      });
+    }
   }
 
   const handleDeleteUser = (userId: string) => {
-    deleteUser(userId);
+    if (confirm('¿Está seguro que desea eliminar este usuario?')) {
+        try {
+            deleteUser(userId);
+            toast({
+                title: 'Éxito',
+                description: 'Usuario eliminado exitosamente.',
+            });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'No se pudo eliminar el usuario.',
+            });
+        }
+    }
   };
   
   const openEditForm = (user: User) => {

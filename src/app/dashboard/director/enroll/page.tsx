@@ -33,6 +33,7 @@ import { allGrades } from '@/lib/mock-data';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { useToast } from '@/hooks/use-toast';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -43,6 +44,7 @@ declare module 'jspdf' {
 
 export default function EnrollPage() {
   const { students, addStudent } = useContext(StudentsContext);
+  const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -51,9 +53,20 @@ export default function EnrollPage() {
     const grade = formData.get('grade') as string;
 
     if (name && grade) {
-      addStudent({ name, grade });
-      alert('Alumno inscrito exitosamente! Ahora puede ser activado en el portal de Administrador.');
-      (e.target as HTMLFormElement).reset();
+      try {
+        addStudent({ name, grade });
+        toast({
+          title: 'Éxito',
+          description: 'Alumno inscrito exitosamente! Ahora puede ser activado en el portal de Administrador.',
+        });
+        (e.target as HTMLFormElement).reset();
+      } catch (error) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'No se pudo inscribir al alumno.',
+        });
+      }
     }
   };
   

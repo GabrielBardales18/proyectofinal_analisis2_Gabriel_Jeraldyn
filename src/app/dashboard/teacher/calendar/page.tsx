@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState, useContext } from "react";
 import * as React from "react";
+import { useState, useContext } from "react";
 import {
   Card,
   CardContent,
@@ -31,6 +31,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { CalendarContext } from "@/context/CalendarContext";
+import { useToast } from "@/hooks/use-toast";
 
 const categoryIcons = {
   reunion: <Briefcase className="h-5 w-5" />,
@@ -51,21 +52,58 @@ export default function TeacherCalendarPage() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+  const { toast } = useToast();
 
   const handleAddEvent = (event: Omit<CalendarEvent, 'id'>) => {
-    addEvent(event);
-    setIsFormOpen(false);
+     try {
+      addEvent(event);
+      setIsFormOpen(false);
+      toast({
+        title: 'Éxito',
+        description: 'Evento creado exitosamente.',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo crear el evento.',
+      });
+    }
   };
 
   const handleUpdateEvent = (updatedEvent: CalendarEvent) => {
-    updateEvent(updatedEvent);
-    setIsFormOpen(false);
-    setEditingEvent(null);
+    try {
+      updateEvent(updatedEvent);
+      setIsFormOpen(false);
+      setEditingEvent(null);
+      toast({
+        title: 'Éxito',
+        description: 'Evento actualizado exitosamente.',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo actualizar el evento.',
+      });
+    }
   }
 
   const handleDeleteEvent = (eventId: string) => {
     if (confirm('¿Está seguro de que desea eliminar este evento?')) {
-        deleteEvent(eventId);
+       try {
+            deleteEvent(eventId);
+            toast({
+                title: 'Éxito',
+                description: 'Evento eliminado exitosamente.',
+            });
+        } catch (error) {
+             toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'No se pudo eliminar el evento.',
+            });
+        }
     }
   };
 
@@ -164,6 +202,7 @@ export default function TeacherCalendarPage() {
 
 function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean, onClose: () => void, onSubmit: (event: any) => void, event: CalendarEvent | null }) {
     const [date, setDate] = useState<Date | undefined>(event?.date);
+    const { toast } = useToast();
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -173,7 +212,11 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
         const category = formData.get('category') as CalendarEvent['category'];
         
         if (!date) {
-            alert("Por favor seleccione una fecha.");
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Por favor seleccione una fecha.',
+            });
             return;
         }
 

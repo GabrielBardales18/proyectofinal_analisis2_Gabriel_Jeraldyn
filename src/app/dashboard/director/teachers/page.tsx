@@ -38,9 +38,11 @@ import {
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { UsersContext } from '@/context/UsersContext';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DirectorTeachersPage() {
   const { users } = useContext(UsersContext);
+  const { toast } = useToast();
   const mockTeachers = useMemo(() => users.filter(u => u.role === 'teacher') as Teacher[], [users]);
   
   const [assignments, setAssignments] = useState(initialAssignments);
@@ -58,10 +60,22 @@ export default function DirectorTeachersPage() {
   };
 
   const handleUpdateAssignments = (teacherId: string, gradeNames: string[]) => {
-    setAssignments(prev => ({
-      ...prev,
-      [teacherId]: gradeNames,
-    }));
+    try {
+      setAssignments(prev => ({
+        ...prev,
+        [teacherId]: gradeNames,
+      }));
+      toast({
+        title: 'Éxito',
+        description: 'Las asignaciones del profesor han sido guardadas.',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudieron guardar las asignaciones.',
+      });
+    }
   };
 
   return (

@@ -20,6 +20,7 @@ import { NotificationsContext } from '@/context/NotificationsContext';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DirectorNotificationsPage() {
   const { notifications, addNotification } = useContext(NotificationsContext);
@@ -27,29 +28,45 @@ export default function DirectorNotificationsPage() {
   const [recipientId, setRecipientId] = useState('all');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title || !description || !recipientId) {
-      alert('Por favor, complete todos los campos.');
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Por favor, complete todos los campos.',
+      });
       return;
     }
 
-    addNotification({
-      title,
-      description,
-      recipient: {
-        type: recipientType,
-        id: recipientId,
-      },
-      date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
-    });
+    try {
+      addNotification({
+        title,
+        description,
+        recipient: {
+          type: recipientType,
+          id: recipientId,
+        },
+        date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
+      });
 
-    setTitle('');
-    setDescription('');
-    setRecipientType('all');
-    setRecipientId('all');
-    alert('¡Notificación enviada exitosamente!');
+      setTitle('');
+      setDescription('');
+      setRecipientType('all');
+      setRecipientId('all');
+      toast({
+        title: 'Éxito',
+        description: '¡Notificación enviada exitosamente!',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo enviar la notificación.',
+      });
+    }
   };
 
   const handleRecipientTypeChange = (type: 'all' | 'course' | 'teacher') => {

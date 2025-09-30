@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { useToast } from '@/hooks/use-toast';
 
 const currentTeacherId = 'T1';
 
@@ -27,6 +28,7 @@ export default function NotificationsPage() {
     const [courseId, setCourseId] = useState('');
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
+    const { toast } = useToast();
 
     const teacherCourses = useMemo(() => {
         const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
@@ -50,21 +52,36 @@ export default function NotificationsPage() {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!title || !description || !courseId) {
-            alert('Por favor, complete todos los campos.');
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Por favor, complete todos los campos.',
+            });
             return;
         }
 
-        addNotification({
-            title,
-            description,
-            recipient: { type: 'course', id: courseId },
-            date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
-        });
+        try {
+            addNotification({
+                title,
+                description,
+                recipient: { type: 'course', id: courseId },
+                date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
+            });
 
-        setTitle('');
-        setDescription('');
-        setCourseId('');
-        alert('¡Notificación enviada exitosamente!');
+            setTitle('');
+            setDescription('');
+            setCourseId('');
+            toast({
+                title: 'Éxito',
+                description: '¡Notificación enviada exitosamente!',
+            });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'No se pudo enviar la notificación.',
+            });
+        }
     };
 
   return (

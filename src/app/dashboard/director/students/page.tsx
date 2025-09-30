@@ -41,6 +41,7 @@ import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { StudentsContext } from '@/context/StudentsContext';
+import { useToast } from '@/hooks/use-toast';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -54,13 +55,40 @@ export default function DirectorStudentsPage() {
     const [editingStudent, setEditingStudent] = useState<Student | null>(null);
     const [nameFilter, setNameFilter] = useState('');
     const [courseFilter, setCourseFilter] = useState('all');
+    const { toast } = useToast();
 
     const handleUpdateStudent = (student: Student) => {
-        updateStudent(student);
+        try {
+            updateStudent(student);
+            toast({
+                title: 'Éxito',
+                description: 'Estudiante actualizado exitosamente.',
+            });
+        } catch(error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'No se pudo actualizar el estudiante.',
+            });
+        }
     };
 
     const handleDeleteStudent = (studentId: string) => {
-        deleteStudent(studentId);
+        if(confirm('¿Está seguro que desea eliminar este estudiante? Esta acción no se puede deshacer.')) {
+            try {
+                deleteStudent(studentId);
+                toast({
+                    title: 'Éxito',
+                    description: 'Estudiante eliminado exitosamente.',
+                });
+            } catch(error) {
+                 toast({
+                    variant: 'destructive',
+                    title: 'Error',
+                    description: 'No se pudo eliminar el estudiante.',
+                });
+            }
+        }
     };
 
     const openEditForm = (student: Student) => {

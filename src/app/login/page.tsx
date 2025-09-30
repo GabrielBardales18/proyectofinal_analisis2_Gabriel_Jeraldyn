@@ -16,24 +16,54 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/hooks/use-toast';
 
-// Hardcoded admin credentials
-const ADMIN_EMAIL = 'admin@escolares.com';
-const ADMIN_PASS = 'Admin123!';
+// Hardcoded credentials
+const MOCK_USERS = {
+  'admin@escolares.com': { pass: 'Admin123!', role: 'admin' },
+  'director@email.com': { pass: 'password123', role: 'director' },
+  'juan.perez@email.com': { pass: 'password123', role: 'teacher' },
+  'ana.martinez@email.com': { pass: 'password123', role: 'student' },
+};
 
 export default function LoginPage() {
   const [role, setRole] = useState('teacher');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const router = useRouter();
+  const { toast } = useToast();
 
   const handleLogin = () => {
-    // Check for admin credentials first
-    if (email === ADMIN_EMAIL && password === ADMIN_PASS) {
-      router.push('/dashboard/admin/users');
+    const userCredentials = MOCK_USERS[email as keyof typeof MOCK_USERS];
+    
+    // Check if user exists and password is correct
+    if (userCredentials && userCredentials.pass === password) {
+       // If user is admin, they can only log in as admin
+       if (userCredentials.role === 'admin' && role !== 'admin' && email === 'admin@escolares.com') {
+           toast({
+              variant: 'destructive',
+              title: 'Acceso Denegado',
+              description: 'La cuenta de administrador solo puede iniciar sesión como administrador.',
+           });
+           // Simulate setting the admin tab for login
+           setRole('director'); // A bit of a hack, assuming admin logs in via a non-student/teacher tab
+           return;
+       }
+
+       // Map form role to system role for routing
+       const routeRole = userCredentials.role === 'admin' ? 'admin/users' : userCredentials.role;
+
+       toast({
+         title: '¡Bienvenido de nuevo!',
+         description: 'Inicio de sesión exitoso.',
+       });
+       router.push(`/dashboard/${routeRole}`);
     } else {
-      const dashboardUrl = `/dashboard/${role}`;
-      router.push(dashboardUrl);
+       toast({
+         variant: 'destructive',
+         title: 'Error de inicio de sesión',
+         description: 'El correo electrónico o la contraseña son incorrectos. Por favor, inténtelo de nuevo.',
+       });
     }
   };
 
@@ -52,7 +82,7 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="teacher" className="w-full" onValueChange={setRole}>
+          <Tabs defaultValue="teacher" value={role} className="w-full" onValueChange={setRole}>
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="director">Director</TabsTrigger>
               <TabsTrigger value="teacher">Profesor</TabsTrigger>

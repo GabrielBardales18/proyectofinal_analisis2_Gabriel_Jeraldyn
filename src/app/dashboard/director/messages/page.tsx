@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
 
 const currentUserId = 'D1'; // Director
 
@@ -23,6 +24,7 @@ export default function DirectorMessagesPage() {
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(conversations[0]?.id || null);
     const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const { toast } = useToast();
     
     const selectedConversation = conversations.find(c => c.id === selectedConversationId);
 
@@ -47,28 +49,44 @@ export default function DirectorMessagesPage() {
     const handleStartNewConversation = (recipientId: string, text: string) => {
         if(!recipientId || !text.trim()) return;
         
-        const existingConversation = conversations.find(c => c.participants.includes(recipientId));
-        if (existingConversation) {
-            handleSendMessage(text, existingConversation.id);
-            setSelectedConversationId(existingConversation.id);
-            return;
+        try {
+            const existingConversation = conversations.find(c => c.participants.includes(recipientId));
+            if (existingConversation) {
+                handleSendMessage(text, existingConversation.id);
+                setSelectedConversationId(existingConversation.id);
+                toast({
+                    title: 'Éxito',
+                    description: 'Mensaje enviado.',
+                });
+                return;
+            }
+
+            const newConversation: Conversation = {
+                id: `CONV${Date.now()}`,
+                participants: [currentUserId, recipientId],
+                messages: [
+                    {
+                        id: `MSG${Date.now()}`,
+                        senderId: currentUserId,
+                        text,
+                        timestamp: 'ahora',
+                    },
+                ],
+            };
+
+            setConversations(prev => [...prev, newConversation]);
+            setSelectedConversationId(newConversation.id);
+            toast({
+                title: 'Éxito',
+                description: 'Conversación iniciada y mensaje enviado.',
+            });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'No se pudo enviar el mensaje.',
+            });
         }
-
-        const newConversation: Conversation = {
-            id: `CONV${Date.now()}`,
-            participants: [currentUserId, recipientId],
-            messages: [
-                {
-                    id: `MSG${Date.now()}`,
-                    senderId: currentUserId,
-                    text,
-                    timestamp: 'ahora',
-                },
-            ],
-        };
-
-        setConversations(prev => [...prev, newConversation]);
-        setSelectedConversationId(newConversation.id);
     }
     
     const getOtherParticipant = (participants: string[]): User | undefined => {

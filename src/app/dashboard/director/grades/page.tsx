@@ -31,11 +31,13 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DirectorGradesPage() {
   const [assignments, setAssignments] = useState(initialAssignments);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedGrade, setSelectedGrade] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const openAssignmentForm = (grade: string) => {
     setSelectedGrade(grade);
@@ -48,10 +50,22 @@ export default function DirectorGradesPage() {
   };
 
   const handleUpdateAssignments = (gradeName: string, courseIds: string[]) => {
-    setAssignments(prev => ({
-      ...prev,
-      [gradeName]: courseIds,
-    }));
+    try {
+      setAssignments(prev => ({
+        ...prev,
+        [gradeName]: courseIds,
+      }));
+      toast({
+        title: 'Éxito',
+        description: `Cursos para ${gradeName} actualizados.`,
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo actualizar la asignación de cursos.',
+      });
+    }
   };
 
   return (

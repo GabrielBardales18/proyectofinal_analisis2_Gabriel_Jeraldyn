@@ -40,6 +40,7 @@ import { AttendanceContext } from '@/context/AttendanceContext';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { useToast } from '@/hooks/use-toast';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -52,6 +53,7 @@ const currentTeacherId = 'T1';
 export default function TeacherStudentsPage() {
     const searchParams = useSearchParams();
     const courseIdFromQuery = searchParams.get('courseId');
+    const { toast } = useToast();
     
     const teacherCourses = useMemo(() => {
         const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
@@ -129,12 +131,23 @@ export default function TeacherStudentsPage() {
     const handleSaveAttendance = () => {
         if (!selectedCourse || !date) return;
         
-        saveAttendance({
-            courseId: selectedCourse,
-            date: format(date, "yyyy-MM-dd"),
-            records: currentAttendance,
-        });
-        alert('Asistencia guardada exitosamente');
+        try {
+            saveAttendance({
+                courseId: selectedCourse,
+                date: format(date, "yyyy-MM-dd"),
+                records: currentAttendance,
+            });
+            toast({
+                title: 'Éxito',
+                description: 'Asistencia guardada exitosamente.',
+            });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'No se pudo guardar la asistencia.',
+            });
+        }
     };
 
     const handleExportPDF = () => {

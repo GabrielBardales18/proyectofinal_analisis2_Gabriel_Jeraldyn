@@ -39,18 +39,44 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminStudentsPage() {
   const { students, updateStudent, updateStudentStatus } = useContext(StudentsContext);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+  const { toast } = useToast();
 
   const handleStatusChange = (studentId: string, newStatus: 'active' | 'inactive') => {
-    updateStudentStatus(studentId, newStatus);
+    try {
+      updateStudentStatus(studentId, newStatus);
+      toast({
+        title: 'Éxito',
+        description: 'El estado del estudiante ha sido actualizado.',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo actualizar el estado del estudiante.',
+      });
+    }
   };
   
   const handleUpdateStudent = (student: Student) => {
-    updateStudent(student);
-    setEditingStudent(null);
+    try {
+      updateStudent(student);
+      setEditingStudent(null);
+      toast({
+        title: 'Éxito',
+        description: 'La información del estudiante ha sido actualizada.',
+      });
+    } catch (error) {
+       toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo actualizar la información del estudiante.',
+      });
+    }
   };
 
   const closeForm = () => {

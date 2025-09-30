@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -38,15 +39,28 @@ declare module 'jspdf' {
 export default function DirectorCoursesPage() {
   const [courses, setCourses] = useState(mockCourses);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const { toast } = useToast();
 
   const handleAddCourse = (courseName: string) => {
     if (courseName.trim() === '') return;
-    const newCourse = {
-      id: `C${courses.length + 1}`,
-      name: courseName,
-    };
-    setCourses(prev => [...prev, newCourse]);
-    setIsCreateDialogOpen(false);
+    try {
+        const newCourse = {
+            id: `C${courses.length + 1}`,
+            name: courseName,
+        };
+        setCourses(prev => [...prev, newCourse]);
+        setIsCreateDialogOpen(false);
+        toast({
+            title: 'Éxito',
+            description: 'Curso creado exitosamente.',
+        });
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'No se pudo crear el curso.',
+        });
+    }
   };
 
   const coursesWithDetails = courses.map(course => {

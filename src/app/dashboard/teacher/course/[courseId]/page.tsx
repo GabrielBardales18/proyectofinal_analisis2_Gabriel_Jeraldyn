@@ -37,6 +37,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { GradesContext } from '@/context/GradesContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/hooks/use-toast';
 
 type GradeWithStudentInfo = Grade & {
     studentName?: string;
@@ -55,6 +56,7 @@ export default function CourseDetailPage() {
   const { grades, updateGrade } = useContext(GradesContext);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingGrade, setEditingGrade] = useState<GradeWithStudentInfo | null>(null);
+  const { toast } = useToast();
 
   if (!course) {
     notFound();
@@ -78,8 +80,20 @@ export default function CourseDetailPage() {
   }
 
   const handleUpdateGrade = (updatedGrade: Grade) => {
-    updateGrade(updatedGrade);
-    handleCloseForm();
+    try {
+        updateGrade(updatedGrade);
+        handleCloseForm();
+        toast({
+            title: 'Éxito',
+            description: 'Calificaciones guardadas exitosamente.',
+        });
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'No se pudieron guardar las calificaciones.',
+        });
+    }
   }
 
   return (

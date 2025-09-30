@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { AppProviders } from '@/context/AppProviders';
+import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'Firebase Studio App',
@@ -22,6 +23,7 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <AppProviders>
           {children}
+          <Toaster />
         </AppProviders>
       </body>
     </html>
