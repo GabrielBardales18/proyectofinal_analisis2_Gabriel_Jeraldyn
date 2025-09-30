@@ -1,4 +1,5 @@
 
+
 'use client'
 
 import { useState } from 'react';
@@ -33,7 +34,8 @@ type GradeWithStudentInfo = Grade & {
 }
 
 export default function CourseDetailPage({ params }: { params: { courseId: string } }) {
-  const course = mockCourses.find(c => c.id === params.courseId);
+  const courseId = params.courseId;
+  const course = mockCourses.find(c => c.id === courseId);
 
   if (!course) {
     notFound();
