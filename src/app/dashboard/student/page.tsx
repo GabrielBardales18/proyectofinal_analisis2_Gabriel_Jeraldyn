@@ -2,6 +2,7 @@
 
 'use client';
 
+import { useState, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -50,23 +51,50 @@ const combinedData: GradeWithCourseInfo[] = studentGrades.map(grade => {
 
 
 export default function StudentDashboard() {
+  const [selectedCourse, setSelectedCourse] = useState('all');
+
+  const studentCourses = useMemo(() => {
+    const courseIds = new Set(studentGrades.map(g => g.courseId));
+    return mockCourses.filter(c => courseIds.has(c.id));
+  }, []);
+
+  const filteredData = useMemo(() => {
+    if (selectedCourse === 'all') {
+      return combinedData;
+    }
+    return combinedData.filter(data => data.courseId === selectedCourse);
+  }, [selectedCourse]);
+
   return (
     <div className="grid gap-6">
-       <div className='mb-2 flex justify-between items-center'>
+       <div className='mb-2 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4'>
         <div>
           <h2 className='text-2xl font-bold'>Mis Calificaciones</h2>
           <p className='text-muted-foreground'>Viendo calificaciones para {student?.name}</p>
         </div>
-        <Select defaultValue='2024'>
-            <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filtrar por año" />
-            </SelectTrigger>
-            <SelectContent>
-                <SelectItem value="2024">2024</SelectItem>
-                <SelectItem value="2023">2023</SelectItem>
-                <SelectItem value="2022">2022</SelectItem>
-            </SelectContent>
-        </Select>
+        <div className='flex gap-2'>
+           <Select value={selectedCourse} onValueChange={setSelectedCourse}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                    <SelectValue placeholder="Filtrar por curso" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">Todos los cursos</SelectItem>
+                    {studentCourses.map(course => (
+                        <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <Select defaultValue='2024'>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                    <SelectValue placeholder="Filtrar por año" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="2024">2024</SelectItem>
+                    <SelectItem value="2023">2023</SelectItem>
+                    <SelectItem value="2022">2022</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
       </div>
       <Card>
         <CardHeader>
@@ -86,7 +114,7 @@ export default function StudentDashboard() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {combinedData.map(data => (
+                    {filteredData.map(data => (
                         <TableRow key={data.courseId}>
                             <TableCell className="font-medium">
                                 <div>{data.courseName}</div>
@@ -111,3 +139,4 @@ export default function StudentDashboard() {
     </div>
   );
 }
+
