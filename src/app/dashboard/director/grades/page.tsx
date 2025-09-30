@@ -20,7 +20,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { mockCourses, allGrades, gradeCourseAssignments as initialAssignments } from '@/lib/mock-data';
-import { PenSquare, PlusCircle, Trash2 } from 'lucide-react';
+import { PenSquare } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -29,14 +29,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export default function DirectorGradesPage() {
   const [assignments, setAssignments] = useState(initialAssignments);
@@ -122,74 +116,49 @@ function AssignmentForm({
   assignments: string[];
   onSave: (gradeName: string, courseIds: string[]) => void;
 }) {
-  const [currentAssignments, setCurrentAssignments] = useState(assignments);
-  const [selectedCourse, setSelectedCourse] = useState('');
+  const [selectedCourses, setSelectedCourses] = useState(assignments);
 
-  const handleAddCourse = () => {
-    if (selectedCourse && !currentAssignments.includes(selectedCourse)) {
-      setCurrentAssignments(prev => [...prev, selectedCourse]);
-      setSelectedCourse('');
-    }
-  };
-
-  const handleRemoveCourse = (courseId: string) => {
-    setCurrentAssignments(prev => prev.filter(id => id !== courseId));
+  const handleCheckboxChange = (courseId: string) => {
+    setSelectedCourses(prev => 
+      prev.includes(courseId)
+        ? prev.filter(id => id !== courseId)
+        : [...prev, courseId]
+    );
   };
 
   const handleSaveChanges = () => {
-    onSave(grade, currentAssignments);
+    onSave(grade, selectedCourses);
     onClose();
   };
   
-  const assignedCourses = mockCourses.filter(course => currentAssignments.includes(course.id));
-  const availableCourses = mockCourses.filter(course => !currentAssignments.includes(course.id));
-
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Asignar Cursos al Grado</DialogTitle>
+          <DialogTitle>Asignar Cursos a {grade}</DialogTitle>
           <DialogDescription>
-            Gestionar los cursos para <span className="font-semibold">{grade}</span>.
+            Seleccione los cursos que se impartirán en este grado.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
-          <div className="space-y-2">
-            <Label>Añadir nuevo curso</Label>
-            <div className="flex gap-2">
-              <Select value={selectedCourse} onValueChange={setSelectedCourse}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Seleccionar un curso" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableCourses.map(course => (
-                    <SelectItem key={course.id} value={course.id}>
-                      {course.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button onClick={handleAddCourse}>
-                <PlusCircle className="h-4 w-4" />
-                <span className="sr-only">Añadir</span>
-              </Button>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label>Cursos asignados</Label>
-            <div className="space-y-2 rounded-md border p-2">
-                {assignedCourses.length > 0 ? (
-                    assignedCourses.map(course => (
-                        <div key={course.id} className="flex items-center justify-between">
-                            <span>{course.name}</span>
-                            <Button variant="ghost" size="icon" onClick={() => handleRemoveCourse(course.id)}>
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                                <span className="sr-only">Eliminar</span>
-                            </Button>
+          <div className="space-y-3">
+            <Label>Cursos Disponibles</Label>
+            <div className="space-y-2 rounded-md border p-4">
+                {mockCourses.length > 0 ? (
+                    mockCourses.map(course => (
+                        <div key={course.id} className="flex items-center space-x-2">
+                            <Checkbox
+                                id={`course-${course.id}`}
+                                checked={selectedCourses.includes(course.id)}
+                                onCheckedChange={() => handleCheckboxChange(course.id)}
+                            />
+                            <Label htmlFor={`course-${course.id}`} className="font-normal">
+                                {course.name}
+                            </Label>
                         </div>
                     ))
                 ) : (
-                    <p className="text-sm text-muted-foreground text-center py-2">No hay cursos asignados.</p>
+                    <p className="text-sm text-muted-foreground text-center py-2">No hay cursos creados.</p>
                 )}
             </div>
           </div>
