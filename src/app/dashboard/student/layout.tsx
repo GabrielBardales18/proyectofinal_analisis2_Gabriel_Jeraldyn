@@ -1,4 +1,8 @@
+
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   Bell,
   ChevronDown,
@@ -8,7 +12,6 @@ import {
   LogOut,
   Settings,
   User,
-  FileText
 } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -39,6 +42,14 @@ export default function StudentLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  
+  const menuItems = [
+    { href: '/dashboard/student', icon: <Home />, label: 'Calificaciones', tooltip: 'Calificaciones' },
+    // Asumiendo que habrá una página de notificaciones para estudiantes en el futuro
+    // { href: '/dashboard/student/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
+  ];
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -52,14 +63,16 @@ export default function StudentLayout({
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/student" tooltip="Calificaciones" isActive>
-                <Home />
-                <span>Calificaciones</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {menuItems.map((item) => (
+               <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={pathname === item.href}>
+                  {item.icon}
+                  <span>{item.label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
              <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/student" tooltip="Notificaciones">
+              <SidebarMenuButton href="#" tooltip="Notificaciones">
                 <Bell />
                 <span>Notificaciones</span>
               </SidebarMenuButton>

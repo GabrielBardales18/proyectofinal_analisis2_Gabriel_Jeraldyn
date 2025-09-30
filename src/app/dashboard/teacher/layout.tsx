@@ -1,4 +1,8 @@
+
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   Bell,
   BookOpen,
@@ -40,6 +44,16 @@ export default function TeacherLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  
+  const menuItems = [
+    { href: '/dashboard/teacher', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control' },
+    { href: '/dashboard/teacher/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes' },
+    { href: '/dashboard/teacher/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
+    { href: '/dashboard/teacher/attendance', icon: <ClipboardCheck />, label: 'Asistencia', tooltip: 'Asistencia' },
+    { href: '/dashboard/teacher/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
+  ]
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -53,36 +67,14 @@ export default function TeacherLayout({
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/teacher" tooltip="Panel de control" isActive>
-                <Home />
-                <span>Panel de control</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/teacher/students" tooltip="Estudiantes">
-                <Users />
-                <span>Estudiantes</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/teacher/courses" tooltip="Cursos">
-                <BookOpen />
-                <span>Cursos</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/teacher/attendance" tooltip="Asistencia">
-                <ClipboardCheck />
-                <span>Asistencia</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/teacher/notifications" tooltip="Notificaciones">
-                <Bell />
-                <span>Notificaciones</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {menuItems.map((item) => (
+               <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={pathname === item.href}>
+                  {item.icon}
+                  <span>{item.label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="p-4">
