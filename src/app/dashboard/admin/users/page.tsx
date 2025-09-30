@@ -36,12 +36,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { mockUsers, User, mockTeachers, mockDirector } from '@/lib/mock-data';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, PenSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([...mockTeachers, mockDirector]);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
 
   const handleAddUser = (user: Omit<User, 'id'>) => {
     const newUser: User = {
@@ -51,9 +52,29 @@ export default function AdminUsersPage() {
     setUsers(prev => [...prev, newUser]);
   };
 
+  const handleUpdateUser = (updatedUser: User) => {
+    setUsers(prev => prev.map(user => user.id === updatedUser.id ? updatedUser : user));
+  }
+
   const handleDeleteUser = (userId: string) => {
     setUsers(prev => prev.filter(user => user.id !== userId));
   };
+  
+  const openEditForm = (user: User) => {
+    setEditingUser(user);
+    setIsFormOpen(true);
+  }
+
+  const openCreateForm = () => {
+    setEditingUser(null);
+    setIsFormOpen(true);
+  }
+
+  const closeForm = () => {
+    setIsFormOpen(false);
+    setEditingUser(null);
+  }
+
 
   return (
     <>
@@ -62,9 +83,9 @@ export default function AdminUsersPage() {
           <div className="flex justify-between items-center">
             <div>
               <CardTitle>Gestionar Usuarios</CardTitle>
-              <CardDescription>Crear y eliminar cuentas para directores y profesores.</CardDescription>
+              <CardDescription>Crear, editar y eliminar cuentas para directores y profesores.</CardDescription>
             </div>
-            <Button onClick={() => setIsFormOpen(true)}>
+            <Button onClick={openCreateForm}>
               <PlusCircle className="mr-2 h-4 w-4" />
               Crear Usuario
             </Button>
@@ -88,7 +109,11 @@ export default function AdminUsersPage() {
                   <TableCell>
                     <Badge variant="secondary" className="capitalize">{user.role}</Badge>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right space-x-2">
+                     <Button variant="ghost" size="icon" onClick={() => openEditForm(user)}>
+                      <PenSquare className="h-4 w-4" />
+                      <span className="sr-only">Editar</span>
+                    </Button>
                     <Button variant="destructive" size="icon" onClick={() => handleDeleteUser(user.id)}>
                       <Trash2 className="h-4 w-4" />
                       <span className="sr-only">Eliminar</span>
@@ -102,14 +127,15 @@ export default function AdminUsersPage() {
       </Card>
       <UserFormDialog
         isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
-        onSubmit={handleAddUser}
+        onClose={closeForm}
+        onSubmit={editingUser ? handleUpdateUser : handleAddUser}
+        user={editingUser}
       />
     </>
   );
 }
 
-function UserFormDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onClose: () => void, onSubmit: (user: any) => void }) {
+function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, onClose: () => void, onSubmit: (user: any) => void, user: User | null }) {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -118,8 +144,20 @@ function UserFormDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onClos
     const password = formData.get('password') as string;
     const role = formData.get('role') as 'director' | 'teacher';
     
-    if (name && email && password && role) {
-      onSubmit({ name, email, password, role });
+    if (user) {
+        // Editing existing user
+        if (name && email && role) {
+            const updatedUser = { ...user, name, email, role };
+            if (password) { // Only update password if a new one is entered
+                updatedUser.password = password;
+            }
+            onSubmit(updatedUser);
+        }
+    } else {
+        // Creating new user
+        if (name && email && password && role) {
+          onSubmit({ name, email, password, role });
+        }
     }
     onClose();
   };
@@ -130,26 +168,28 @@ function UserFormDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onClos
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Crear Nuevo Usuario</DialogTitle>
-          <DialogDescription>Complete los detalles para crear una nueva cuenta.</DialogDescription>
+          <DialogTitle>{user ? 'Editar Usuario' : 'Crear Nuevo Usuario'}</DialogTitle>
+          <DialogDescription>
+            {user ? 'Realice cambios en la cuenta aquí.' : 'Complete los detalles para crear una nueva cuenta.'}
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="name">Nombre Completo</Label>
-              <Input id="name" name="name" required />
+              <Input id="name" name="name" defaultValue={user?.name} required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Correo Electrónico</Label>
-              <Input id="email" name="email" type="email" required />
+              <Input id="email" name="email" type="email" defaultValue={user?.email} required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Contraseña</Label>
-              <Input id="password" name="password" type="password" required />
+              <Input id="password" name="password" type="password" placeholder={user ? 'Dejar en blanco para no cambiar' : ''} required={!user} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="role">Rol</Label>
-              <Select name="role" required>
+              <Select name="role" defaultValue={user?.role} required>
                 <SelectTrigger id="role">
                   <SelectValue placeholder="Seleccione un rol" />
                 </SelectTrigger>
@@ -162,7 +202,7 @@ function UserFormDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onClos
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit">Crear Usuario</Button>
+            <Button type="submit">Guardar Cambios</Button>
           </DialogFooter>
         </form>
       </DialogContent>
