@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import {
   Card,
   CardContent,
@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { PlusCircle, PenSquare, Trash2, Calendar as CalendarIcon, Briefcase, PartyPopper, FerrisWheel } from 'lucide-react';
-import { mockCalendarEvents, CalendarEvent } from "@/lib/mock-data";
+import { CalendarEvent } from "@/lib/mock-data";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import {
@@ -29,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { CalendarContext } from "@/context/CalendarContext";
 
 const categoryIcons = {
   reunion: <Briefcase className="h-5 w-5" />,
@@ -45,26 +46,25 @@ const categoryColors = {
 };
 
 export default function TeacherCalendarPage() {
-  const [events, setEvents] = useState<CalendarEvent[]>(mockCalendarEvents);
+  const { events, addEvent, updateEvent, deleteEvent } = useContext(CalendarContext);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
 
   const handleAddEvent = (event: Omit<CalendarEvent, 'id'>) => {
-    const newEvent: CalendarEvent = { ...event, id: `E${Date.now()}` };
-    setEvents(prev => [...prev, newEvent].sort((a, b) => a.date.getTime() - b.date.getTime()));
+    addEvent(event);
     setIsFormOpen(false);
   };
 
   const handleUpdateEvent = (updatedEvent: CalendarEvent) => {
-    setEvents(prev => prev.map(e => e.id === updatedEvent.id ? updatedEvent : e).sort((a, b) => a.date.getTime() - b.date.getTime()));
+    updateEvent(updatedEvent);
     setIsFormOpen(false);
     setEditingEvent(null);
   }
 
   const handleDeleteEvent = (eventId: string) => {
     if (confirm('¿Está seguro de que desea eliminar este evento?')) {
-        setEvents(prev => prev.filter(e => e.id !== eventId));
+        deleteEvent(eventId);
     }
   };
 
@@ -185,6 +185,11 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
         }
         onClose();
     };
+
+    // Ensure the date state is in sync with the event prop
+    React.useEffect(() => {
+        setDate(event?.date);
+    }, [event]);
 
     if (!isOpen) return null;
 

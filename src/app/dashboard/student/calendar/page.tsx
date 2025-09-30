@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import {
   Card,
   CardContent,
@@ -10,11 +10,11 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar";
-import { Calendar as CalendarIcon, Briefcase, PartyPopper, FerrisWheel } from 'lucide-react';
-import { mockCalendarEvents, CalendarEvent } from "@/lib/mock-data";
+import { Briefcase, PartyPopper, FerrisWheel } from 'lucide-react';
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { CalendarContext } from "@/context/CalendarContext";
 
 const categoryIcons = {
   reunion: <Briefcase className="h-5 w-5" />,
@@ -31,7 +31,7 @@ const categoryColors = {
 };
 
 export default function StudentCalendarPage() {
-  const [events] = useState<CalendarEvent[]>(mockCalendarEvents);
+  const { events } = useContext(CalendarContext);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
   const eventsOnSelectedDate = events.filter(

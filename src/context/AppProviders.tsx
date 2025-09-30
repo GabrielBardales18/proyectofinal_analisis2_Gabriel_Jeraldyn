@@ -6,6 +6,7 @@ import { StudentsProvider } from './StudentsContext';
 import { GradesProvider } from './GradesContext';
 import { AttendanceProvider } from './AttendanceContext';
 import { NotificationsProvider } from './NotificationsContext';
+import { CalendarProvider } from './CalendarContext';
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
@@ -13,7 +14,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <GradesProvider>
         <AttendanceProvider>
           <NotificationsProvider>
-            {children}
+            <CalendarProvider>
+              {children}
+            </CalendarProvider>
           </NotificationsProvider>
         </AttendanceProvider>
       </GradesProvider>
