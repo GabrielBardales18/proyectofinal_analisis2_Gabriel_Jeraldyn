@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockTeachers, mockCourses, Teacher, teacherCourseAssignments as initialAssignments } from '@/lib/mock-data';
+import { mockTeachers, Teacher, teacherGradeAssignments as initialAssignments, allGrades } from '@/lib/mock-data';
 import { PenSquare, PlusCircle, Trash2 } from 'lucide-react';
 import {
   Dialog,
@@ -53,10 +53,10 @@ export default function DirectorTeachersPage() {
     setIsFormOpen(false);
   };
 
-  const handleUpdateAssignments = (teacherId: string, courseIds: string[]) => {
+  const handleUpdateAssignments = (teacherId: string, gradeNames: string[]) => {
     setAssignments(prev => ({
       ...prev,
-      [teacherId]: courseIds,
+      [teacherId]: gradeNames,
     }));
   };
 
@@ -65,14 +65,14 @@ export default function DirectorTeachersPage() {
       <Card>
         <CardHeader>
           <CardTitle>Gestionar Profesores</CardTitle>
-          <CardDescription>Asigna cursos a los profesores y gestiona sus responsabilidades.</CardDescription>
+          <CardDescription>Asigna grados a los profesores y gestiona sus responsabilidades.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Profesor</TableHead>
-                <TableHead>Cursos Asignados</TableHead>
+                <TableHead>Grados Asignados</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
@@ -81,7 +81,7 @@ export default function DirectorTeachersPage() {
                 <TableRow key={teacher.id}>
                   <TableCell className="font-medium">{teacher.name}</TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{(assignments[teacher.id] || []).length} cursos</Badge>
+                    <Badge variant="secondary">{(assignments[teacher.id] || []).length} grados</Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm" onClick={() => openAssignmentForm(teacher)}>
@@ -120,20 +120,20 @@ function AssignmentForm({
   onClose: () => void;
   teacher: Teacher;
   assignments: string[];
-  onSave: (teacherId: string, courseIds: string[]) => void;
+  onSave: (teacherId: string, gradeNames: string[]) => void;
 }) {
   const [currentAssignments, setCurrentAssignments] = useState(assignments);
-  const [selectedCourse, setSelectedCourse] = useState('');
+  const [selectedGrade, setSelectedGrade] = useState('');
 
-  const handleAddCourse = () => {
-    if (selectedCourse && !currentAssignments.includes(selectedCourse)) {
-      setCurrentAssignments(prev => [...prev, selectedCourse]);
-      setSelectedCourse('');
+  const handleAddGrade = () => {
+    if (selectedGrade && !currentAssignments.includes(selectedGrade)) {
+      setCurrentAssignments(prev => [...prev, selectedGrade]);
+      setSelectedGrade('');
     }
   };
 
-  const handleRemoveCourse = (courseId: string) => {
-    setCurrentAssignments(prev => prev.filter(id => id !== courseId));
+  const handleRemoveGrade = (gradeName: string) => {
+    setCurrentAssignments(prev => prev.filter(name => name !== gradeName));
   };
 
   const handleSaveChanges = () => {
@@ -141,56 +141,56 @@ function AssignmentForm({
     onClose();
   };
   
-  const assignedCourses = mockCourses.filter(course => currentAssignments.includes(course.id));
-  const availableCourses = mockCourses.filter(course => !currentAssignments.includes(course.id));
+  const assignedGrades = currentAssignments;
+  const availableGrades = allGrades.filter(grade => !currentAssignments.includes(grade));
 
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Asignar Cursos</DialogTitle>
+          <DialogTitle>Asignar Grados</DialogTitle>
           <DialogDescription>
-            Gestionar los cursos para el profesor <span className="font-semibold">{teacher.name}</span>.
+            Gestionar los grados para el profesor <span className="font-semibold">{teacher.name}</span>.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label>Añadir nuevo curso</Label>
+            <Label>Añadir nuevo grado</Label>
             <div className="flex gap-2">
-              <Select value={selectedCourse} onValueChange={setSelectedCourse}>
+              <Select value={selectedGrade} onValueChange={setSelectedGrade}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Seleccionar un curso" />
+                  <SelectValue placeholder="Seleccionar un grado" />
                 </SelectTrigger>
                 <SelectContent>
-                  {availableCourses.map(course => (
-                    <SelectItem key={course.id} value={course.id}>
-                      {course.name}
+                  {availableGrades.map(grade => (
+                    <SelectItem key={grade} value={grade}>
+                      {grade}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <Button onClick={handleAddCourse}>
+              <Button onClick={handleAddGrade}>
                 <PlusCircle className="h-4 w-4" />
                 <span className="sr-only">Añadir</span>
               </Button>
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Cursos asignados</Label>
+            <Label>Grados asignados</Label>
             <div className="space-y-2 rounded-md border p-2">
-                {assignedCourses.length > 0 ? (
-                    assignedCourses.map(course => (
-                        <div key={course.id} className="flex items-center justify-between">
-                            <span>{course.name}</span>
-                            <Button variant="ghost" size="icon" onClick={() => handleRemoveCourse(course.id)}>
+                {assignedGrades.length > 0 ? (
+                    assignedGrades.map(grade => (
+                        <div key={grade} className="flex items-center justify-between">
+                            <span>{grade}</span>
+                            <Button variant="ghost" size="icon" onClick={() => handleRemoveGrade(grade)}>
                                 <Trash2 className="h-4 w-4 text-destructive" />
                                 <span className="sr-only">Eliminar</span>
                             </Button>
                         </div>
                     ))
                 ) : (
-                    <p className="text-sm text-muted-foreground text-center py-2">No hay cursos asignados.</p>
+                    <p className="text-sm text-muted-foreground text-center py-2">No hay grados asignados.</p>
                 )}
             </div>
           </div>

@@ -2,7 +2,7 @@
 
 'use client'
 
-import { useContext, useState } from 'react';
+import { useContext, useState, useMemo } from 'react';
 import {
   Table,
   TableBody,
@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockStudents, getAverage, Grade, BimesterGrade, calculateBimesterScore } from '@/lib/mock-data';
+import { mockCourses, mockStudents, getAverage, Grade, BimesterGrade, calculateBimesterScore, mockTeachers } from '@/lib/mock-data';
 import { ArrowLeft, ClipboardCheck, PenSquare } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
@@ -43,10 +43,14 @@ type GradeWithStudentInfo = Grade & {
     average: number;
 }
 
+const currentTeacherId = 'T1';
+
 export default function CourseDetailPage() {
   const params = useParams();
   const courseId = params.courseId as string;
   const course = mockCourses.find(c => c.id === courseId);
+  const teacher = useMemo(() => mockTeachers.find(t => t.id === currentTeacherId), []);
+
 
   const { grades, updateGrade } = useContext(GradesContext);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -90,7 +94,7 @@ export default function CourseDetailPage() {
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">{course.name}</h1>
-                <p className="text-muted-foreground">Impartido por {course.teacher}</p>
+                <p className="text-muted-foreground">Impartido por {teacher?.name}</p>
             </div>
         </div>
         <Button asChild>

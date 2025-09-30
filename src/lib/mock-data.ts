@@ -9,7 +9,6 @@ export interface Student {
 export interface Course {
   id: string;
   name:string;
-  teacher: string;
 }
 
 export interface BimesterGrade {
@@ -97,34 +96,67 @@ export const mockUsers: User[] = [
 
 
 export const mockCourses: Course[] = [
-    { id: 'C1', name: 'Matemáticas', teacher: 'Sr. Juan Perez' },
-    { id: 'C2', name: 'Ciencias', teacher: 'Sra. Maria Garcia' },
-    { id: 'C3', name: 'Historia', teacher: 'Sr. Juan Perez' },
-    { id: 'C4', name: 'Lenguaje', teacher: 'Sra. Laura Morales' },
+    { id: 'C1', name: 'Matemáticas' },
+    { id: 'C2', name: 'Ciencias' },
+    { id: 'C3', name: 'Historia' },
+    { id: 'C4', name: 'Lenguaje' },
+    { id: 'C5', name: 'Educación Física' },
+    { id: 'C6', name: 'Arte' },
 ]
 
-export const teacherCourseAssignments: Record<string, string[]> = {
-    'T1': ['C1', 'C3'], // Sr. Juan Perez enseña Matemáticas e Historia
-    'T2': ['C2'],       // Sra. Maria Garcia enseña Ciencias
-    'T3': ['C4'],       // Sra. Laura Morales enseña Lenguaje
+export const allGrades = [
+    "Primer Grado", "Segundo Grado", "Tercer Grado", "Cuarto Grado", "Quinto Grado", "Sexto Grado"
+];
+
+export const gradeCourseAssignments: Record<string, string[]> = {
+    'Primer Grado': ['C1', 'C4', 'C5', 'C6'],
+    'Segundo Grado': ['C1', 'C4', 'C5', 'C6'],
+    'Tercer Grado': ['C1', 'C2', 'C4', 'C5'],
+    'Cuarto Grado': ['C1', 'C2', 'C3', 'C4'],
+    'Quinto Grado': ['C1', 'C2', 'C3', 'C4'],
+    'Sexto Grado': ['C1', 'C2', 'C3', 'C4'],
 };
 
+export const teacherGradeAssignments: Record<string, string[]> = {
+    'T1': ['Cuarto Grado', 'Quinto Grado'], // Sr. Juan Perez
+    'T2': ['Sexto Grado'],       // Sra. Maria Garcia
+    'T3': ['Primer Grado', 'Segundo Grado', 'Tercer Grado'], // Sra. Laura Morales
+};
+
+// Helper function to get a teacher for a course based on grade assignments
+export const getTeacherForCourse = (courseId: string, studentGrade: string): string => {
+    for (const teacherId in teacherGradeAssignments) {
+        const assignedGrades = teacherGradeAssignments[teacherId];
+        if (assignedGrades.includes(studentGrade)) {
+            const coursesForGrade = gradeCourseAssignments[studentGrade] || [];
+            if(coursesForGrade.includes(courseId)) {
+                const teacher = mockTeachers.find(t => t.id === teacherId);
+                return teacher ? teacher.name : 'No asignado';
+            }
+        }
+    }
+    return 'No asignado';
+};
+
+
 export const mockGrades: Grade[] = [
-  // Notas de Ana Martinez (id: 1)
+  // Notas de Ana Martinez (id: 1, 5to Grado)
   { studentId: '1', courseId: 'C1', bimestre1: { actividades: 65, parcial: 8, examen: 15 }, bimestre2: { actividades: 60, parcial: 7, examen: 18 }, bimestre3: { actividades: 62, parcial: 9, examen: 17 }, bimestre4: { actividades: 65, parcial: 10, examen: 20 } },
   { studentId: '1', courseId: 'C2', bimestre1: { actividades: 55, parcial: 7, examen: 12 }, bimestre2: { actividades: 58, parcial: 8, examen: 15 }, bimestre3: { actividades: 60, parcial: 6, examen: 13 }, bimestre4: { actividades: 55, parcial: 7, examen: 16 } },
   { studentId: '1', courseId: 'C3', bimestre1: { actividades: 68, parcial: 8, examen: 18 }, bimestre2: { actividades: 70, parcial: 9, examen: 15 }, bimestre3: { actividades: 65, parcial: 8, examen: 16 }, bimestre4: { actividades: 67, parcial: 7, examen: 17 } },
   { studentId: '1', courseId: 'C4', bimestre1: { actividades: 70, parcial: 10, examen: 18 }, bimestre2: { actividades: 68, parcial: 9, examen: 18 }, bimestre3: { actividades: 69, parcial: 8, examen: 19 }, bimestre4: { actividades: 70, parcial: 9, examen: 20 } },
-  // Notas de Carlos Rodriguez (id: 2)
+  // Notas de Carlos Rodriguez (id: 2, 5to Grado)
   { studentId: '2', courseId: 'C1', bimestre1: { actividades: 40, parcial: 5, examen: 10 }, bimestre2: { actividades: 45, parcial: 6, examen: 12 }, bimestre3: { actividades: 42, parcial: 4, examen: 11 }, bimestre4: { actividades: 48, parcial: 5, examen: 13 } },
   { studentId: '2', courseId: 'C2', bimestre1: { actividades: 50, parcial: 6, examen: 12 }, bimestre2: { actividades: 52, parcial: 7, examen: 10 }, bimestre3: { actividades: 48, parcial: 5, examen: 11 }, bimestre4: { actividades: 51, parcial: 6, examen: 14 } },
-  // Notas de Sofia Gomez (id: 3)
+  // Notas de Sofia Gomez (id: 3, 5to Grado)
   { studentId: '3', courseId: 'C1', bimestre1: { actividades: 68, parcial: 9, examen: 20 }, bimestre2: { actividades: 65, parcial: 8, examen: 18 }, bimestre3: { actividades: 60, parcial: 10, examen: 19 }, bimestre4: { actividades: 65, parcial: 9, examen: 20 } },
   { studentId: '3', courseId: 'C2', bimestre1: { actividades: 69, parcial: 9, examen: 18 }, bimestre2: { actividades: 70, parcial: 8, examen: 20 }, bimestre3: { actividades: 68, parcial: 9, examen: 19 }, bimestre4: { actividades: 69, parcial: 10, examen: 20 } },
-  // Notas de Luis Hernandez (id: 4)
-  { studentId: '4', courseId: 'C3', bimestre1: { actividades: 55, parcial: 8, examen: 18 }, bimestre2: { actividades: 60, parcial: 7, examen: 15 }, bimestre3: { actividades: 58, parcial: 9, examen: 16 }, bimestre4: { actividades: 62, parcial: 8, examen: 17 } },
-  // Notas de Isabella Diaz (id: 5)
-  { studentId: '5', courseId: 'C4', bimestre1: { actividades: 60, parcial: 8, examen: 12 }, bimestre2: { actividades: 55, parcial: 7, examen: 15 }, bimestre3: { actividades: 62, parcial: 9, examen: 13 }, bimestre4: { actividades: 65, parcial: 8, examen: 16 } },
+  // Notas de Luis Hernandez (id: 4, 4to Grado)
+  { studentId: '4', courseId: 'C1', bimestre1: { actividades: 55, parcial: 8, examen: 18 }, bimestre2: { actividades: 60, parcial: 7, examen: 15 }, bimestre3: { actividades: 58, parcial: 9, examen: 16 }, bimestre4: { actividades: 62, parcial: 8, examen: 17 } },
+  { studentId: '4', courseId: 'C2', bimestre1: { actividades: 60, parcial: 8, examen: 12 }, bimestre2: { actividades: 55, parcial: 7, examen: 15 }, bimestre3: { actividades: 62, parcial: 9, examen: 13 }, bimestre4: { actividades: 65, parcial: 8, examen: 16 } },
+  // Notas de Isabella Diaz (id: 5, 4to Grado)
+  { studentId: '5', courseId: 'C3', bimestre1: { actividades: 60, parcial: 8, examen: 12 }, bimestre2: { actividades: 55, parcial: 7, examen: 15 }, bimestre3: { actividades: 62, parcial: 9, examen: 13 }, bimestre4: { actividades: 65, parcial: 8, examen: 16 } },
+  { studentId: '5', courseId: 'C4', bimestre1: { actividades: 68, parcial: 9, examen: 18 }, bimestre2: { actividades: 70, parcial: 9, examen: 20 }, bimestre3: { actividades: 65, parcial: 8, examen: 17 }, bimestre4: { actividades: 67, parcial: 7, examen: 19 } },
 ];
 
 
@@ -152,9 +184,9 @@ export const mockConversations: Conversation[] = [
     },
     {
         id: 'CONV3',
-        participants: ['2', 'T2'], // Carlos Rodriguez y Sra. Maria Garcia
+        participants: ['2', 'T1'], // Carlos Rodriguez y Sr. Juan Perez (asignado a 5to grado)
         messages: [
-            { id: 'MSG4', senderId: '2', text: 'Sra. Garcia, ¿podría revisar mi proyecto de ciencias?', timestamp: 'hace 3 horas' },
+            { id: 'MSG4', senderId: '2', text: 'Sr. Perez, ¿podría revisar mi proyecto de ciencias?', timestamp: 'hace 3 horas' },
         ],
     },
      {

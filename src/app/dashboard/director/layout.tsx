@@ -51,8 +51,9 @@ export default function DirectorLayout({
   const menuItems = [
     { href: '/dashboard/director', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
     { href: '/dashboard/director/enroll', icon: <UserPlus />, label: 'Inscribir Alumnos', tooltip: 'Inscribir Alumnos' },
-    { href: '/dashboard/director/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Gestionar Estudiantes' },
+    { href: '/dashboard/director/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes' },
     { href: '/dashboard/director/teachers', icon: <User />, label: 'Profesores', tooltip: 'Gestionar Profesores' },
+    { href: '/dashboard/director/grades', icon: <GraduationCap />, label: 'Grados', tooltip: 'Gestionar Grados y Cursos' },
     { href: '/dashboard/director/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
     { href: '/dashboard/director/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
     { href: '/dashboard/director/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },

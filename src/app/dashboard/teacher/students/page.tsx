@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { mockCourses, mockGrades, mockStudents, AttendanceStatus, Student, teacherCourseAssignments } from '@/lib/mock-data';
+import { mockCourses, mockGrades, mockStudents, AttendanceStatus, Student, teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
 import { Calendar as CalendarIcon, Save, CheckCheck, File, Sheet } from 'lucide-react';
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -52,8 +52,16 @@ const currentTeacherId = 'T1';
 export default function TeacherStudentsPage() {
     const searchParams = useSearchParams();
     const courseIdFromQuery = searchParams.get('courseId');
-    const teacherCourseIds = useMemo(() => teacherCourseAssignments[currentTeacherId] || [], []);
-    const teacherCourses = useMemo(() => mockCourses.filter(course => teacherCourseIds.includes(course.id)), [teacherCourseIds]);
+    
+    const teacherCourses = useMemo(() => {
+        const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
+        const courseIds = new Set<string>();
+        assignedGrades.forEach(grade => {
+            const coursesForGrade = gradeCourseAssignments[grade] || [];
+            coursesForGrade.forEach(courseId => courseIds.add(courseId));
+        });
+        return mockCourses.filter(course => courseIds.has(course.id));
+    }, []);
 
     const [selectedCourse, setSelectedCourse] = useState(courseIdFromQuery || (teacherCourses.length > 0 ? teacherCourses[0].id : ''));
     const [date, setDate] = useState<Date>(new Date());
@@ -93,10 +101,10 @@ export default function TeacherStudentsPage() {
     }, [attendanceRecords]);
 
     useEffect(() => {
-        if (courseIdFromQuery && teacherCourseIds.includes(courseIdFromQuery)) {
+        if (courseIdFromQuery && teacherCourses.some(c => c.id === courseIdFromQuery)) {
             setSelectedCourse(courseIdFromQuery);
         }
-    }, [courseIdFromQuery, teacherCourseIds]);
+    }, [courseIdFromQuery, teacherCourses]);
     
     const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
         setCurrentAttendance(prev => {

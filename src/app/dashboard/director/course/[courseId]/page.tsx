@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockStudents, getAverage, Grade, calculateBimesterScore } from '@/lib/mock-data';
+import { mockCourses, mockStudents, getAverage, Grade, calculateBimesterScore, getTeacherForCourse } from '@/lib/mock-data';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
@@ -50,6 +50,8 @@ export default function CourseDetailPage() {
     return { ...grade, studentName: student?.name, studentGrade: student?.grade, average };
   });
 
+  const firstStudent = mockStudents.find(s => s.id === combinedData[0]?.studentId);
+  const teacherName = firstStudent ? getTeacherForCourse(course.id, firstStudent.grade) : 'No asignado';
 
   return (
     <div className="grid gap-6">
@@ -63,7 +65,7 @@ export default function CourseDetailPage() {
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">{course.name}</h1>
-                <p className="text-muted-foreground">Impartido por {course.teacher}</p>
+                <p className="text-muted-foreground">Impartido por {teacherName}</p>
             </div>
         </div>
       </div>

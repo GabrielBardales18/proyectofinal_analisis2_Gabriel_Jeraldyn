@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { mockCourses, mockStudents, mockGrades } from '@/lib/mock-data';
+import { mockCourses, mockStudents, mockGrades, getTeacherForCourse } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -26,11 +26,18 @@ declare module 'jspdf' {
 
 export default function DirectorCoursesPage() {
 
-  const coursesWithStudentCount = mockCourses.map(course => {
+  const coursesWithDetails = mockCourses.map(course => {
     const studentIds = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId));
+    const students = mockStudents.filter(s => studentIds.has(s.id));
+    // Find a teacher by checking which teacher is assigned to a grade that has this course.
+    // This is a simplification. A more robust system would have explicit course-teacher-grade links.
+    const sampleStudent = students[0];
+    const teacher = sampleStudent ? getTeacherForCourse(course.id, sampleStudent.grade) : 'No asignado';
+    
     return {
       ...course,
       studentCount: studentIds.size,
+      teacher: teacher,
     }
   });
 
@@ -40,7 +47,7 @@ export default function DirectorCoursesPage() {
     doc.autoTable({
       startY: 20,
       head: [['ID', 'Nombre del Curso', 'Profesor', 'Estudiantes Matriculados']],
-      body: coursesWithStudentCount.map(course => [
+      body: coursesWithDetails.map(course => [
         course.id,
         course.name,
         course.teacher,
@@ -51,7 +58,7 @@ export default function DirectorCoursesPage() {
   };
 
   const handleExportExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(coursesWithStudentCount.map(course => ({
+    const worksheet = XLSX.utils.json_to_sheet(coursesWithDetails.map(course => ({
       ID: course.id,
       'Nombre del Curso': course.name,
       Profesor: course.teacher,
@@ -83,7 +90,7 @@ export default function DirectorCoursesPage() {
             </div>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {coursesWithStudentCount.map(course => (
+          {coursesWithDetails.map(course => (
               <Card key={course.id}>
                 <CardHeader>
                     <div className="flex items-center gap-4">
@@ -110,7 +117,7 @@ export default function DirectorCoursesPage() {
                   </div>
                 </CardContent>
                  <div className="p-6 pt-0">
-                    <Link href={`/dashboard/director/courses/${course.id}`} className="w-full">
+                    <Link href={`/dashboard/director/course/${course.id}`} className="w-full">
                         <Button variant="outline" className="w-full">Ver detalles del curso</Button>
                     </Link>
                 </div>

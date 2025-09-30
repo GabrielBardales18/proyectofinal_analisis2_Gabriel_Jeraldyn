@@ -18,7 +18,7 @@ import {
     TableRow,
   } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockGrades, mockStudents, Grade, getAverage, calculateBimesterScore } from '@/lib/mock-data';
+import { mockCourses, mockGrades, mockStudents, Grade, getAverage, calculateBimesterScore, getTeacherForCourse } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -39,11 +39,13 @@ type GradeWithCourseInfo = Grade & {
 
 const combinedData: GradeWithCourseInfo[] = studentGrades.map(grade => {
     const course = mockCourses.find(c => c.id === grade.courseId);
+    const studentInfo = mockStudents.find(s => s.id === grade.studentId);
+    const teacherName = getTeacherForCourse(grade.courseId, studentInfo!.grade);
     const average = getAverage(grade);
     return {
         ...grade,
         courseName: course?.name,
-        teacher: course?.teacher,
+        teacher: teacherName,
         average,
     }
 })

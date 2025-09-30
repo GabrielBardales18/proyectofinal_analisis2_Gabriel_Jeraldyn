@@ -19,9 +19,9 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getAverage, mockCourses, mockStudents, teacherCourseAssignments } from '@/lib/mock-data';
+import { getAverage, mockCourses, mockStudents, teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { useMemo, useContext } from 'react';
 import { GradesContext } from '@/context/GradesContext';
 
@@ -52,8 +52,18 @@ const currentTeacherId = 'T1';
 
 export default function TeacherDashboard() {
   const { grades } = useContext(GradesContext);
-  const teacherCourseIds = useMemo(() => teacherCourseAssignments[currentTeacherId] || [], []);
-  const teacherCourses = useMemo(() => mockCourses.filter(course => teacherCourseIds.includes(course.id)), [teacherCourseIds]);
+  
+  const teacherCourses = useMemo(() => {
+    const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
+    const courseIds = new Set<string>();
+    assignedGrades.forEach(grade => {
+        const coursesForGrade = gradeCourseAssignments[grade] || [];
+        coursesForGrade.forEach(courseId => courseIds.add(courseId));
+    });
+    return mockCourses.filter(course => courseIds.has(course.id));
+  }, []);
+  
+  const teacherCourseIds = useMemo(() => teacherCourses.map(c => c.id), [teacherCourses]);
 
   const combinedData = useMemo(() => grades
     .filter(grade => teacherCourseIds.includes(grade.courseId))
@@ -146,7 +156,7 @@ export default function TeacherDashboard() {
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} />
                 <YAxis domain={[50, 100]} />
-                <ChartTooltip
+                <Tooltip
                   cursor={false}
                   content={<ChartTooltipContent indicator="dot" />}
                 />

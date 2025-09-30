@@ -1,6 +1,7 @@
 
 'use client'
 
+import { useMemo } from 'react';
 import { BookOpen } from 'lucide-react';
 import {
   Card,
@@ -9,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { mockCourses, mockStudents, mockGrades, teacherCourseAssignments } from '@/lib/mock-data';
+import { mockCourses, mockStudents, mockGrades, teacherGradeAssignments, gradeCourseAssignments, mockTeachers } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,8 +20,17 @@ const currentTeacherId = 'T1';
 
 export default function CoursesPage() {
 
-  const teacherCourseIds = teacherCourseAssignments[currentTeacherId] || [];
-  const teacherCourses = mockCourses.filter(course => teacherCourseIds.includes(course.id));
+  const teacher = mockTeachers.find(t => t.id === currentTeacherId);
+
+  const teacherCourses = useMemo(() => {
+    const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
+    const courseIds = new Set<string>();
+    assignedGrades.forEach(grade => {
+        const coursesForGrade = gradeCourseAssignments[grade] || [];
+        coursesForGrade.forEach(courseId => courseIds.add(courseId));
+    });
+    return mockCourses.filter(course => courseIds.has(course.id));
+  }, []);
 
   const coursesWithStudentCount = teacherCourses.map(course => {
     const studentIds = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId));
@@ -47,7 +57,7 @@ export default function CoursesPage() {
                         </div>
                         <div>
                             <CardTitle>{course.name}</CardTitle>
-                            <CardDescription>{course.teacher}</CardDescription>
+                            <CardDescription>{teacher?.name}</CardDescription>
                         </div>
                     </div>
                 </CardHeader>

@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useMemo } from 'react';
 import { Bell } from 'lucide-react';
 import {
   Card,
@@ -13,14 +14,21 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { mockNotifications, mockCourses, teacherCourseAssignments } from '@/lib/mock-data';
+import { mockNotifications, mockCourses, teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const currentTeacherId = 'T1';
 
 export default function NotificationsPage() {
-    const teacherCourseIds = teacherCourseAssignments[currentTeacherId] || [];
-    const teacherCourses = mockCourses.filter(course => teacherCourseIds.includes(course.id));
+    const teacherCourses = useMemo(() => {
+        const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
+        const courseIds = new Set<string>();
+        assignedGrades.forEach(grade => {
+            const coursesForGrade = gradeCourseAssignments[grade] || [];
+            coursesForGrade.forEach(courseId => courseIds.add(courseId));
+        });
+        return mockCourses.filter(course => courseIds.has(course.id));
+    }, []);
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">
