@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getAverage, mockCourses, mockStudents, mockNotifications } from '@/lib/mock-data';
+import { getAverage, mockCourses, mockStudents, mockNotifications, calculateBimesterScore } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, PieChart, Pie, Cell, CartesianGrid } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
@@ -176,8 +176,8 @@ export default function TeacherDashboard() {
                         <TableCell className="font-medium">{data.studentName}</TableCell>
                         <TableCell>{data.courseName}</TableCell>
                         <TableCell className="text-center">
-                          <Badge variant={data.average >= 70 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                                  className={data.average >= 70 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
+                           <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                                  className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
                             {data.average}
                           </Badge>
                         </TableCell>
@@ -256,5 +256,7 @@ export default function TeacherDashboard() {
   );
 }
 
+
+    
 
     
