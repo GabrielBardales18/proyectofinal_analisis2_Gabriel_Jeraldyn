@@ -26,7 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { mockCourses, mockGrades, mockStudents, AttendanceRecord, AttendanceStatus } from '@/lib/mock-data';
-import { Calendar as CalendarIcon, Save, CheckCheck } from 'lucide-react';
+import { Calendar as CalendarIcon, Save, CheckCheck, FileDown } from 'lucide-react';
 import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
@@ -120,11 +120,17 @@ export default function TeacherStudentsPage() {
     return (
         <div className="grid gap-6">
             <Card>
-                <CardHeader>
-                    <CardTitle>Estudiantes y Asistencia</CardTitle>
-                    <CardDescription>
-                        Selecciona un curso y una fecha para registrar o consultar la asistencia.
-                    </CardDescription>
+                <CardHeader className="flex flex-row justify-between items-center">
+                    <div>
+                        <CardTitle>Estudiantes y Asistencia</CardTitle>
+                        <CardDescription>
+                            Selecciona un curso y una fecha para registrar o consultar la asistencia.
+                        </CardDescription>
+                    </div>
+                     <Button variant="outline">
+                        <FileDown className="mr-2 h-4 w-4" />
+                        Generar Reporte de Asistencia
+                    </Button>
                 </CardHeader>
                 <CardContent>
                     <div className="mb-6 flex flex-col sm:flex-row gap-4">

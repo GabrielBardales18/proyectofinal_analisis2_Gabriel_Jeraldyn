@@ -37,6 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import Link from 'next/link';
 
 export default function DirectorStudentsPage() {
     const [students, setStudents] = useState<Student[]>(mockStudents);
