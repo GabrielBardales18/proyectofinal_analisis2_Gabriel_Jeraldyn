@@ -1,7 +1,7 @@
 
 'use client'
 
-import { Bell, BookOpen, FileDown, TrendingDown, TrendingUp, Users } from 'lucide-react';
+import { Bell, BookOpen, FileDown, Users } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -19,10 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { getAverage, mockCourses, mockStudents, mockNotifications, Grade } from '@/lib/mock-data';
+import { getAverage, mockCourses, mockStudents, mockNotifications } from '@/lib/mock-data';
 import Link from 'next/link';
 import {
   Select,
@@ -33,7 +30,7 @@ import {
 } from '@/components/ui/select';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
-import { useState, useMemo, useContext } from 'react';
+import { useMemo, useContext } from 'react';
 import { GradesContext } from '@/context/GradesContext';
 
 const chartConfig = {
@@ -55,12 +52,8 @@ export default function TeacherDashboard() {
     const student = mockStudents.find((s) => s.id === grade.studentId);
     const course = mockCourses.find((c) => c.id === grade.courseId);
     const average = getAverage(grade);
-
-    const firstHalfAvg = (grade.bimestre1 + grade.bimestre2) / 2;
-    const secondHalfAvg = (grade.bimestre3 + grade.bimestre4) / 2;
-    const trend = secondHalfAvg >= firstHalfAvg ? 'up' : 'down';
     
-    return { ...grade, studentName: student?.name, courseName: course?.name, average, trend };
+    return { ...grade, studentName: student?.name, courseName: course?.name, average };
   }), [grades]);
 
   const studentsPerCourse = useMemo(() => mockCourses.map(course => {
@@ -140,13 +133,13 @@ export default function TeacherDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
+      <div className="grid gap-6">
+        <Card>
            <CardHeader>
             <div className="flex justify-between items-center">
               <div>
                 <CardTitle>Rendimiento Reciente de Estudiantes</CardTitle>
-                <CardDescription>Un vistazo al rendimiento y tendencias de los estudiantes.</CardDescription>
+                <CardDescription>Un vistazo al rendimiento de los estudiantes.</CardDescription>
               </div>
               <Button asChild>
                 <Link href="/dashboard/teacher/students">Ver todos</Link>
@@ -160,7 +153,6 @@ export default function TeacherDashboard() {
                   <TableHead>Estudiante</TableHead>
                   <TableHead>Curso</TableHead>
                   <TableHead className="text-center">Prom.</TableHead>
-                  <TableHead className="text-right">Tendencia</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -174,37 +166,10 @@ export default function TeacherDashboard() {
                         {data.average}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
-                      <div className={`flex items-center justify-end ${data.trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
-                        {data.trend === 'up' ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
-                        <span className="sr-only">{data.trend === 'up' ? 'Subiendo' : 'Bajando'}</span>
-                      </div>
-                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Enviar notificación</CardTitle>
-            <CardDescription>Transmitir un mensaje a todos los estudiantes y padres.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-             <div className="space-y-2">
-              <Label htmlFor="title">Título</Label>
-              <Input id="title" placeholder="Ej: Calificaciones publicadas" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="message">Mensaje</Label>
-              <Textarea id="message" placeholder="Escribe tu mensaje aquí." className="min-h-[120px]" />
-            </div>
-            <Button className="w-full" onClick={() => alert('Notificación enviada (simulación)')}>
-              <Bell className="mr-2 h-4 w-4" />
-              Enviar Notificación
-            </Button>
           </CardContent>
         </Card>
       </div>
@@ -219,7 +184,7 @@ export default function TeacherDashboard() {
         <CardContent>
            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
              <div className="lg:col-span-1">
-                <Label htmlFor="courseReport">Seleccionar Curso</Label>
+                <p className="text-sm font-medium mb-2">Seleccionar Curso</p>
                 <Select>
                     <SelectTrigger id="courseReport">
                         <SelectValue placeholder="Seleccione un curso" />
