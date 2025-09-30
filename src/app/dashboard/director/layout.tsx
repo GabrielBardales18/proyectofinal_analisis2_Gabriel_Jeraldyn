@@ -47,7 +47,7 @@ export default function DirectorLayout({
   const pathname = usePathname();
 
   const menuItems = [
-    { href: '/dashboard/director', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control' },
+    { href: '/dashboard/director', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
     { href: '/dashboard/director/enroll', icon: <UserPlus />, label: 'Inscribir Alumnos', tooltip: 'Inscribir Alumnos' },
     { href: '/dashboard/director/students', icon: <Users />, label: 'Gestionar Estudiantes', tooltip: 'Gestionar Estudiantes' },
     { href: '/dashboard/director/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
@@ -69,7 +69,7 @@ export default function DirectorLayout({
           <SidebarMenu>
             {menuItems.map((item) => (
                <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={pathname === item.href}>
+                <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={item.exact ? pathname === item.href : pathname.startsWith(item.href)}>
                   {item.icon}
                   <span>{item.label}</span>
                 </SidebarMenuButton>

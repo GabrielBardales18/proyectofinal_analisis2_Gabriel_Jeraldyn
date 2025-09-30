@@ -1,7 +1,7 @@
 
 'use client'
 
-import { Bell, BookOpen, Users, BarChart, TrendingUp, TrendingDown, UserCheck, FileDown } from 'lucide-react';
+import { Bell, BookOpen, Users, UserCheck, FileDown } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { mockStudents, mockCourses, mockGrades, getAverage, mockNotifications } from '@/lib/mock-data';
 import {
   ChartContainer,
@@ -17,7 +16,7 @@ import {
   ChartTooltipContent,
   ChartConfig,
 } from '@/components/ui/chart';
-import { Bar, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import {
   Table,
   TableBody,
@@ -33,6 +32,10 @@ const chartConfig = {
     label: 'Promedio',
     color: 'hsl(var(--primary))',
   },
+  students: {
+    label: 'Estudiantes',
+    color: 'hsl(var(--chart-2))',
+  },
 } satisfies ChartConfig;
 
 export default function DirectorPage() {
@@ -45,9 +48,9 @@ export default function DirectorPage() {
         return acc;
     }, {} as {[key: string]: number});
 
-    const chartData = Object.keys(studentsByGrade).map(grade => ({
-        grade,
-        students: studentsByGrade[grade]
+    const studentsByGradeData = Object.keys(studentsByGrade).map(grade => ({
+        name: grade,
+        value: studentsByGrade[grade]
     }));
     
     const graduatingStudents = mockStudents.filter(s => s.grade === '6to Grado');
@@ -68,6 +71,8 @@ export default function DirectorPage() {
         return { name: course.name, studentCount };
     });
 
+    const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
+
   return (
     <div className="grid gap-6">
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -78,23 +83,19 @@ export default function DirectorPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalStudents}</div>
-            <p className="text-xs text-muted-foreground mb-2">Estudiantes inscritos en la escuela</p>
-             <Table>
-                <TableHeader>
-                    <TableRow>
-                    <TableHead className="h-8">Grado</TableHead>
-                    <TableHead className="h-8 text-right">#</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {chartData.map(data => (
-                        <TableRow key={data.grade}>
-                            <TableCell className="py-1">{data.grade}</TableCell>
-                            <TableCell className="py-1 text-right font-bold">{data.students}</TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+            <p className="text-xs text-muted-foreground mb-2">Estudiantes por grado</p>
+             <div className="h-[100px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={studentsByGradeData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={40} strokeWidth={2}>
+                      {studentsByGradeData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<ChartTooltipContent hideLabel />} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
           </CardContent>
         </Card>
         <Card>
@@ -104,23 +105,17 @@ export default function DirectorPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalCourses}</div>
-            <p className="text-xs text-muted-foreground mb-2">Cursos ofrecidos este año</p>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead className="h-8">Curso</TableHead>
-                        <TableHead className="h-8 text-right">Estudiantes</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {studentsPerCourse.map(course => (
-                        <TableRow key={course.name}>
-                            <TableCell className="py-1">{course.name}</TableCell>
-                            <TableCell className="py-1 text-right font-bold">{course.studentCount}</TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+            <p className="text-xs text-muted-foreground mb-2">Estudiantes por curso</p>
+            <div className="h-[100px]">
+                <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={studentsPerCourse} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+                        <XAxis dataKey="name" hide />
+                        <YAxis hide />
+                        <Tooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
+                        <Bar dataKey="studentCount" fill="var(--color-students)" radius={2} />
+                    </BarChart>
+                </ResponsiveContainer>
+             </div>
           </CardContent>
         </Card>
          <Card>
@@ -202,22 +197,18 @@ export default function DirectorPage() {
                 <CardDescription>Cantidad de estudiantes por grado.</CardDescription>
             </CardHeader>
             <CardContent>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Grado</TableHead>
-                            <TableHead className="text-right"># Estudiantes</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                       {chartData.map(data => (
-                         <TableRow key={data.grade}>
-                            <TableCell>{data.grade}</TableCell>
-                            <TableCell className="text-right font-bold">{data.students}</TableCell>
-                        </TableRow>
-                       ))}
-                    </TableBody>
-                </Table>
+                <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={studentsByGradeData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={60} outerRadius={80} strokeWidth={2} paddingAngle={5}>
+                        {studentsByGradeData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip content={<ChartTooltipContent hideLabel />} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </ChartContainer>
             </CardContent>
         </Card>
       </div>
