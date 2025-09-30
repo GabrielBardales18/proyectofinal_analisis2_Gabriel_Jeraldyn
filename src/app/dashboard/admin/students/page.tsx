@@ -18,17 +18,22 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Switch } from '@/components/ui/switch';
 import { mockStudents, Student } from '@/lib/mock-data';
-import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function AdminStudentsPage() {
   const [students, setStudents] = useState<Student[]>(mockStudents);
 
-  const handleStatusChange = (studentId: string, newStatus: boolean) => {
+  const handleStatusChange = (studentId: string, newStatus: 'active' | 'inactive') => {
     setStudents(prevStudents =>
       prevStudents.map(student =>
-        student.id === studentId ? { ...student, status: newStatus ? 'active' : 'inactive' } : student
+        student.id === studentId ? { ...student, status: newStatus } : student
       )
     );
   };
@@ -50,7 +55,7 @@ export default function AdminStudentsPage() {
               <TableHead>Correo Generado</TableHead>
               <TableHead>Contraseña</TableHead>
               <TableHead className="text-center">Estado</TableHead>
-              <TableHead className="text-right">Activar/Desactivar</TableHead>
+              <TableHead className="text-right w-[180px]">Cambiar Estado</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -67,16 +72,18 @@ export default function AdminStudentsPage() {
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">
-                  <div className="flex items-center justify-end space-x-2">
-                    <Switch
-                      id={`status-${student.id}`}
-                      checked={student.status === 'active'}
-                      onCheckedChange={(checked) => handleStatusChange(student.id, checked)}
-                    />
-                    <Label htmlFor={`status-${student.id}`} className="sr-only">
-                      Toggle Status
-                    </Label>
-                  </div>
+                  <Select
+                    value={student.status}
+                    onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(student.id, newStatus)}
+                  >
+                    <SelectTrigger>
+                        <SelectValue placeholder="Cambiar estado" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="active">Activo</SelectItem>
+                        <SelectItem value="inactive">Inactivo</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </TableCell>
               </TableRow>
             ))}
