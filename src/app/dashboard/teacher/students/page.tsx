@@ -26,7 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { mockCourses, mockGrades, mockStudents, AttendanceStatus, Student } from '@/lib/mock-data';
-import { Calendar as CalendarIcon, Save, CheckCheck, FileDown } from 'lucide-react';
+import { Calendar as CalendarIcon, Save, CheckCheck, File, Sheet } from 'lucide-react';
 import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
@@ -37,12 +37,6 @@ import { format } from "date-fns"
 import { es } from 'date-fns/locale'
 import { useSearchParams } from 'next/navigation';
 import { AttendanceContext } from '@/context/AttendanceContext';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -189,18 +183,16 @@ export default function TeacherStudentsPage() {
                             Selecciona un curso y una fecha para registrar o consultar la asistencia.
                         </CardDescription>
                     </div>
-                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline">
-                            <FileDown className="mr-2 h-4 w-4" />
-                            Generar Reporte de Asistencia
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                            <DropdownMenuItem onClick={handleExportPDF} disabled={studentsInCourse.length === 0}>Exportar a PDF</DropdownMenuItem>
-                            <DropdownMenuItem onClick={handleExportExcel} disabled={studentsInCourse.length === 0}>Exportar a Excel</DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                     <div className="flex gap-2">
+                        <Button variant="outline" onClick={handleExportPDF} disabled={studentsInCourse.length === 0}>
+                            <File className="mr-2 h-4 w-4" />
+                            Exportar a PDF
+                        </Button>
+                        <Button variant="outline" onClick={handleExportExcel} disabled={studentsInCourse.length === 0}>
+                            <Sheet className="mr-2 h-4 w-4" />
+                            Exportar a Excel
+                        </Button>
+                    </div>
                 </CardHeader>
                 <CardContent>
                     <div className="mb-6 flex flex-col sm:flex-row gap-4">

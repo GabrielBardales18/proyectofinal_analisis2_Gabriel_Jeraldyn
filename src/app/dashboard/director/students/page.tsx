@@ -2,7 +2,7 @@
 'use client'
 
 import { useState, useMemo } from 'react';
-import { FileDown, PenSquare, PlusCircle, Search, Trash2 } from 'lucide-react';
+import { File, PenSquare, PlusCircle, Search, Sheet, Trash2 } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -37,12 +37,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -140,18 +134,14 @@ export default function DirectorStudentsPage() {
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Añadir Estudiante
                     </Button>
-                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline">
-                            <FileDown className="mr-2 h-4 w-4" />
-                            Generar Reporte
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                            <DropdownMenuItem onClick={handleExportPDF}>Exportar a PDF</DropdownMenuItem>
-                            <DropdownMenuItem onClick={handleExportExcel}>Exportar a Excel</DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Button variant="outline" onClick={handleExportPDF}>
+                        <File className="mr-2 h-4 w-4" />
+                        Exportar a PDF
+                    </Button>
+                    <Button variant="outline" onClick={handleExportExcel}>
+                        <Sheet className="mr-2 h-4 w-4" />
+                        Exportar a Excel
+                    </Button>
                 </div>
             </div>
           </CardHeader>

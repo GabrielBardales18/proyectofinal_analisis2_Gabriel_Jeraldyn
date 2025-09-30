@@ -1,7 +1,7 @@
 
 'use client'
 
-import { BookOpen, FileDown } from 'lucide-react';
+import { BookOpen, File, Sheet } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -14,12 +14,6 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -77,18 +71,16 @@ export default function DirectorCoursesPage() {
                 <CardTitle>Cursos</CardTitle>
                 <CardDescription>Explore los cursos y los estudiantes matriculados en cada uno.</CardDescription>
             </div>
-             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                  <FileDown className="mr-2 h-4 w-4" />
-                  Generar Reporte de Cursos
+             <div className="flex gap-2">
+                <Button variant="outline" onClick={handleExportPDF}>
+                  <File className="mr-2 h-4 w-4" />
+                  Exportar a PDF
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={handleExportPDF}>Exportar a PDF</DropdownMenuItem>
-                <DropdownMenuItem onClick={handleExportExcel}>Exportar a Excel</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                <Button variant="outline" onClick={handleExportExcel}>
+                  <Sheet className="mr-2 h-4 w-4" />
+                  Exportar a Excel
+                </Button>
+            </div>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {coursesWithStudentCount.map(course => (
