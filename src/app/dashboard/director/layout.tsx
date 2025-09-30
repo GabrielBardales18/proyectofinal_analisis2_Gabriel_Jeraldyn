@@ -40,7 +40,6 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { GradesProvider } from '@/context/GradesContext';
-import { StudentsProvider } from '@/context/StudentsContext';
 
 export default function DirectorLayout({
   children,
@@ -61,7 +60,6 @@ export default function DirectorLayout({
   ]
 
   return (
-    <StudentsProvider>
       <GradesProvider>
         <SidebarProvider>
           <Sidebar>
@@ -131,6 +129,5 @@ export default function DirectorLayout({
           </SidebarInset>
         </SidebarProvider>
       </GradesProvider>
-    </StudentsProvider>
   );
 }
