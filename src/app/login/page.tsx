@@ -52,12 +52,6 @@ export default function LoginPage() {
               <LoginForm url={dashboardUrl} />
             </TabsContent>
           </Tabs>
-          <div className="mt-4 text-center text-sm">
-            ¿No tienes una cuenta?{' '}
-            <Link href="/register" className="font-medium text-primary underline hover:text-primary/80">
-              Registrarse
-            </Link>
-          </div>
         </CardContent>
       </Card>
     </main>
