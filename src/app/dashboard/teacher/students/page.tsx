@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -35,11 +35,21 @@ import {
 } from "@/components/ui/popover"
 import { format } from "date-fns"
 import { es } from 'date-fns/locale'
+import { useSearchParams } from 'next/navigation';
 
 export default function TeacherStudentsPage() {
-    const [selectedCourse, setSelectedCourse] = useState('');
+    const searchParams = useSearchParams();
+    const courseIdFromQuery = searchParams.get('courseId');
+
+    const [selectedCourse, setSelectedCourse] = useState(courseIdFromQuery || '');
     const [date, setDate] = useState<Date>(new Date());
     const [attendance, setAttendance] = useState<Attendance[]>([]);
+
+    useEffect(() => {
+        if (courseIdFromQuery) {
+            setSelectedCourse(courseIdFromQuery);
+        }
+    }, [courseIdFromQuery]);
 
     const studentsInCourse = useMemo(() => {
         if (!selectedCourse) return [];

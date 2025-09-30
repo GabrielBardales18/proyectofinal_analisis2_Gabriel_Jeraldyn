@@ -95,7 +95,7 @@ export default function CourseDetailPage() {
             </div>
         </div>
         <Button asChild>
-            <Link href={`/dashboard/teacher/attendance?courseId=${course.id}`}>
+            <Link href={`/dashboard/teacher/students?courseId=${course.id}`}>
                 <ClipboardCheck className="mr-2 h-4 w-4" />
                 Tomar Asistencia
             </Link>
