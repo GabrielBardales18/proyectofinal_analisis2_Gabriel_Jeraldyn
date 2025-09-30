@@ -32,11 +32,7 @@ const chartConfig = {
     label: 'Promedio',
     color: 'hsl(var(--primary))',
   },
-  students: {
-    label: 'Estudiantes',
-    color: 'hsl(var(--chart-2))',
-  },
-   value: {
+  value: {
     label: 'Estudiantes',
   },
   studentCount: {
@@ -115,8 +111,8 @@ export default function DirectorPage() {
             <p className="text-xs text-muted-foreground mb-2">Estudiantes por curso</p>
             <ChartContainer config={chartConfig} className="h-[100px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={studentsPerCourse} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                        <XAxis dataKey="name" hide />
+                    <BarChart data={studentsPerCourse} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
+                        <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)} />
                         <YAxis hide />
                         <ChartTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
                         <Bar dataKey="studentCount" fill="var(--color-studentCount)" radius={2} />
@@ -327,5 +323,3 @@ export default function DirectorPage() {
     </div>
   );
 }
-
-    

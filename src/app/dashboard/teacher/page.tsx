@@ -35,10 +35,6 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
 
 const chartConfig = {
-  students: {
-    label: 'Estudiantes',
-    color: 'hsl(var(--chart-1))',
-  },
   average: {
     label: 'Promedio',
     color: 'hsl(var(--chart-2))',
@@ -87,10 +83,10 @@ export default function TeacherDashboard() {
           <CardContent>
             <div className="text-2xl font-bold">{mockStudents.length}</div>
             <p className="text-xs text-muted-foreground mb-2">Estudiantes por curso</p>
-             <ChartContainer config={chartConfig} className="h-[100px] w-full">
+             <ChartContainer config={chartConfig} className="h-[120px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={studentsPerCourse} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                        <XAxis dataKey="name" hide />
+                    <BarChart data={studentsPerCourse} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
+                        <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)} />
                         <YAxis hide domain={[0, 'dataMax + 2']}/>
                         <ChartTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
                         <Bar dataKey="studentCount" fill="var(--color-studentCount)" radius={2} />
@@ -107,10 +103,10 @@ export default function TeacherDashboard() {
           <CardContent>
             <div className="text-2xl font-bold">{mockCourses.length}</div>
             <p className="text-xs text-muted-foreground mb-2">Promedio de rendimiento</p>
-             <ChartContainer config={chartConfig} className="h-[100px] w-full">
+             <ChartContainer config={chartConfig} className="h-[120px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={courseAverages} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                        <XAxis dataKey="name" hide />
+                    <BarChart data={courseAverages} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
+                        <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)} />
                         <YAxis hide domain={[50, 100]} />
                         <ChartTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
                         <Bar dataKey="average" fill="var(--color-average)" radius={2} />
@@ -275,9 +271,3 @@ export default function TeacherDashboard() {
     </div>
   );
 }
-
-    
-
-    
-
-    
