@@ -1,7 +1,8 @@
 
 'use client'
 
-import { BookOpen, File, Sheet } from 'lucide-react';
+import { useState } from 'react';
+import { BookOpen, File, Sheet, PlusCircle } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -17,6 +18,16 @@ import { Button } from '@/components/ui/button';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -25,12 +36,22 @@ declare module 'jspdf' {
 }
 
 export default function DirectorCoursesPage() {
+  const [courses, setCourses] = useState(mockCourses);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
-  const coursesWithDetails = mockCourses.map(course => {
+  const handleAddCourse = (courseName: string) => {
+    if (courseName.trim() === '') return;
+    const newCourse = {
+      id: `C${courses.length + 1}`,
+      name: courseName,
+    };
+    setCourses(prev => [...prev, newCourse]);
+    setIsCreateDialogOpen(false);
+  };
+
+  const coursesWithDetails = courses.map(course => {
     const studentIds = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId));
     const students = mockStudents.filter(s => studentIds.has(s.id));
-    // Find a teacher by checking which teacher is assigned to a grade that has this course.
-    // This is a simplification. A more robust system would have explicit course-teacher-grade links.
     const sampleStudent = students[0];
     const teacher = sampleStudent ? getTeacherForCourse(course.id, sampleStudent.grade) : 'No asignado';
     
@@ -79,6 +100,10 @@ export default function DirectorCoursesPage() {
                 <CardDescription>Explore los cursos y los estudiantes matriculados en cada uno.</CardDescription>
             </div>
              <div className="flex gap-2">
+                <Button onClick={() => setIsCreateDialogOpen(true)}>
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Crear Curso
+                </Button>
                 <Button variant="outline" onClick={handleExportPDF}>
                   <File className="mr-2 h-4 w-4" />
                   Exportar a PDF
@@ -125,6 +150,48 @@ export default function DirectorCoursesPage() {
           ))}
         </CardContent>
       </Card>
+      <CourseFormDialog 
+        isOpen={isCreateDialogOpen}
+        onClose={() => setIsCreateDialogOpen(false)}
+        onSubmit={handleAddCourse}
+      />
     </div>
   );
+}
+
+function CourseFormDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onClose: () => void, onSubmit: (name: string) => void }) {
+    
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const formData = new FormData(e.currentTarget);
+      const name = formData.get('name') as string;
+      onSubmit(name);
+  }
+
+  if(!isOpen) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Crear Nuevo Curso</DialogTitle>
+          <DialogDescription>
+            Complete los detalles para agregar un nuevo curso a la escuela.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit}>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="name" className="text-right">Nombre</Label>
+                  <Input id="name" name="name" placeholder="Ej: Programación" className="col-span-3" required />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+              <Button type="submit">Crear Curso</Button>
+            </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
 }
