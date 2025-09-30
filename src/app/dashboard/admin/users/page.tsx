@@ -35,12 +35,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { mockUsers, User, mockTeachers, mockDirector } from '@/lib/mock-data';
+import { mockUsers, User } from '@/lib/mock-data';
 import { PlusCircle, Trash2, PenSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<User[]>([...mockTeachers, mockDirector]);
+  const [users, setUsers] = useState<User[]>(mockUsers.filter(u => u.role === 'teacher' || u.role === 'director'));
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
 
@@ -149,7 +149,7 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
         if (name && email && role) {
             const updatedUser = { ...user, name, email, role };
             if (password) { // Only update password if a new one is entered
-                updatedUser.password = password;
+                (updatedUser as any).password = password;
             }
             onSubmit(updatedUser);
         }
@@ -209,3 +209,5 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
     </Dialog>
   );
 }
+
+    
