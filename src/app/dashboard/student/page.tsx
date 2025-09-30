@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -52,6 +51,7 @@ const combinedData: GradeWithCourseInfo[] = studentGrades.map(grade => {
 
 export default function StudentDashboard() {
   const [selectedCourse, setSelectedCourse] = useState('all');
+  const [selectedBimester, setSelectedBimester] = useState('all');
 
   const studentCourses = useMemo(() => {
     const courseIds = new Set(studentGrades.map(g => g.courseId));
@@ -72,7 +72,7 @@ export default function StudentDashboard() {
           <h2 className='text-2xl font-bold'>Mis Calificaciones</h2>
           <p className='text-muted-foreground'>Viendo calificaciones para {student?.name}</p>
         </div>
-        <div className='flex gap-2'>
+        <div className='flex flex-col sm:flex-row gap-2'>
            <Select value={selectedCourse} onValueChange={setSelectedCourse}>
                 <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filtrar por curso" />
@@ -84,14 +84,16 @@ export default function StudentDashboard() {
                     ))}
                 </SelectContent>
             </Select>
-            <Select defaultValue='2024'>
+            <Select value={selectedBimester} onValueChange={setSelectedBimester}>
                 <SelectTrigger className="w-full sm:w-[180px]">
-                    <SelectValue placeholder="Filtrar por año" />
+                    <SelectValue placeholder="Filtrar por bimestre" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="2024">2024</SelectItem>
-                    <SelectItem value="2023">2023</SelectItem>
-                    <SelectItem value="2022">2022</SelectItem>
+                    <SelectItem value="all">Todos los bimestres</SelectItem>
+                    <SelectItem value="bimestre1">Bimestre 1</SelectItem>
+                    <SelectItem value="bimestre2">Bimestre 2</SelectItem>
+                    <SelectItem value="bimestre3">Bimestre 3</SelectItem>
+                    <SelectItem value="bimestre4">Bimestre 4</SelectItem>
                 </SelectContent>
             </Select>
         </div>
@@ -99,39 +101,76 @@ export default function StudentDashboard() {
       <Card>
         <CardHeader>
             <CardTitle>Resumen de Calificaciones</CardTitle>
-            <CardDescription>Calificaciones detalladas por curso y bimestre.</CardDescription>
+            <CardDescription>
+                {selectedBimester === 'all' 
+                    ? 'Calificaciones finales por curso y bimestre.'
+                    : `Desglose de notas para el ${selectedBimester.replace('bimestre', 'Bimestre ')}.`
+                }
+            </CardDescription>
         </CardHeader>
         <CardContent>
             <Table>
                 <TableHeader>
-                    <TableRow>
-                        <TableHead>Curso</TableHead>
-                        <TableHead className="text-center">Bim. 1</TableHead>
-                        <TableHead className="text-center">Bim. 2</TableHead>
-                        <TableHead className="text-center">Bim. 3</TableHead>
-                        <TableHead className="text-center">Bim. 4</TableHead>
-                        <TableHead className="text-center">Prom. Final</TableHead>
-                    </TableRow>
+                   {selectedBimester === 'all' ? (
+                        <TableRow>
+                            <TableHead>Curso</TableHead>
+                            <TableHead className="text-center">Bim. 1</TableHead>
+                            <TableHead className="text-center">Bim. 2</TableHead>
+                            <TableHead className="text-center">Bim. 3</TableHead>
+                            <TableHead className="text-center">Bim. 4</TableHead>
+                            <TableHead className="text-center">Prom. Final</TableHead>
+                        </TableRow>
+                   ) : (
+                        <TableRow>
+                            <TableHead>Curso</TableHead>
+                            <TableHead className="text-center">Actividades (70pts)</TableHead>
+                            <TableHead className="text-center">Parcial (10pts)</TableHead>
+                            <TableHead className="text-center">Examen (20pts)</TableHead>
+                            <TableHead className="text-center">Nota Final Bimestre</TableHead>
+                        </TableRow>
+                   )}
                 </TableHeader>
                 <TableBody>
-                    {filteredData.map(data => (
-                        <TableRow key={data.courseId}>
-                            <TableCell className="font-medium">
-                                <div>{data.courseName}</div>
-                                <div className='text-xs text-muted-foreground'>{data.teacher}</div>
-                            </TableCell>
-                            <TableCell className="text-center">{calculateBimesterScore(data.bimestre1)}</TableCell>
-                            <TableCell className="text-center">{calculateBimesterScore(data.bimestre2)}</TableCell>
-                            <TableCell className="text-center">{calculateBimesterScore(data.bimestre3)}</TableCell>
-                            <TableCell className="text-center">{calculateBimesterScore(data.bimestre4)}</TableCell>
-                            <TableCell className="text-center">
-                                <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                                    className={`text-base ${data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
-                                    {data.average}
-                                </Badge>
-                            </TableCell>
-                        </TableRow>
-                    ))}
+                    {filteredData.map(data => {
+                        const bimesterKey = selectedBimester as keyof typeof data;
+                        const bimesterGrade = selectedBimester !== 'all' && typeof data[bimesterKey] === 'object' ? data[bimesterKey] : null;
+                        const bimesterScore = bimesterGrade ? calculateBimesterScore(bimesterGrade) : 0;
+                        return(
+                            <TableRow key={data.courseId}>
+                                <TableCell className="font-medium">
+                                    <div>{data.courseName}</div>
+                                    <div className='text-xs text-muted-foreground'>{data.teacher}</div>
+                                </TableCell>
+
+                                {selectedBimester === 'all' ? (
+                                    <>
+                                        <TableCell className="text-center">{calculateBimesterScore(data.bimestre1)}</TableCell>
+                                        <TableCell className="text-center">{calculateBimesterScore(data.bimestre2)}</TableCell>
+                                        <TableCell className="text-center">{calculateBimesterScore(data.bimestre3)}</TableCell>
+                                        <TableCell className="text-center">{calculateBimesterScore(data.bimestre4)}</TableCell>
+                                        <TableCell className="text-center">
+                                            <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                                                className={`text-base ${data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
+                                                {data.average}
+                                            </Badge>
+                                        </TableCell>
+                                    </>
+                                ) : (
+                                    <>
+                                        <TableCell className="text-center">{bimesterGrade?.actividades || 0}</TableCell>
+                                        <TableCell className="text-center">{bimesterGrade?.parcial || 0}</TableCell>
+                                        <TableCell className="text-center">{bimesterGrade?.examen || 0}</TableCell>
+                                        <TableCell className="text-center">
+                                            <Badge variant={bimesterScore >= 80 ? 'default' : bimesterScore >= 60 ? 'secondary' : 'destructive'} 
+                                                className={`text-base ${bimesterScore >= 80 ? 'bg-green-500 hover:bg-green-600' : bimesterScore < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
+                                                {bimesterScore}
+                                            </Badge>
+                                        </TableCell>
+                                    </>
+                                )}
+                            </TableRow>
+                        )
+                    })}
                 </TableBody>
             </Table>
         </CardContent>
@@ -139,3 +178,5 @@ export default function StudentDashboard() {
     </div>
   );
 }
+
+  
