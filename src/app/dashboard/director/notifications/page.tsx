@@ -14,37 +14,48 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { mockCourses } from '@/lib/mock-data';
+import { mockCourses, mockTeachers } from '@/lib/mock-data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 export default function DirectorNotificationsPage() {
   const { notifications, addNotification } = useContext(NotificationsContext);
-  const [courseId, setCourseId] = useState('all');
+  const [recipientType, setRecipientType] = useState<'all' | 'course' | 'teacher'>('all');
+  const [recipientId, setRecipientId] = useState('all');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !description) {
-      alert('Por favor, complete el título y el mensaje.');
+    if (!title || !description || !recipientId) {
+      alert('Por favor, complete todos los campos.');
       return;
     }
 
     addNotification({
       title,
       description,
-      courseId,
+      recipient: {
+        type: recipientType,
+        id: recipientId,
+      },
       date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
     });
 
     setTitle('');
     setDescription('');
-    setCourseId('all');
+    setRecipientType('all');
+    setRecipientId('all');
     alert('¡Notificación enviada exitosamente!');
   };
+
+  const handleRecipientTypeChange = (type: 'all' | 'course' | 'teacher') => {
+      setRecipientType(type);
+      setRecipientId(type === 'all' ? 'all' : '');
+  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">
@@ -81,25 +92,61 @@ export default function DirectorNotificationsPage() {
         <CardHeader>
           <CardTitle>Enviar Notificación</CardTitle>
           <CardDescription>
-            Transmitir un mensaje a todos los estudiantes y padres.
+            Transmitir un mensaje a estudiantes, padres o profesores.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="course">Curso</Label>
-              <Select value={courseId} onValueChange={setCourseId}>
-                  <SelectTrigger id="course">
-                      <SelectValue placeholder="Seleccione un destinatario" />
-                  </SelectTrigger>
-                  <SelectContent>
-                      <SelectItem value="all">Enviar a todos</SelectItem>
-                      {mockCourses.map(course => (
-                          <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
-                      ))}
-                  </SelectContent>
-              </Select>
+             <div className="space-y-2">
+              <Label>Destinatario</Label>
+              <RadioGroup value={recipientType} onValueChange={handleRecipientTypeChange} className="flex space-x-4">
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="all" id="all" />
+                    <Label htmlFor="all" className="font-normal">Todos</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="course" id="course" />
+                    <Label htmlFor="course" className="font-normal">Curso</Label>
+                </div>
+                 <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="teacher" id="teacher" />
+                    <Label htmlFor="teacher" className="font-normal">Profesor</Label>
+                </div>
+              </RadioGroup>
             </div>
+            
+            {recipientType === 'course' && (
+                <div className="space-y-2">
+                <Label htmlFor="course-select">Curso</Label>
+                <Select value={recipientId} onValueChange={setRecipientId}>
+                    <SelectTrigger id="course-select">
+                        <SelectValue placeholder="Seleccione un curso" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {mockCourses.map(course => (
+                            <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                </div>
+            )}
+
+            {recipientType === 'teacher' && (
+                <div className="space-y-2">
+                <Label htmlFor="teacher-select">Profesor</Label>
+                <Select value={recipientId} onValueChange={setRecipientId}>
+                    <SelectTrigger id="teacher-select">
+                        <SelectValue placeholder="Seleccione un profesor" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {mockTeachers.map(teacher => (
+                            <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                </div>
+            )}
+
             <div className="space-y-2">
               <Label htmlFor="title">Título</Label>
               <Input id="title" placeholder="Ej: Calificaciones publicadas" value={title} onChange={(e) => setTitle(e.target.value)} required />

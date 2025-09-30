@@ -66,19 +66,20 @@ export default function TeacherLayout({
 
   const relevantNotifications = useMemo(() => {
     const teacherCourseIds = teacherCourses.map(c => c.id);
-    return notifications.filter(n => n.courseId === 'all' || teacherCourseIds.includes(n.courseId || ''));
-  }, [notifications, teacherCourses]);
+    return notifications.filter(n => 
+        n.recipient.type === 'all' || 
+        (n.recipient.type === 'teacher' && n.recipient.id === currentTeacherId) ||
+        (n.recipient.type === 'course' && teacherCourseIds.includes(n.recipient.id))
+    );
+}, [notifications, teacherCourses]);
+
 
   useEffect(() => {
-    // Check for new notifications relevant to the teacher
-    if (relevantNotifications.length > notifications.length) {
-       setHasNewNotifications(true);
+    // A more realistic approach would check for unread notifications
+    if (notifications.length > 0) {
+      setHasNewNotifications(true);
     }
-    // A simplified check for demonstration
-    if(relevantNotifications.length > 0) {
-        setHasNewNotifications(true);
-    }
-  }, [relevantNotifications, notifications.length]);
+  }, [notifications]);
   
   const menuItems = [
     { href: '/dashboard/teacher', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },

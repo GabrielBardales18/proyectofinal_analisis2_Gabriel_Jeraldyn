@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { NotificationsContext } from '@/context/NotificationsContext';
-import { mockStudents } from '@/lib/mock-data';
+import { mockGrades, mockStudents } from '@/lib/mock-data';
 
 const currentStudentId = '1';
 
@@ -20,13 +20,13 @@ export default function StudentNotificationsPage() {
   const student = mockStudents.find(s => s.id === currentStudentId);
 
   // Filter notifications: show 'all' notifications and those for courses the student is in.
-  // This is a simplified simulation. In a real app, you'd check student's course enrollments.
   const relevantNotifications = notifications.filter(n => {
-      if (n.courseId === 'all') return true;
-      // This is a mock: in a real app, you'd have a list of student's courses.
-      // For now, we'll just show some course-specific ones for demo.
-      const studentCourses = ['C1', 'C2', 'C3', 'C4']; // Example courses for Ana Martinez
-      return studentCourses.includes(n.courseId || '');
+      if (n.recipient.type === 'all') return true;
+      if (n.recipient.type === 'course') {
+        const studentCourses = mockGrades.filter(g => g.studentId === currentStudentId).map(g => g.courseId);
+        return studentCourses.includes(n.recipient.id);
+      }
+      return false;
   });
 
 

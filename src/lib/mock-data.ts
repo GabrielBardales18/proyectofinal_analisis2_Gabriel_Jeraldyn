@@ -34,7 +34,10 @@ export interface Notification {
   title: string;
   description: string;
   date: string;
-  courseId?: string; // 'all' or a specific course ID
+  recipient: {
+    type: 'all' | 'course' | 'teacher';
+    id: string; // 'all', courseId, or teacherId
+  };
 }
 
 export type AttendanceStatus = 'presente' | 'ausente' | 'tardanza_justificada' | 'tardanza_no_justificada';
@@ -192,9 +195,9 @@ export const mockGrades: Grade[] = [
 
 
 export const mockNotifications: Notification[] = [
-  { id: 'N1', title: 'Nuevas calificaciones publicadas', description: 'Las calificaciones del segundo bimestre de Matemáticas ya están disponibles.', date: 'hace 2 días', courseId: 'C1'},
-  { id: 'N2', title: 'Conferencias de padres y maestros', description: 'Las inscripciones para las conferencias de padres y maestros ya están abiertas para el próximo mes.', date: 'hace 4 días', courseId: 'all'},
-  { id: 'N3', title: 'Feriado escolar', description: 'Recordatorio: No hay clases este próximo viernes por feriado nacional.', date: 'hace 1 semana', courseId: 'all'},
+  { id: 'N1', title: 'Nuevas calificaciones publicadas', description: 'Las calificaciones del segundo bimestre de Matemáticas ya están disponibles.', date: 'hace 2 días', recipient: { type: 'course', id: 'C1'} },
+  { id: 'N2', title: 'Conferencias de padres y maestros', description: 'Las inscripciones para las conferencias de padres y maestros ya están abiertas para el próximo mes.', date: 'hace 4 días', recipient: { type: 'all', id: 'all' } },
+  { id: 'N3', title: 'Feriado escolar', description: 'Recordatorio: No hay clases este próximo viernes por feriado nacional.', date: 'hace 1 semana', recipient: { type: 'all', id: 'all' } },
 ];
 
 export const mockConversations: Conversation[] = [

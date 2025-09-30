@@ -40,7 +40,11 @@ export default function NotificationsPage() {
 
     const relevantNotifications = useMemo(() => {
       const teacherCourseIds = teacherCourses.map(c => c.id);
-      return notifications.filter(n => n.courseId === 'all' || teacherCourseIds.includes(n.courseId || ''));
+      return notifications.filter(n => 
+        n.recipient.type === 'all' || 
+        (n.recipient.type === 'teacher' && n.recipient.id === currentTeacherId) ||
+        (n.recipient.type === 'course' && teacherCourseIds.includes(n.recipient.id))
+      );
     }, [notifications, teacherCourses]);
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -53,7 +57,7 @@ export default function NotificationsPage() {
         addNotification({
             title,
             description,
-            courseId,
+            recipient: { type: 'course', id: courseId },
             date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
         });
 
