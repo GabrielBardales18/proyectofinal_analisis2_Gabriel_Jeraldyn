@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getAverage, mockCourses, mockStudents, mockNotifications } from '@/lib/mock-data';
 import Link from 'next/link';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, PieChart, Pie, Cell } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, PieChart, Pie, Cell, CartesianGrid } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
 import { useMemo, useContext, useState } from 'react';
 import { GradesContext } from '@/context/GradesContext';
@@ -262,3 +262,4 @@ export default function TeacherDashboard() {
     </div>
   );
 }
+
