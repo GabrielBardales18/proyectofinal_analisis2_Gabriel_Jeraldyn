@@ -22,7 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { getAverage, mockCourses, mockGrades, mockStudents, mockNotifications } from '@/lib/mock-data';
+import { getAverage, mockCourses, mockGrades, mockStudents, mockNotifications, Grade } from '@/lib/mock-data';
 import Link from 'next/link';
 import {
   Select,
@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/select';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
+import { useState, useMemo } from 'react';
 
 const chartConfig = {
   average: {
@@ -47,7 +48,9 @@ const chartConfig = {
 
 
 export default function TeacherDashboard() {
-  const combinedData = mockGrades.map((grade) => {
+  const [grades, setGrades] = useState<Grade[]>(mockGrades);
+
+  const combinedData = useMemo(() => grades.map((grade) => {
     const student = mockStudents.find((s) => s.id === grade.studentId);
     const course = mockCourses.find((c) => c.id === grade.courseId);
     const average = getAverage(grade);
@@ -57,20 +60,20 @@ export default function TeacherDashboard() {
     const trend = secondHalfAvg >= firstHalfAvg ? 'up' : 'down';
     
     return { ...grade, studentName: student?.name, courseName: course?.name, average, trend };
-  });
+  }), [grades]);
 
-  const studentsPerCourse = mockCourses.map(course => {
-    const studentCount = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId)).size;
+  const studentsPerCourse = useMemo(() => mockCourses.map(course => {
+    const studentCount = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId)).size;
     return { id: course.id, name: course.name, studentCount };
-  });
+  }), [grades]);
 
-  const courseAverages = mockCourses.map(course => {
-    const gradesForCourse = mockGrades.filter(g => g.courseId === course.id);
+  const courseAverages = useMemo(() => mockCourses.map(course => {
+    const gradesForCourse = grades.filter(g => g.courseId === course.id);
     const average = gradesForCourse.length > 0 
       ? Math.round(gradesForCourse.reduce((acc, g) => acc + getAverage(g), 0) / gradesForCourse.length)
       : 0;
     return { name: course.name, average };
-  });
+  }), [grades]);
 
   return (
     <div className="grid gap-6">
