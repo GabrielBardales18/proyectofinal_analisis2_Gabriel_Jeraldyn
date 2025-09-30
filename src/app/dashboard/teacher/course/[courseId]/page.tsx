@@ -40,7 +40,7 @@ type GradeWithStudentInfo = Grade & {
 }
 
 export default function CourseDetailPage({ params }: { params: { courseId: string } }) {
-  const course = mockCourses.find(c => c.id.toLowerCase() === params.courseId.toLowerCase());
+  const course = mockCourses.find(c => c.id === params.courseId);
 
   const [grades, setGrades] = useState(mockGrades);
   const [isFormOpen, setIsFormOpen] = useState(false);
