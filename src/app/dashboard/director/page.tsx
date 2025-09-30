@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, BookOpen, Users, BarChart, TrendingUp, TrendingDown, UserCheck } from 'lucide-react';
+import { Bell, BookOpen, Users, BarChart, TrendingUp, TrendingDown, UserCheck, FileDown } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -25,6 +25,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const chartConfig = {
   average: {
@@ -152,6 +160,73 @@ export default function DirectorPage() {
             </CardContent>
         </Card>
       </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Generación de Informes</CardTitle>
+          <CardDescription>
+            Selecciona y genera informes personalizados en formato PDF o Excel.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">Rendimiento de Cursos</CardTitle>
+              <FileDown className="h-5 w-5 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground mb-4">
+                Análisis comparativo del promedio de todos los cursos.
+              </p>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')}>
+                  PDF
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')}>
+                  Excel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">Distribución por Grado</CardTitle>
+               <FileDown className="h-5 w-5 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+               <p className="text-sm text-muted-foreground mb-4">
+                Informe sobre la cantidad de estudiantes en cada grado.
+              </p>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')}>
+                  PDF
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')}>
+                  Excel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+           <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">Listado General de Alumnos</CardTitle>
+               <FileDown className="h-5 w-5 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+               <p className="text-sm text-muted-foreground mb-4">
+                Exporta la lista completa de todos los alumnos inscritos.
+              </p>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')}>
+                  PDF
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')}>
+                  Excel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, BookOpen, TrendingDown, TrendingUp, Users } from 'lucide-react';
+import { Bell, BookOpen, FileDown, TrendingDown, TrendingUp, Users } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -23,6 +23,13 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { getAverage, mockCourses, mockGrades, mockStudents, mockNotifications } from '@/lib/mock-data';
 import Link from 'next/link';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function TeacherDashboard() {
   const combinedData = mockGrades.map((grade) => {
@@ -140,6 +147,70 @@ export default function TeacherDashboard() {
           </CardContent>
         </Card>
       </div>
+
+       <Card>
+        <CardHeader>
+          <CardTitle>Generación de Informes</CardTitle>
+          <CardDescription>
+            Selecciona un curso para generar informes de rendimiento y asistencia.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+           <div className="grid gap-6 sm:grid-cols-2">
+             <div>
+                <Label htmlFor="courseReport">Seleccionar Curso</Label>
+                <Select>
+                    <SelectTrigger id="courseReport">
+                        <SelectValue placeholder="Seleccione un curso" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {mockCourses.map(course => (
+                            <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+             </div>
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Card className="flex flex-col justify-between">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base">Reporte de Calificaciones</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Calificaciones detalladas de los estudiantes del curso.
+                    </p>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')}>
+                        PDF
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')}>
+                        Excel
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="flex flex-col justify-between">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base">Reporte de Asistencia</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Registro de asistencia mensual para el curso seleccionado.
+                    </p>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" onClick={() => alert('Generando PDF (simulación)...')}>
+                        PDF
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => alert('Generando Excel (simulación)...')}>
+                        Excel
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+             </div>
+           </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
