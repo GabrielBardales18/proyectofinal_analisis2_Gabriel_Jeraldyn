@@ -11,6 +11,7 @@ import {
   GraduationCap,
   Home,
   LogOut,
+  MessageCircle,
   Settings,
   User,
   Users,
@@ -51,7 +52,7 @@ export default function TeacherLayout({
     { href: '/dashboard/teacher', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
     { href: '/dashboard/teacher/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes y Asistencia' },
     { href: '/dashboard/teacher/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
-    { href: '/dashboard/teacher/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
+    { href: '/dashboard/teacher/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
   ]
 
   return (
@@ -126,5 +127,3 @@ export default function TeacherLayout({
     </GradesProvider>
   );
 }
-
-    

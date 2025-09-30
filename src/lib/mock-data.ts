@@ -34,6 +34,26 @@ export interface Attendance {
     status: AttendanceStatus;
 }
 
+export interface User {
+    id: string;
+    name: string;
+    role: 'director' | 'teacher' | 'student';
+    avatar: string;
+}
+
+export interface Message {
+    id: string;
+    senderId: string;
+    text: string;
+    timestamp: string;
+}
+
+export interface Conversation {
+    id: string;
+    participants: string[]; // array of user ids
+    messages: Message[];
+}
+
 
 export const mockStudents: Student[] = [
   { id: '1', name: 'Ana Martinez', grade: '5to Grado' },
@@ -42,6 +62,21 @@ export const mockStudents: Student[] = [
   { id: '4', name: 'Luis Hernandez', grade: '4to Grado' },
   { id: '5', name: 'Isabella Diaz', grade: '4to Grado' },
 ];
+
+export const mockTeachers = [
+    { id: 'T1', name: 'Sr. Juan Perez', role: 'teacher' as const },
+    { id: 'T2', name: 'Sra. Maria Garcia', role: 'teacher' as const },
+    { id: 'T3', name: 'Sra. Laura Morales', role: 'teacher' as const },
+];
+
+export const mockDirector = { id: 'D1', name: 'Director', role: 'director' as const };
+
+export const mockUsers: User[] = [
+    { id: '1', name: 'Ana Martinez', role: 'student', avatar: '/avatars/student.png' },
+    ...mockTeachers.map(t => ({...t, avatar: '/avatars/teacher.png'})),
+    { ...mockDirector, avatar: '/avatars/director.png' },
+];
+
 
 export const mockCourses: Course[] = [
     { id: 'C1', name: 'Matemáticas', teacher: 'Sr. Juan Perez' },
@@ -67,6 +102,31 @@ export const mockNotifications: Notification[] = [
   { id: 'N1', title: 'Nuevas calificaciones publicadas', description: 'Las calificaciones del segundo bimestre de Matemáticas ya están disponibles.', date: 'hace 2 días'},
   { id: 'N2', title: 'Conferencias de padres y maestros', description: 'Las inscripciones para las conferencias de padres y maestros ya están abiertas para el próximo mes.', date: 'hace 4 días'},
   { id: 'N3', title: 'Feriado escolar', description: 'Recordatorio: No hay clases este próximo viernes por feriado nacional.', date: 'hace 1 semana'},
+]
+
+export const mockConversations: Conversation[] = [
+    {
+        id: 'CONV1',
+        participants: ['1', 'T1'], // Ana Martinez y Sr. Juan Perez
+        messages: [
+            { id: 'MSG1', senderId: '1', text: 'Hola Sr. Perez, tengo una pregunta sobre la tarea de matemáticas.', timestamp: 'hace 2 horas' },
+            { id: 'MSG2', senderId: 'T1', text: 'Hola Ana, claro. ¿En qué te puedo ayudar?', timestamp: 'hace 1 hora' },
+        ],
+    },
+    {
+        id: 'CONV2',
+        participants: ['1', 'D1'], // Ana Martinez y Director
+        messages: [
+            { id: 'MSG3', senderId: '1', text: 'Estimado Director, quería consultar sobre el próximo evento escolar.', timestamp: 'hace 1 día' },
+        ],
+    },
+    {
+        id: 'CONV3',
+        participants: ['2', 'T2'], // Carlos Rodriguez y Sra. Maria Garcia
+        messages: [
+            { id: 'MSG4', senderId: '2', text: 'Sra. Garcia, ¿podría revisar mi proyecto de ciencias?', timestamp: 'hace 3 horas' },
+        ],
+    }
 ]
 
 // Ponderación: Actividades 30%, Parcial 30%, Examen Final 40%

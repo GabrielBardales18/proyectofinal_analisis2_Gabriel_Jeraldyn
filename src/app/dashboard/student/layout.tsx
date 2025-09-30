@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Home,
   LogOut,
+  MessageCircle,
   Settings,
   User,
 } from 'lucide-react';
@@ -46,8 +47,7 @@ export default function StudentLayout({
   
   const menuItems = [
     { href: '/dashboard/student', icon: <Home />, label: 'Calificaciones', tooltip: 'Calificaciones' },
-    // Asumiendo que habrá una página de notificaciones para estudiantes en el futuro
-    // { href: '/dashboard/student/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
+    { href: '/dashboard/student/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
   ];
 
   return (
@@ -71,12 +71,6 @@ export default function StudentLayout({
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
-             <SidebarMenuItem>
-              <SidebarMenuButton href="#" tooltip="Notificaciones">
-                <Bell />
-                <span>Notificaciones</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="p-4">

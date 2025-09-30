@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Home,
   LogOut,
+  MessageCircle,
   Settings,
   User,
   UserPlus,
@@ -52,7 +53,7 @@ export default function DirectorLayout({
     { href: '/dashboard/director/enroll', icon: <UserPlus />, label: 'Inscribir Alumnos', tooltip: 'Inscribir Alumnos' },
     { href: '/dashboard/director/students', icon: <Users />, label: 'Gestionar Estudiantes', tooltip: 'Gestionar Estudiantes' },
     { href: '/dashboard/director/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
-    { href: '/dashboard/director/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
+    { href: '/dashboard/director/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
   ]
 
   return (
