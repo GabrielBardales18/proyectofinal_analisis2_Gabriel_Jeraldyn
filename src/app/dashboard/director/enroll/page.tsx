@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useContext, useMemo } from 'react';
+import { useContext } from 'react';
 import {
   Card,
   CardContent,
@@ -29,7 +29,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { allGrades, Student } from '@/lib/mock-data';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -71,13 +70,6 @@ export default function EnrollPage() {
       }
     }
   };
-  
-  const studentsByGrade = useMemo(() => {
-    return allGrades.reduce((acc, grade) => {
-      acc[grade] = students.filter(s => s.grade === grade);
-      return acc;
-    }, {} as Record<string, typeof students>);
-  }, [students]);
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
@@ -177,37 +169,40 @@ export default function EnrollPage() {
         </CardContent>
       </Card>
       
-      <div className="grid gap-6">
-        {allGrades.map(grade => (
-            <Card key={grade}>
-                <CardHeader>
-                    <CardTitle>{grade}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {studentsByGrade[grade] && studentsByGrade[grade].length > 0 ? (
-                      <Table>
-                          <TableHeader>
-                              <TableRow>
-                                  <TableHead>Nombre del Estudiante</TableHead>
-                                  <TableHead>Correo Generado</TableHead>
-                              </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                              {studentsByGrade[grade].map(student => (
-                                  <TableRow key={student.id}>
-                                      <TableCell className="font-medium">{student.name}</TableCell>
-                                      <TableCell>{student.email}</TableCell>
-                                  </TableRow>
-                              ))}
-                          </TableBody>
-                      </Table>
-                  ) : (
-                      <p className="text-muted-foreground text-sm">No hay estudiantes inscritos en este grado.</p>
-                  )}
-                </CardContent>
-            </Card>
-        ))}
-      </div>
+      <Card>
+          <CardHeader>
+              <CardTitle>Vista Previa del Reporte de Inscritos</CardTitle>
+              <CardDescription>
+                  Así se verán los datos al exportar el reporte de todos los estudiantes inscritos.
+              </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {students.length > 0 ? (
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Nombre del Alumno</TableHead>
+                            <TableHead>Grado</TableHead>
+                            <TableHead>Padre o Encargado</TableHead>
+                            <TableHead>CUI</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {students.map(student => (
+                            <TableRow key={student.id}>
+                                <TableCell className="font-medium">{student.name}</TableCell>
+                                <TableCell>{student.grade}</TableCell>
+                                <TableCell>{student.parentName || 'N/A'}</TableCell>
+                                <TableCell>{student.birthCertificate || 'N/A'}</TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            ) : (
+                <p className="text-muted-foreground text-sm text-center">No hay estudiantes inscritos aún.</p>
+            )}
+          </CardContent>
+      </Card>
     </div>
   );
 }
