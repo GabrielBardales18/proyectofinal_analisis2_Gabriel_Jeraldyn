@@ -26,7 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { mockCourses, mockGrades, mockStudents, Student, Attendance, AttendanceStatus } from '@/lib/mock-data';
-import { Calendar as CalendarIcon, Save } from 'lucide-react';
+import { Calendar as CalendarIcon, Save, CheckCheck } from 'lucide-react';
 import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
@@ -56,9 +56,7 @@ export default function AttendancePage() {
 
     }, [selectedCourse]);
 
-    const [attendance, setAttendance] = useState<Attendance[]>(() => 
-        studentsInCourse.map(student => ({ studentId: student.id, status: 'presente' }))
-    );
+    const [attendance, setAttendance] = useState<Attendance[]>([]);
 
     const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
         setAttendance(prev => 
@@ -76,6 +74,10 @@ export default function AttendancePage() {
         setAttendance(newStudentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
     }
 
+    const handleMarkAllPresent = () => {
+        setAttendance(studentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
+    }
+
     const handleSaveAttendance = () => {
         // Here you would typically send the data to your backend
         console.log('Guardando asistencia:', {
@@ -85,6 +87,12 @@ export default function AttendancePage() {
         });
         alert('Asistencia guardada exitosamente (simulación)');
     };
+    
+    // Initialize attendance when studentsInCourse changes
+    useMemo(() => {
+        setAttendance(studentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
+    }, [studentsInCourse]);
+
 
     return (
         <div className="grid gap-6">
@@ -137,6 +145,12 @@ export default function AttendancePage() {
                     </div>
                     {selectedCourse !== 'all' && (
                         <>
+                            <div className="mb-4 flex justify-end">
+                                <Button variant="secondary" onClick={handleMarkAllPresent}>
+                                    <CheckCheck className="mr-2 h-4 w-4" />
+                                    Marcar todos como presentes
+                                </Button>
+                            </div>
                             <Table>
                                 <TableHeader>
                                     <TableRow>
