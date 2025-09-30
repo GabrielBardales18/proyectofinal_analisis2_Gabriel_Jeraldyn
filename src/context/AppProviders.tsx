@@ -7,19 +7,22 @@ import { GradesProvider } from './GradesContext';
 import { AttendanceProvider } from './AttendanceContext';
 import { NotificationsProvider } from './NotificationsContext';
 import { CalendarProvider } from './CalendarContext';
+import { UsersProvider } from './UsersContext';
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <StudentsProvider>
-      <GradesProvider>
-        <AttendanceProvider>
-          <NotificationsProvider>
-            <CalendarProvider>
-              {children}
-            </CalendarProvider>
-          </NotificationsProvider>
-        </AttendanceProvider>
-      </GradesProvider>
-    </StudentsProvider>
+    <UsersProvider>
+      <StudentsProvider>
+        <GradesProvider>
+          <AttendanceProvider>
+            <NotificationsProvider>
+              <CalendarProvider>
+                {children}
+              </CalendarProvider>
+            </NotificationsProvider>
+          </AttendanceProvider>
+        </GradesProvider>
+      </StudentsProvider>
+    </UsersProvider>
   );
 }

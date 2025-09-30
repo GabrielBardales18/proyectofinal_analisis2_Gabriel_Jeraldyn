@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useContext, useMemo } from 'react';
 import {
   Table,
   TableBody,
@@ -35,29 +35,30 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { mockUsers, User } from '@/lib/mock-data';
+import { User } from '@/lib/mock-data';
 import { PlusCircle, Trash2, PenSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { UsersContext } from '@/context/UsersContext';
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<User[]>(mockUsers.filter(u => u.role === 'teacher' || u.role === 'director'));
+  const { users, addUser, updateUser, deleteUser } = useContext(UsersContext);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
 
+  const displayedUsers = useMemo(() => {
+    return users.filter(u => u.role === 'teacher' || u.role === 'director');
+  }, [users]);
+
   const handleAddUser = (user: Omit<User, 'id'>) => {
-    const newUser: User = {
-      ...user,
-      id: `U${users.length + 1}${Date.now()}`,
-    };
-    setUsers(prev => [...prev, newUser]);
+    addUser(user);
   };
 
   const handleUpdateUser = (updatedUser: User) => {
-    setUsers(prev => prev.map(user => user.id === updatedUser.id ? updatedUser : user));
+    updateUser(updatedUser);
   }
 
   const handleDeleteUser = (userId: string) => {
-    setUsers(prev => prev.filter(user => user.id !== userId));
+    deleteUser(userId);
   };
   
   const openEditForm = (user: User) => {
@@ -102,7 +103,7 @@ export default function AdminUsersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {users.map(user => (
+              {displayedUsers.map(user => (
                 <TableRow key={user.id}>
                   <TableCell className="font-medium">{user.name}</TableCell>
                   <TableCell>{user.email}</TableCell>
@@ -209,5 +210,3 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
     </Dialog>
   );
 }
-
-    

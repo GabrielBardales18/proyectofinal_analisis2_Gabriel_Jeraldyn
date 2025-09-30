@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useContext, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockTeachers, Teacher, teacherGradeAssignments as initialAssignments, allGrades } from '@/lib/mock-data';
+import { Teacher, teacherGradeAssignments as initialAssignments, allGrades } from '@/lib/mock-data';
 import { PenSquare, PlusCircle, Trash2 } from 'lucide-react';
 import {
   Dialog,
@@ -37,8 +37,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import { UsersContext } from '@/context/UsersContext';
 
 export default function DirectorTeachersPage() {
+  const { users } = useContext(UsersContext);
+  const mockTeachers = useMemo(() => users.filter(u => u.role === 'teacher') as Teacher[], [users]);
+  
   const [assignments, setAssignments] = useState(initialAssignments);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
@@ -196,9 +200,7 @@ function AssignmentForm({
           </div>
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
+          <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
           <Button type="button" onClick={handleSaveChanges}>
             Guardar Cambios
           </Button>
