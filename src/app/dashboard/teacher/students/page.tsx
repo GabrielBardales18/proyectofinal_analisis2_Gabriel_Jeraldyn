@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useContext } from 'react';
 import {
   Card,
   CardContent,
@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { mockCourses, mockGrades, mockStudents, Student, Attendance, AttendanceStatus } from '@/lib/mock-data';
+import { mockCourses, mockGrades, mockStudents, AttendanceRecord, AttendanceStatus } from '@/lib/mock-data';
 import { Calendar as CalendarIcon, Save, CheckCheck } from 'lucide-react';
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -36,6 +36,7 @@ import {
 import { format } from "date-fns"
 import { es } from 'date-fns/locale'
 import { useSearchParams } from 'next/navigation';
+import { AttendanceContext } from '@/context/AttendanceContext';
 
 export default function TeacherStudentsPage() {
     const searchParams = useSearchParams();
@@ -43,67 +44,78 @@ export default function TeacherStudentsPage() {
 
     const [selectedCourse, setSelectedCourse] = useState(courseIdFromQuery || '');
     const [date, setDate] = useState<Date>(new Date());
-    const [attendance, setAttendance] = useState<Attendance[]>([]);
+    const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
+    
+    const { dailyAttendances, saveAttendance } = useContext(AttendanceContext);
+
+    const studentsInCourse = useMemo(() => {
+        if (!selectedCourse) return [];
+        const studentIdsInCourse = new Set(
+            mockGrades
+                .filter(grade => grade.courseId === selectedCourse)
+                .map(grade => grade.studentId)
+        );
+        return mockStudents.filter(student => studentIdsInCourse.has(student.id));
+    }, [selectedCourse]);
 
     useEffect(() => {
         if (courseIdFromQuery) {
             setSelectedCourse(courseIdFromQuery);
         }
     }, [courseIdFromQuery]);
+    
+    useEffect(() => {
+        if (!selectedCourse || !date) return;
 
-    const studentsInCourse = useMemo(() => {
-        if (!selectedCourse) return [];
-
-        const studentIdsInCourse = new Set(
-            mockGrades
-                .filter(grade => grade.courseId === selectedCourse)
-                .map(grade => grade.studentId)
+        const dateString = format(date, 'yyyy-MM-dd');
+        const todaysAttendance = dailyAttendances.find(
+            att => att.courseId === selectedCourse && att.date === dateString
         );
 
-        return mockStudents.filter(student => studentIdsInCourse.has(student.id));
+        if (todaysAttendance) {
+            setAttendanceRecords(todaysAttendance.records);
+        } else {
+            // If no record found for the day, initialize with all students present
+            const initialRecords = studentsInCourse.map(student => ({
+                studentId: student.id,
+                status: 'presente' as AttendanceStatus,
+            }));
+            setAttendanceRecords(initialRecords);
+        }
 
-    }, [selectedCourse]);
+    }, [selectedCourse, date, studentsInCourse, dailyAttendances]);
     
     const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
-        setAttendance(prev => {
+        setAttendanceRecords(prev => {
             const existingRecord = prev.find(att => att.studentId === studentId);
             if (existingRecord) {
                 return prev.map(att => 
                     att.studentId === studentId ? { ...att, status } : att
                 );
             }
+            // This case should ideally not be hit if initialized correctly
             return [...prev, { studentId, status }];
         });
     };
     
     const handleCourseChange = (courseId: string) => {
         setSelectedCourse(courseId);
-        const newStudentsInCourse = mockStudents.filter(student => 
-            mockGrades.some(g => g.courseId === courseId && g.studentId === student.id)
-        );
-        // Initialize attendance for the new course
-        setAttendance(newStudentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
     }
 
     const handleMarkAllPresent = () => {
-        setAttendance(studentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
+        setAttendanceRecords(studentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
     }
 
     const handleSaveAttendance = () => {
-        // Here you would typically send the data to your backend
-        console.log('Guardando asistencia:', {
+        if (!selectedCourse || !date) return;
+        
+        saveAttendance({
             courseId: selectedCourse,
-            date: format(date, "PPP", { locale: es }),
-            attendance,
+            date: format(date, "yyyy-MM-dd"),
+            records: attendanceRecords,
         });
-        alert('Asistencia guardada exitosamente (simulación)');
+        alert('Asistencia guardada exitosamente');
     };
-    
-    // Initialize attendance when studentsInCourse changes
-    useMemo(() => {
-        setAttendance(studentsInCourse.map(student => ({ studentId: student.id, status: 'presente' })));
-    }, [studentsInCourse]);
-
 
     return (
         <div className="grid gap-6">
@@ -111,7 +123,7 @@ export default function TeacherStudentsPage() {
                 <CardHeader>
                     <CardTitle>Estudiantes y Asistencia</CardTitle>
                     <CardDescription>
-                        Selecciona un curso y una fecha para ver los estudiantes y registrar la asistencia.
+                        Selecciona un curso y una fecha para registrar o consultar la asistencia.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -176,7 +188,7 @@ export default function TeacherStudentsPage() {
                                             <TableCell>{student.grade}</TableCell>
                                             <TableCell className="text-right">
                                                 <Select 
-                                                    value={attendance.find(a => a.studentId === student.id)?.status || 'presente'}
+                                                    value={attendanceRecords.find(a => a.studentId === student.id)?.status || 'presente'}
                                                     onValueChange={(status) => handleStatusChange(student.id, status as AttendanceStatus)}
                                                 >
                                                     <SelectTrigger>
@@ -195,7 +207,7 @@ export default function TeacherStudentsPage() {
                                 </TableBody>
                             </Table>
                             <div className="mt-6 flex justify-end">
-                                <Button onClick={handleSaveAttendance}>
+                                <Button onClick={handleSaveAttendance} disabled={studentsInCourse.length === 0}>
                                     <Save className="mr-2 h-4 w-4" />
                                     Guardar Asistencia
                                 </Button>
@@ -207,5 +219,3 @@ export default function TeacherStudentsPage() {
         </div>
     );
 }
-
-    

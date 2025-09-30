@@ -36,10 +36,17 @@ export interface Notification {
 
 export type AttendanceStatus = 'presente' | 'ausente' | 'tardanza_justificada' | 'tardanza_no_justificada';
 
-export interface Attendance {
+export interface AttendanceRecord {
     studentId: string;
     status: AttendanceStatus;
 }
+
+export interface DailyAttendance {
+    courseId: string;
+    date: string; // YYYY-MM-DD
+    records: AttendanceRecord[];
+}
+
 
 export interface User {
     id: string;
@@ -102,7 +109,7 @@ export const mockGrades: Grade[] = [
   { studentId: '2', courseId: 'C1', bimestre1: { actividades: 40, parcial: 5, examen: 10 }, bimestre2: { actividades: 45, parcial: 6, examen: 12 }, bimestre3: { actividades: 42, parcial: 4, examen: 11 }, bimestre4: { actividades: 48, parcial: 5, examen: 13 } },
   { studentId: '2', courseId: 'C2', bimestre1: { actividades: 50, parcial: 6, examen: 12 }, bimestre2: { actividades: 52, parcial: 7, examen: 10 }, bimestre3: { actividades: 48, parcial: 5, examen: 11 }, bimestre4: { actividades: 51, parcial: 6, examen: 14 } },
   // Notas de Sofia Gomez (id: 3)
-  { studentId: '3', courseId: 'C1', bimestre1: { actividades: 68, parcial: 9, examen: 20 }, bimestre2: { actividades: 65, parcial: 8, examen: 22 }, bimestre3: { actividades: 60, parcial: 10, examen: 22 }, bimestre4: { actividades: 65, parcial: 9, examen: 20 } },
+  { studentId: '3', courseId: 'C1', bimestre1: { actividades: 68, parcial: 9, examen: 20 }, bimestre2: { actividades: 65, parcial: 8, examen: 18 }, bimestre3: { actividades: 60, parcial: 10, examen: 19 }, bimestre4: { actividades: 65, parcial: 9, examen: 20 } },
   { studentId: '3', courseId: 'C2', bimestre1: { actividades: 69, parcial: 9, examen: 18 }, bimestre2: { actividades: 70, parcial: 8, examen: 20 }, bimestre3: { actividades: 68, parcial: 9, examen: 19 }, bimestre4: { actividades: 69, parcial: 10, examen: 20 } },
   // Notas de Luis Hernandez (id: 4)
   { studentId: '4', courseId: 'C3', bimestre1: { actividades: 55, parcial: 8, examen: 18 }, bimestre2: { actividades: 60, parcial: 7, examen: 15 }, bimestre3: { actividades: 58, parcial: 9, examen: 16 }, bimestre4: { actividades: 62, parcial: 8, examen: 17 } },
@@ -149,6 +156,28 @@ export const mockConversations: Conversation[] = [
         ],
     }
 ]
+
+export const mockAttendance: DailyAttendance[] = [
+    {
+        courseId: 'C1',
+        date: '2024-07-28',
+        records: [
+            { studentId: '1', status: 'presente' },
+            { studentId: '2', status: 'ausente' },
+            { studentId: '3', status: 'presente' },
+        ]
+    },
+     {
+        courseId: 'C1',
+        date: '2024-07-27',
+        records: [
+            { studentId: '1', status: 'presente' },
+            { studentId: '2', status: 'presente' },
+            { studentId: '3', status: 'tardanza_justificada' },
+        ]
+    }
+]
+
 
 export const calculateBimesterScore = (bimester: BimesterGrade) => {
     if (!bimester) return 0;
