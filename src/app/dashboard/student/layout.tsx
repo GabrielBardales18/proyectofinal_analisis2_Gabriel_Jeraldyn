@@ -46,8 +46,9 @@ export default function StudentLayout({
   const pathname = usePathname();
   
   const menuItems = [
-    { href: '/dashboard/student', icon: <Home />, label: 'Calificaciones', tooltip: 'Calificaciones' },
+    { href: '/dashboard/student', icon: <Home />, label: 'Calificaciones', tooltip: 'Calificaciones', exact: true },
     { href: '/dashboard/student/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
+    { href: '/dashboard/student/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ];
 
   return (
@@ -65,7 +66,7 @@ export default function StudentLayout({
           <SidebarMenu>
             {menuItems.map((item) => (
                <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={pathname === item.href}>
+                <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={item.exact ? pathname === item.href : pathname.startsWith(item.href)}>
                   {item.icon}
                   <span>{item.label}</span>
                 </SidebarMenuButton>

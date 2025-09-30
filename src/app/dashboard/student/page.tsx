@@ -18,8 +18,7 @@ import {
     TableRow,
   } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockGrades, mockNotifications, getAverage, mockStudents, Grade } from '@/lib/mock-data';
-import { Bell } from 'lucide-react';
+import { mockCourses, mockGrades, mockStudents, Grade, getAverage } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -69,71 +68,44 @@ export default function StudentDashboard() {
             </SelectContent>
         </Select>
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 grid gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Resumen de Calificaciones</CardTitle>
-              <CardDescription>Calificaciones detalladas por curso y zona de trabajo.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Curso</TableHead>
-                            <TableHead className="text-center">Actividades</TableHead>
-                            <TableHead className="text-center">Parcial</TableHead>
-                            <TableHead className="text-center">Ex. Final</TableHead>
-                            <TableHead className="text-center">Prom. Final</TableHead>
+      <Card>
+        <CardHeader>
+            <CardTitle>Resumen de Calificaciones</CardTitle>
+            <CardDescription>Calificaciones detalladas por curso y zona de trabajo.</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Curso</TableHead>
+                        <TableHead className="text-center">Actividades</TableHead>
+                        <TableHead className="text-center">Parcial</TableHead>
+                        <TableHead className="text-center">Ex. Final</TableHead>
+                        <TableHead className="text-center">Prom. Final</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {combinedData.map(data => (
+                        <TableRow key={data.courseId}>
+                            <TableCell className="font-medium">
+                                <div>{data.courseName}</div>
+                                <div className='text-xs text-muted-foreground'>{data.teacher}</div>
+                            </TableCell>
+                            <TableCell className="text-center">{data.actividades}</TableCell>
+                            <TableCell className="text-center">{data.parcial}</TableCell>
+                            <TableCell className="text-center">{data.examenFinal}</TableCell>
+                            <TableCell className="text-center">
+                                <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                                    className={`text-base ${data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
+                                    {data.average}
+                                </Badge>
+                            </TableCell>
                         </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {combinedData.map(data => (
-                            <TableRow key={data.courseId}>
-                                <TableCell className="font-medium">
-                                    <div>{data.courseName}</div>
-                                    <div className='text-xs text-muted-foreground'>{data.teacher}</div>
-                                </TableCell>
-                                <TableCell className="text-center">{data.actividades}</TableCell>
-                                <TableCell className="text-center">{data.parcial}</TableCell>
-                                <TableCell className="text-center">{data.examenFinal}</TableCell>
-                                <TableCell className="text-center">
-                                    <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                                        className={`text-base ${data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
-                                        {data.average}
-                                    </Badge>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </CardContent>
-          </Card>
-        </div>
-        
-        <Card className="lg:col-span-1">
-            <CardHeader>
-                <CardTitle>Notificaciones</CardTitle>
-                <CardDescription>Actualizaciones recientes de la escuela.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <ul className="space-y-4">
-                    {mockNotifications.map(notification => (
-                        <li key={notification.id} className="flex items-start gap-4">
-                            <div className="mt-1 rounded-full bg-accent p-2 text-accent-foreground">
-                                <Bell className="h-4 w-4"/>
-                            </div>
-                            <div>
-                                <p className="font-semibold">{notification.title}</p>
-                                <p className="text-sm text-muted-foreground">{notification.description}</p>
-                                <p className="text-xs text-muted-foreground mt-1">{notification.date}</p>
-                            </div>
-                        </li>
                     ))}
-                </ul>
-            </CardContent>
+                </TableBody>
+            </Table>
+        </CardContent>
         </Card>
-      </div>
     </div>
   );
 }
