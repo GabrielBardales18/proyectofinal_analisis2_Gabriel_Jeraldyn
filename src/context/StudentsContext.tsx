@@ -24,12 +24,13 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     const [students, setStudents] = useState<Student[]>(mockStudents);
 
     const addStudent = (newStudentData: Omit<Student, 'id' | 'status' | 'email' | 'password'>) => {
-        const nameParts = newStudentData.name.toLowerCase().split(' ');
-        const email = `${nameParts[0]}.${nameParts.length > 1 ? nameParts[1].charAt(0) : ''}${students.length + 1}@email.com`;
+        const timestamp = Date.now();
+        const nameParts = newStudentData.name.toLowerCase().split(' ').filter(Boolean);
+        const email = `${nameParts[0] || 'student'}.${nameParts[1] ? nameParts[1].charAt(0) : ''}${timestamp.toString().slice(-4)}@email.com`;
         
         const newStudent: Student = {
             ...newStudentData,
-            id: `S${students.length + 1}${Date.now()}`,
+            id: `S${timestamp}`,
             status: 'inactive',
             email: email,
             password: 'password123', // Default password
