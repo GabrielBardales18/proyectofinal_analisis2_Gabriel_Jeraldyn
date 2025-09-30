@@ -1,7 +1,7 @@
 
 'use client'
 
-import { Bell, BookOpen, UserCheck, Users, CheckCircle, XCircle, FileDown } from 'lucide-react';
+import { Bell, BookOpen, UserCheck, Users, CheckCircle, XCircle, FileDown, Clock, AlertCircle } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -69,14 +69,13 @@ export default function TeacherDashboard() {
   }), [grades]);
 
   const totalStudents = mockStudents.length;
-  const dailyAttendancePercentage = 95; // Simulación de asistencia diaria
-  const studentsPresent = Math.round(totalStudents * (dailyAttendancePercentage / 100));
-  const studentsAbsent = totalStudents - studentsPresent;
 
-  const attendanceData = [
-      { name: 'presentes', value: studentsPresent, fill: 'var(--color-presentes)' },
-      { name: 'ausentes', value: studentsAbsent, fill: 'var(--color-ausentes)' },
-  ]
+  // Simulación de asistencia más detallada
+  const studentsAbsent = 2;
+  const studentsJustifiedLate = 1;
+  const studentsUnjustifiedLate = 2;
+  const studentsPresent = totalStudents - studentsAbsent - studentsJustifiedLate - studentsUnjustifiedLate;
+
 
   const courseAverages = useMemo(() => mockCourses.map(course => {
     const gradesForCourse = grades.filter(g => g.courseId === course.id);
@@ -91,108 +90,102 @@ export default function TeacherDashboard() {
 
   return (
     <div className="grid gap-6">
-       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total de estudiantes</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Presentes</CardTitle>
+            <CheckCircle className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalStudents}</div>
-            <p className="text-xs text-muted-foreground mb-2">Estudiantes asignados en todos los cursos</p>
-             <ChartContainer config={chartConfig} className="h-[120px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={studentsPerCourse} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
-                        <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)} />
-                        <YAxis hide domain={[0, 'dataMax + 2']}/>
-                        <ChartTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
-                        <Bar dataKey="studentCount" fill="var(--color-studentCount)" radius={2} />
-                    </BarChart>
-                </ResponsiveContainer>
-             </ChartContainer>
+            <div className="text-2xl font-bold">{studentsPresent}</div>
+            <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes</p>
           </CardContent>
         </Card>
         <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Asistencia y Ausencia Diaria</CardTitle>
-                <UserCheck className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-                <ChartContainer config={chartConfig} className="h-[140px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                            <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-                            <Pie data={attendanceData} dataKey="value" nameKey="name" innerRadius={40} strokeWidth={2}>
-                                {attendanceData.map((entry) => (
-                                    <Cell key={entry.name} fill={entry.fill} />
-                                ))}
-                            </Pie>
-                             <ChartLegend
-                                content={<ChartLegendContent nameKey="name" />}
-                                className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
-                            />
-                        </PieChart>
-                    </ResponsiveContainer>
-                </ChartContainer>
-            </CardContent>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Ausentes</CardTitle>
+            <XCircle className="h-4 w-4 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{studentsAbsent}</div>
+             <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes</p>
+          </CardContent>
+        </Card>
+         <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Tardanza Justificada</CardTitle>
+            <Clock className="h-4 w-4 text-yellow-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{studentsJustifiedLate}</div>
+             <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes</p>
+          </CardContent>
         </Card>
         <Card>
-            <CardHeader>
-                <CardTitle>Rendimiento General</CardTitle>
-                <CardDescription>Promedio de todos los cursos</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <ChartContainer config={chartConfig} className="h-[140px] w-full">
-                    <BarChart data={courseAverages}>
-                        <CartesianGrid vertical={false} />
-                        <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)} />
-                        <YAxis domain={[50, 100]} hide />
-                        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
-                        <Bar dataKey="average" fill="var(--color-average)" radius={4} />
-                    </BarChart>
-                </ChartContainer>
-            </CardContent>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Tardanza No Justificada</CardTitle>
+            <AlertCircle className="h-4 w-4 text-orange-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{studentsUnjustifiedLate}</div>
+             <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes</p>
+          </CardContent>
         </Card>
       </div>
 
-      <div className="grid gap-6">
-        <Card>
+      <div className="grid gap-6 lg:grid-cols-5">
+        <Card className="lg:col-span-3">
            <CardHeader>
-            <div className="flex justify-between items-center">
-              <div>
+            <CardTitle>Rendimiento General por Curso</CardTitle>
+            <CardDescription>Promedio de calificaciones en todos los cursos.</CardDescription>
+           </CardHeader>
+          <CardContent>
+             <ChartContainer config={chartConfig} className="h-[250px] w-full">
+              <BarChart accessibilityLayer data={courseAverages}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} />
+                <YAxis domain={[50, 100]} />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent indicator="dot" />}
+                />
+                <Bar dataKey="average" fill="var(--color-average)" radius={4}>
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2">
+            <CardHeader>
                 <CardTitle>Rendimiento Reciente de Estudiantes</CardTitle>
                 <CardDescription>Un vistazo al rendimiento de los estudiantes.</CardDescription>
-              </div>
-              <Button asChild>
-                <Link href="/dashboard/teacher/students">Ver todos</Link>
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Estudiante</TableHead>
-                  <TableHead>Curso</TableHead>
-                  <TableHead className="text-center">Prom.</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {combinedData.slice(0, 5).map((data) => (
-                  <TableRow key={`${data.studentId}-${data.courseId}`}>
-                    <TableCell className="font-medium">{data.studentName}</TableCell>
-                    <TableCell>{data.courseName}</TableCell>
-                    <TableCell className="text-center">
-                       <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                              className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
-                        {data.average}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
+            </CardHeader>
+            <CardContent>
+                 <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Estudiante</TableHead>
+                      <TableHead>Curso</TableHead>
+                      <TableHead className="text-center">Prom.</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {combinedData.slice(0, 5).map((data) => (
+                      <TableRow key={`${data.studentId}-${data.courseId}`}>
+                        <TableCell className="font-medium">{data.studentName}</TableCell>
+                        <TableCell>{data.courseName}</TableCell>
+                        <TableCell className="text-center">
+                          <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                                  className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
+                            {data.average}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+            </CardContent>
         </Card>
       </div>
 
@@ -263,3 +256,5 @@ export default function TeacherDashboard() {
   );
 }
 
+
+    
