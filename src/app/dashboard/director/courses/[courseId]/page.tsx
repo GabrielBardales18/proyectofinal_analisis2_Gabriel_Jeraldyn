@@ -1,0 +1,112 @@
+'use client'
+
+import { useState } from 'react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { mockCourses, mockGrades, mockStudents, getAverage, Grade } from '@/lib/mock-data';
+import { ArrowLeft, ClipboardCheck, PenSquare, User } from 'lucide-react';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
+
+type GradeWithStudentInfo = Grade & {
+    studentName?: string;
+    studentGrade?: string;
+    average: number;
+}
+
+export default function CourseDetailPage({ params }: { params: { courseId: string } }) {
+  const course = mockCourses.find(c => c.id === params.courseId);
+
+  if (!course) {
+    notFound();
+  }
+  
+  const courseGrades = mockGrades.filter(g => g.courseId === course.id);
+  const combinedData: GradeWithStudentInfo[] = courseGrades.map((grade) => {
+    const student = mockStudents.find((s) => s.id === grade.studentId);
+    const average = getAverage(grade);
+    return { ...grade, studentName: student?.name, studentGrade: student?.grade, average };
+  });
+
+
+  return (
+    <div className="grid gap-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+            <Button variant="outline" size="icon" asChild>
+                <Link href="/dashboard/director/courses">
+                    <ArrowLeft className="h-4 w-4" />
+                    <span className="sr-only">Atrás</span>
+                </Link>
+            </Button>
+            <div>
+                <h1 className="text-2xl font-bold">{course.name}</h1>
+                <p className="text-muted-foreground">Impartido por {course.teacher}</p>
+            </div>
+        </div>
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Estudiantes Matriculados</CardTitle>
+          <CardDescription>Rendimiento de los estudiantes en este curso.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Estudiante</TableHead>
+                <TableHead>Grado</TableHead>
+                <TableHead className="text-center">Prom.</TableHead>
+                <TableHead className="text-center">Bim. 1</TableHead>
+                <TableHead className="text-center">Bim. 2</TableHead>
+                <TableHead className="text-center">Bim. 3</TableHead>
+                <TableHead className="text-center">Bim. 4</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {combinedData.map((data) => (
+                <TableRow key={data.studentId}>
+                    <TableCell className="font-medium flex items-center gap-3">
+                        <Avatar className="h-8 w-8 border-2 border-background">
+                            <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="student avatar" />
+                            <AvatarFallback>{data.studentName?.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        {data.studentName}
+                    </TableCell>
+                  <TableCell>{data.studentGrade}</TableCell>
+                   <TableCell className="text-center">
+                     <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                            className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
+                      {data.average}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-center">{data.bimestre1}</TableCell>
+                  <TableCell className="text-center">{data.bimestre2}</TableCell>
+                  <TableCell className="text-center">{data.bimestre3}</TableCell>
+                  <TableCell className="text-center">{data.bimestre4}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
