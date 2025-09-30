@@ -18,14 +18,6 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 
-// Hardcoded credentials
-const MOCK_USERS = {
-  'admin@escolares.com': { pass: 'Admin123!', role: 'admin' },
-  'director@email.com': { pass: 'password123', role: 'director' },
-  'juan.perez@email.com': { pass: 'password123', role: 'teacher' },
-  'ana.martinez@email.com': { pass: 'password123', role: 'student' },
-};
-
 export default function LoginPage() {
   const [role, setRole] = useState('teacher');
   const [email, setEmail] = useState('');
@@ -34,35 +26,18 @@ export default function LoginPage() {
   const { toast } = useToast();
 
   const handleLogin = () => {
-    const userCredentials = MOCK_USERS[email as keyof typeof MOCK_USERS];
+    toast({
+      title: '¡Bienvenido!',
+      description: 'Ingresando al portal...',
+    });
     
-    // Check if user exists and password is correct
-    if (userCredentials && userCredentials.pass === password) {
-       // If user is not admin, check if they are logging in with the correct role tab
-       if (userCredentials.role !== 'admin' && userCredentials.role !== role) {
-            toast({
-              variant: 'destructive',
-              title: 'Rol Incorrecto',
-              description: `Por favor, inicie sesión desde la pestaña de ${userCredentials.role}.`,
-            });
-            return;
-       }
-
-       // Map form role to system role for routing
-       const routeRole = userCredentials.role === 'admin' ? 'admin/users' : userCredentials.role;
-
-       toast({
-         title: '¡Bienvenido de nuevo!',
-         description: 'Inicio de sesión exitoso.',
-       });
-       router.push(`/dashboard/${routeRole}`);
-    } else {
-       toast({
-         variant: 'destructive',
-         title: 'Error de inicio de sesión',
-         description: 'El correo electrónico o la contraseña son incorrectos. Por favor, inténtelo de nuevo.',
-       });
+    if (email === 'admin@escolares.com') {
+        router.push('/dashboard/admin/users');
+        return;
     }
+
+    // No validation, just redirect based on selected role tab.
+    router.push(`/dashboard/${role}`);
   };
 
   return (
@@ -96,7 +71,6 @@ export default function LoginPage() {
                       id="email" 
                       type="email" 
                       placeholder="m@example.com" 
-                      required 
                       className="pl-10" 
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -110,7 +84,6 @@ export default function LoginPage() {
                     <Input 
                       id="password" 
                       type="password" 
-                      required 
                       className="pl-10" 
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
