@@ -1,8 +1,7 @@
 
-
 'use client'
 
-import { useState } from 'react';
+import { useContext } from 'react';
 import {
   Table,
   TableBody,
@@ -20,11 +19,12 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockGrades, mockStudents, getAverage, Grade } from '@/lib/mock-data';
+import { mockCourses, mockStudents, getAverage, Grade } from '@/lib/mock-data';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { GradesContext } from '@/context/GradesContext';
 
 
 type GradeWithStudentInfo = Grade & {
@@ -37,12 +37,13 @@ export default function CourseDetailPage() {
   const params = useParams();
   const courseId = params.courseId as string;
   const course = mockCourses.find(c => c.id === courseId);
+  const { grades } = useContext(GradesContext);
 
   if (!course) {
     notFound();
   }
   
-  const courseGrades = mockGrades.filter(g => g.courseId === course.id);
+  const courseGrades = grades.filter(g => g.courseId === course.id);
   const combinedData: GradeWithStudentInfo[] = courseGrades.map((grade) => {
     const student = mockStudents.find((s) => s.id === grade.studentId);
     const average = getAverage(grade);

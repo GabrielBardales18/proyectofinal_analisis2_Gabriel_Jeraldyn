@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { mockStudents, mockCourses, mockGrades, getAverage, mockNotifications } from '@/lib/mock-data';
+import { mockStudents, mockCourses, getAverage, mockNotifications } from '@/lib/mock-data';
 import {
   ChartContainer,
   ChartTooltip,
@@ -26,6 +26,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { useContext, useMemo } from 'react';
+import { GradesContext } from '@/context/GradesContext';
 
 const chartConfig = {
   average: {
@@ -43,6 +45,8 @@ const chartConfig = {
 
 export default function DirectorPage() {
 
+    const { grades } = useContext(GradesContext);
+
     const totalStudents = mockStudents.length;
     const totalCourses = mockCourses.length;
 
@@ -58,8 +62,8 @@ export default function DirectorPage() {
     
     const graduatingStudents = mockStudents.filter(s => s.grade === '6to Grado');
 
-    const gradeAverages = mockCourses.map(course => {
-        const gradesForCourse = mockGrades.filter(g => g.courseId === course.id);
+    const gradeAverages = useMemo(() => mockCourses.map(course => {
+        const gradesForCourse = grades.filter(g => g.courseId === course.id);
         if (gradesForCourse.length === 0) return { name: course.name, average: 0 };
         
         const totalAverage = gradesForCourse.reduce((acc, grade) => acc + getAverage(grade), 0);
@@ -67,12 +71,12 @@ export default function DirectorPage() {
             name: course.name,
             average: Math.round(totalAverage / gradesForCourse.length),
         }
-    });
+    }), [grades]);
 
-    const studentsPerCourse = mockCourses.map(course => {
-        const studentCount = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId)).size;
+    const studentsPerCourse = useMemo(() => mockCourses.map(course => {
+        const studentCount = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId)).size;
         return { name: course.name, studentCount };
-    });
+    }), [grades]);
 
     const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 

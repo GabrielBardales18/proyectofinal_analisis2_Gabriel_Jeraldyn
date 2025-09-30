@@ -33,5 +33,3 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
         </GradesContext.Provider>
     );
 };
-
-    
