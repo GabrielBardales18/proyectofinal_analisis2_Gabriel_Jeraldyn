@@ -2,7 +2,7 @@
 'use client'
 
 import { useState, useMemo, useContext } from 'react';
-import { File, PenSquare, PlusCircle, Search, Sheet, Trash2 } from 'lucide-react';
+import { File, PenSquare, Search, Sheet, Trash2 } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -49,15 +49,11 @@ declare module 'jspdf' {
 }
 
 export default function DirectorStudentsPage() {
-    const { students, addStudent, updateStudent, deleteStudent } = useContext(StudentsContext);
+    const { students, updateStudent, deleteStudent } = useContext(StudentsContext);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingStudent, setEditingStudent] = useState<Student | null>(null);
     const [nameFilter, setNameFilter] = useState('');
     const [courseFilter, setCourseFilter] = useState('all');
-
-    const handleAddStudent = (student: Omit<Student, 'id' | 'status' | 'email' | 'password'>) => {
-        addStudent(student);
-    };
 
     const handleUpdateStudent = (student: Student) => {
         updateStudent(student);
@@ -69,11 +65,6 @@ export default function DirectorStudentsPage() {
 
     const openEditForm = (student: Student) => {
         setEditingStudent(student);
-        setIsFormOpen(true);
-    }
-
-    const openCreateForm = () => {
-        setEditingStudent(null);
         setIsFormOpen(true);
     }
     
@@ -127,13 +118,9 @@ export default function DirectorStudentsPage() {
             <div className="flex justify-between items-center">
                 <div>
                     <CardTitle>Estudiantes</CardTitle>
-                    <CardDescription>Añadir, editar o eliminar registros de estudiantes.</CardDescription>
+                    <CardDescription>Editar o eliminar registros de estudiantes inscritos.</CardDescription>
                 </div>
                  <div className='flex gap-2'>
-                    <Button onClick={openCreateForm}>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Añadir Estudiante
-                    </Button>
                     <Button variant="outline" onClick={handleExportPDF}>
                         <File className="mr-2 h-4 w-4" />
                         Exportar a PDF
@@ -202,38 +189,36 @@ export default function DirectorStudentsPage() {
         <StudentFormDialog 
             isOpen={isFormOpen} 
             onClose={closeForm}
-            onSubmit={editingStudent ? handleUpdateStudent : handleAddStudent}
+            onSubmit={handleUpdateStudent}
             student={editingStudent}
         />
     </div>
   );
 }
 
-function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boolean, onClose: () => void, onSubmit: (student: any) => void, student: Student | null }) {
+function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boolean, onClose: () => void, onSubmit: (student: Student) => void, student: Student | null }) {
     
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (!student) return;
+
         const formData = new FormData(e.currentTarget);
         const name = formData.get('name') as string;
         const grade = formData.get('grade') as string;
-        if(student) {
-            // This is just a partial update for the fields in this form
-            onSubmit({ ...student, name, grade });
-        } else {
-            onSubmit({ name, grade });
-        }
+        
+        onSubmit({ ...student, name, grade });
         onClose();
     }
 
-    if(!isOpen) return null;
+    if(!isOpen || !student) return null;
 
     return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>{student ? 'Editar Estudiante' : 'Añadir Nuevo Estudiante'}</DialogTitle>
+          <DialogTitle>Editar Estudiante</DialogTitle>
           <DialogDescription>
-            {student ? 'Realice cambios en el perfil del estudiante aquí.' : 'Complete los detalles para agregar un nuevo estudiante.'}
+            Realice cambios en el perfil del estudiante aquí.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
