@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, BookOpen, PenSquare, PlusCircle, Users, Trash2 } from 'lucide-react';
+import { Bell, BookOpen, TrendingDown, TrendingUp, Users } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -18,19 +18,10 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { getAverage, mockCourses, mockGrades, mockStudents } from '@/lib/mock-data';
+import { getAverage, mockCourses, mockGrades, mockStudents, mockNotifications } from '@/lib/mock-data';
 import Link from 'next/link';
 
 export default function TeacherDashboard() {
@@ -38,7 +29,12 @@ export default function TeacherDashboard() {
     const student = mockStudents.find((s) => s.id === grade.studentId);
     const course = mockCourses.find((c) => c.id === grade.courseId);
     const average = getAverage(grade);
-    return { ...grade, studentName: student?.name, courseName: course?.name, average };
+
+    const firstHalfAvg = (grade.bimestre1 + grade.bimestre2) / 2;
+    const secondHalfAvg = (grade.bimestre3 + grade.bimestre4) / 2;
+    const trend = secondHalfAvg >= firstHalfAvg ? 'up' : 'down';
+    
+    return { ...grade, studentName: student?.name, courseName: course?.name, average, trend };
   });
 
   return (
@@ -70,7 +66,7 @@ export default function TeacherDashboard() {
             <Bell className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">5</div>
+            <div className="text-2xl font-bold">{mockNotifications.length}</div>
             <p className="text-xs text-muted-foreground">Este año académico</p>
           </CardContent>
         </Card>
@@ -81,8 +77,8 @@ export default function TeacherDashboard() {
            <CardHeader>
             <div className="flex justify-between items-center">
               <div>
-                <CardTitle>Calificaciones de los estudiantes</CardTitle>
-                <CardDescription>Ver y gestionar las calificaciones de los estudiantes para sus cursos.</CardDescription>
+                <CardTitle>Rendimiento Reciente de Estudiantes</CardTitle>
+                <CardDescription>Un vistazo al rendimiento y tendencias de los estudiantes.</CardDescription>
               </div>
               <Button asChild>
                 <Link href="/dashboard/teacher/students">Ver todos</Link>
@@ -96,7 +92,7 @@ export default function TeacherDashboard() {
                   <TableHead>Estudiante</TableHead>
                   <TableHead>Curso</TableHead>
                   <TableHead className="text-center">Prom.</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
+                  <TableHead className="text-right">Tendencia</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -111,12 +107,10 @@ export default function TeacherDashboard() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" asChild>
-                        <Link href={`/dashboard/teacher/students?edit=${data.studentId}`}>
-                          <PenSquare className="h-4 w-4" />
-                          <span className="sr-only">Editar calificación</span>
-                        </Link>
-                      </Button>
+                      <div className={`flex items-center justify-end ${data.trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
+                        {data.trend === 'up' ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
+                        <span className="sr-only">{data.trend === 'up' ? 'Subiendo' : 'Bajando'}</span>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

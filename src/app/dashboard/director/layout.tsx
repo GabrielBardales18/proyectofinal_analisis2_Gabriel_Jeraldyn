@@ -54,7 +54,7 @@ export default function DirectorLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/teacher" tooltip="Panel de control">
+              <SidebarMenuButton href="/dashboard/director" tooltip="Panel de control" isActive>
                 <Home />
                 <span>Panel de control</span>
               </SidebarMenuButton>

@@ -18,7 +18,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { mockCourses, mockGrades, mockNotifications, getAverage, mockStudents } from '@/lib/mock-data';
-import { Bell } from 'lucide-react';
+import { Bell, CheckCircle, TrendingDown, TrendingUp } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -37,6 +37,8 @@ const chartConfig = {
     color: 'hsl(var(--primary))',
   },
 } satisfies ChartConfig;
+
+const overallAverage = Math.round(studentGrades.reduce((acc, grade) => acc + getAverage(grade), 0) / studentGrades.length);
 
 export default function StudentDashboard() {
   return (
@@ -58,7 +60,32 @@ export default function StudentDashboard() {
         </Select>
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 grid gap-6 md:grid-cols-2">
+        <div className="lg:col-span-2 grid gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Resumen de Rendimiento</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-2">
+                <div className="flex items-center gap-4 rounded-lg border p-4">
+                  <div className='flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground'>
+                      <span className='text-xl font-bold'>{overallAverage}</span>
+                  </div>
+                  <div>
+                      <p className='font-bold'>Promedio General</p>
+                      <p className='text-sm text-muted-foreground'>Todas las materias</p>
+                  </div>
+                </div>
+                 <div className="flex items-center gap-4 rounded-lg border p-4">
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-full ${overallAverage >= 80 ? 'bg-green-500' : 'bg-yellow-500'} text-white`}>
+                      <CheckCircle className='h-6 w-6' />
+                  </div>
+                  <div>
+                      <p className='font-bold'>{overallAverage >= 60 ? 'Aprobado' : 'Reprobado'}</p>
+                      <p className='text-sm text-muted-foreground'>Estado del año escolar</p>
+                  </div>
+                </div>
+            </CardContent>
+          </Card>
         {studentGrades.map((grade) => {
             const course = mockCourses.find(c => c.id === grade.courseId);
             const average = getAverage(grade);
@@ -68,6 +95,9 @@ export default function StudentDashboard() {
                 { bimestre: 'Bim 3', grade: grade.bimestre3 },
                 { bimestre: 'Bim 4', grade: grade.bimestre4 },
             ];
+            const firstHalfAvg = (grade.bimestre1 + grade.bimestre2) / 2;
+            const secondHalfAvg = (grade.bimestre3 + grade.bimestre4) / 2;
+            const trend = secondHalfAvg >= firstHalfAvg ? 'up' : 'down';
 
             return (
                 <Card key={grade.courseId}>
@@ -77,10 +107,15 @@ export default function StudentDashboard() {
                                 <CardTitle>{course?.name}</CardTitle>
                                 <CardDescription>{course?.teacher}</CardDescription>
                             </div>
-                            <Badge variant={average >= 80 ? 'default' : average >= 60 ? 'secondary' : 'destructive'} 
-                                className={`text-lg ${average >= 80 ? 'bg-green-500 hover:bg-green-600' : average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
-                                {average}
-                            </Badge>
+                            <div className='flex items-center gap-2'>
+                                <div className={`flex items-center ${trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
+                                    {trend === 'up' ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
+                                </div>
+                                <Badge variant={average >= 80 ? 'default' : average >= 60 ? 'secondary' : 'destructive'} 
+                                    className={`text-lg ${average >= 80 ? 'bg-green-500 hover:bg-green-600' : average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}`}>
+                                    {average}
+                                </Badge>
+                            </div>
                         </div>
                     </CardHeader>
                     <CardContent>
