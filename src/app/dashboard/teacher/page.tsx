@@ -21,9 +21,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getAverage, mockCourses, mockStudents } from '@/lib/mock-data';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid } from 'recharts';
-import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { useMemo, useContext } from 'react';
 import { GradesContext } from '@/context/GradesContext';
+import { ChartTooltip } from 'recharts';
 
 
 const chartConfig = {
@@ -47,28 +48,38 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
+const currentTeacherName = 'Sr. Juan Perez';
+
 
 export default function TeacherDashboard() {
   const { grades } = useContext(GradesContext);
+  const teacherCourses = mockCourses.filter(course => course.teacher === currentTeacherName);
+  const teacherCourseIds = teacherCourses.map(course => course.id);
 
-  const combinedData = useMemo(() => grades.map((grade) => {
-    const student = mockStudents.find((s) => s.id === grade.studentId);
-    const course = mockCourses.find((c) => c.id === grade.courseId);
-    const average = getAverage(grade);
-    
-    return { ...grade, studentName: student?.name, courseName: course?.name, average };
-  }), [grades]);
+  const combinedData = useMemo(() => grades
+    .filter(grade => teacherCourseIds.includes(grade.courseId))
+    .map((grade) => {
+        const student = mockStudents.find((s) => s.id === grade.studentId);
+        const course = mockCourses.find((c) => c.id === grade.courseId);
+        const average = getAverage(grade);
+        
+        return { ...grade, studentName: student?.name, courseName: course?.name, average };
+  }), [grades, teacherCourseIds]);
 
-  const totalStudents = mockStudents.length;
+  const studentsInTeacherCourses = useMemo(() => {
+    const studentIds = new Set(grades.filter(g => teacherCourseIds.includes(g.courseId)).map(g => g.studentId));
+    return mockStudents.filter(s => studentIds.has(s.id));
+  }, [grades, teacherCourseIds])
+
+  const totalStudents = studentsInTeacherCourses.length;
 
   // Simulación de asistencia más detallada
-  const studentsAbsent = 2;
-  const studentsJustifiedLate = 1;
-  const studentsUnjustifiedLate = 2;
-  const studentsPresent = totalStudents - studentsAbsent - studentsJustifiedLate - studentsUnjustifiedLate;
+  const studentsAbsent = Math.floor(totalStudents * 0.1); // 10% absent
+  const studentsLate = Math.floor(totalStudents * 0.05); // 5% late
+  const studentsPresent = totalStudents - studentsAbsent - studentsLate;
 
 
-  const courseAverages = useMemo(() => mockCourses.map(course => {
+  const courseAverages = useMemo(() => teacherCourses.map(course => {
     const gradesForCourse = grades.filter(g => g.courseId === course.id);
     if (gradesForCourse.length === 0) return { name: course.name, average: 0 };
     
@@ -77,49 +88,49 @@ export default function TeacherDashboard() {
         name: course.name,
         average: Math.round(totalAverage / gradesForCourse.length),
     }
-  }), [grades]);
+  }), [grades, teacherCourses]);
 
   return (
     <div className="grid gap-6">
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Presentes</CardTitle>
+            <CardTitle className="text-sm font-medium">Presentes (Hoy)</CardTitle>
             <CheckCircle className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{studentsPresent}</div>
-            <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes</p>
+            <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes en sus cursos</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Ausentes</CardTitle>
+            <CardTitle className="text-sm font-medium">Ausentes (Hoy)</CardTitle>
             <XCircle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{studentsAbsent}</div>
-             <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes</p>
+             <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes en sus cursos</p>
           </CardContent>
         </Card>
          <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Tardanza Justificada</CardTitle>
+            <CardTitle className="text-sm font-medium">Tardanzas (Hoy)</CardTitle>
             <Clock className="h-4 w-4 text-yellow-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{studentsJustifiedLate}</div>
-             <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes</p>
+            <div className="text-2xl font-bold">{studentsLate}</div>
+             <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes en sus cursos</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Tardanza No Justificada</CardTitle>
-            <AlertCircle className="h-4 w-4 text-orange-500" />
+            <CardTitle className="text-sm font-medium">Total de Cursos</CardTitle>
+            <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{studentsUnjustifiedLate}</div>
-             <p className="text-xs text-muted-foreground">de {totalStudents} estudiantes</p>
+            <div className="text-2xl font-bold">{teacherCourses.length}</div>
+             <p className="text-xs text-muted-foreground">Cursos asignados</p>
           </CardContent>
         </Card>
       </div>
@@ -128,7 +139,7 @@ export default function TeacherDashboard() {
         <Card className="lg:col-span-3">
            <CardHeader>
             <CardTitle>Rendimiento General por Curso</CardTitle>
-            <CardDescription>Promedio de calificaciones en todos los cursos.</CardDescription>
+            <CardDescription>Promedio de calificaciones en sus cursos.</CardDescription>
            </CardHeader>
           <CardContent>
              <ChartContainer config={chartConfig} className="h-[250px] w-full">
@@ -150,7 +161,7 @@ export default function TeacherDashboard() {
         <Card className="lg:col-span-2">
             <CardHeader>
                 <CardTitle>Rendimiento Reciente de Estudiantes</CardTitle>
-                <CardDescription>Un vistazo al rendimiento de los estudiantes.</CardDescription>
+                <CardDescription>Un vistazo al rendimiento de los estudiantes en sus cursos.</CardDescription>
             </CardHeader>
             <CardContent>
                  <Table>
@@ -167,8 +178,8 @@ export default function TeacherDashboard() {
                         <TableCell className="font-medium">{data.studentName}</TableCell>
                         <TableCell>{data.courseName}</TableCell>
                         <TableCell className="text-center">
-                           <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                                  className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
+                           <Badge variant={data.average >= 70 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                                  className={data.average >= 70 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
                             {data.average}
                           </Badge>
                         </TableCell>

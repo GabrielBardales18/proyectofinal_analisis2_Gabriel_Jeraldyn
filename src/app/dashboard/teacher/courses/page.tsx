@@ -15,9 +15,13 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 
+const currentTeacherName = 'Sr. Juan Perez';
+
 export default function CoursesPage() {
 
-  const coursesWithStudentCount = mockCourses.map(course => {
+  const teacherCourses = mockCourses.filter(course => course.teacher === currentTeacherName);
+
+  const coursesWithStudentCount = teacherCourses.map(course => {
     const studentIds = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId));
     return {
       ...course,
@@ -29,8 +33,8 @@ export default function CoursesPage() {
     <div className="grid gap-6">
       <Card>
         <CardHeader>
-            <CardTitle>Cursos</CardTitle>
-            <CardDescription>Explore los cursos y los estudiantes matriculados en cada uno.</CardDescription>
+            <CardTitle>Mis Cursos</CardTitle>
+            <CardDescription>Explore los cursos que imparte y los estudiantes matriculados en cada uno.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {coursesWithStudentCount.map(course => (

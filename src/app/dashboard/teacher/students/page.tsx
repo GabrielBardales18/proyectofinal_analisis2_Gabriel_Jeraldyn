@@ -38,11 +38,14 @@ import { es } from 'date-fns/locale'
 import { useSearchParams } from 'next/navigation';
 import { AttendanceContext } from '@/context/AttendanceContext';
 
+const currentTeacherName = 'Sr. Juan Perez';
+
 export default function TeacherStudentsPage() {
     const searchParams = useSearchParams();
     const courseIdFromQuery = searchParams.get('courseId');
+    const teacherCourses = mockCourses.filter(course => course.teacher === currentTeacherName);
 
-    const [selectedCourse, setSelectedCourse] = useState(courseIdFromQuery || '');
+    const [selectedCourse, setSelectedCourse] = useState(courseIdFromQuery || (teacherCourses.length > 0 ? teacherCourses[0].id : ''));
     const [date, setDate] = useState<Date>(new Date());
     const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
     
@@ -141,7 +144,7 @@ export default function TeacherStudentsPage() {
                                     <SelectValue placeholder="Seleccione un curso" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {mockCourses.map(course => (
+                                    {teacherCourses.map(course => (
                                         <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
                                     ))}
                                 </SelectContent>

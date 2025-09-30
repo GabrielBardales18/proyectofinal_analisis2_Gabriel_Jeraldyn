@@ -16,7 +16,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { mockNotifications, mockCourses } from '@/lib/mock-data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
+const currentTeacherName = 'Sr. Juan Perez';
+
 export default function NotificationsPage() {
+    const teacherCourses = mockCourses.filter(course => course.teacher === currentTeacherName);
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <Card className="lg:col-span-3">
@@ -52,7 +55,7 @@ export default function NotificationsPage() {
         <CardHeader>
           <CardTitle>Enviar Notificación</CardTitle>
           <CardDescription>
-            Transmitir un mensaje a todos los estudiantes y padres.
+            Transmitir un mensaje a todos los estudiantes y padres de un curso.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -63,7 +66,7 @@ export default function NotificationsPage() {
                         <SelectValue placeholder="Seleccione un curso" />
                     </SelectTrigger>
                     <SelectContent>
-                        {mockCourses.map(course => (
+                        {teacherCourses.map(course => (
                             <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
                         ))}
                     </SelectContent>
@@ -71,7 +74,7 @@ export default function NotificationsPage() {
             </div>
           <div className="space-y-2">
             <Label htmlFor="title">Título</Label>
-            <Input id="title" placeholder="Ej: Calificaciones publicadas" />
+            <Input id="title" placeholder="Ej: Recordatorio de Examen" />
           </div>
           <div className="space-y-2">
             <Label htmlFor="message">Mensaje</Label>
