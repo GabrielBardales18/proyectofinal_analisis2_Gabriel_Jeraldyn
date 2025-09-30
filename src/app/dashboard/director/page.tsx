@@ -59,8 +59,6 @@ export default function DirectorPage() {
         value: studentsByGrade[grade]
     }));
     
-    const graduatingStudents = mockStudents.filter(s => s.grade === '6to Grado');
-
     const gradeAverages = useMemo(() => mockCourses.map(course => {
         const gradesForCourse = grades.filter(g => g.courseId === course.id);
         if (gradesForCourse.length === 0) return { name: course.name, average: 0 };
@@ -81,7 +79,7 @@ export default function DirectorPage() {
 
   return (
     <div className="grid gap-6">
-       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+       <div className="grid gap-6 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total de Estudiantes</CardTitle>
@@ -122,30 +120,6 @@ export default function DirectorPage() {
                     </BarChart>
                 </ResponsiveContainer>
              </ChartContainer>
-          </CardContent>
-        </Card>
-         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Alumnos por Graduarse</CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{graduatingStudents.length}</div>
-            <p className="text-xs text-muted-foreground mb-2">Estudiantes en el último año (6to Grado)</p>
-             <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead className="h-8">Estudiante</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {graduatingStudents.slice(0,3).map(student => (
-                        <TableRow key={student.id}>
-                            <TableCell className="py-1">{student.name}</TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
           </CardContent>
         </Card>
         <Card>
