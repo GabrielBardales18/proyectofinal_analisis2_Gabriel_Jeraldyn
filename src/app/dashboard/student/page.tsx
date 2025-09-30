@@ -171,8 +171,8 @@ export default function StudentDashboard() {
                         </div>
                     </CardHeader>
                     <CardContent>
-                         <div className="h-[150px]">
-                            <ChartContainer config={chartConfig}>
+                         <ChartContainer config={chartConfig} className="h-[150px] w-full">
+                            
                                 <BarChart accessibilityLayer data={chartData}>
                                     <CartesianGrid vertical={false} />
                                     <XAxis
@@ -189,8 +189,8 @@ export default function StudentDashboard() {
                                     />
                                     <Bar dataKey="grade" fill="var(--color-grade)" radius={4} />
                                 </BarChart>
-                            </ChartContainer>
-                         </div>
+                            
+                         </ChartContainer>
                     </CardContent>
                     <CardFooter className="flex justify-around text-center text-sm">
                         <div>

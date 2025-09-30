@@ -31,8 +31,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ChartTooltipContent } from '@/components/ui/chart';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import { ChartContainer, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
+
+const chartConfig = {
+  students: {
+    label: 'Estudiantes',
+    color: 'hsl(var(--chart-1))',
+  },
+  average: {
+    label: 'Promedio',
+    color: 'hsl(var(--chart-2))',
+  },
+} satisfies ChartConfig;
+
 
 export default function TeacherDashboard() {
   const combinedData = mockGrades.map((grade) => {
@@ -71,16 +83,16 @@ export default function TeacherDashboard() {
           <CardContent>
             <div className="text-2xl font-bold">{mockStudents.length}</div>
             <p className="text-xs text-muted-foreground mb-2">Estudiantes por curso</p>
-             <div className="h-[100px]">
+             <ChartContainer config={chartConfig} className="h-[100px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={studentsPerCourse} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
                         <XAxis dataKey="name" hide />
                         <YAxis hide domain={[0, 'dataMax + 2']}/>
-                        <Tooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
-                        <Bar dataKey="students" fill="hsl(var(--chart-1))" radius={2} />
+                        <ChartTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
+                        <Bar dataKey="students" fill="var(--color-students)" radius={2} />
                     </BarChart>
                 </ResponsiveContainer>
-             </div>
+             </ChartContainer>
           </CardContent>
         </Card>
         <Card>
@@ -91,16 +103,16 @@ export default function TeacherDashboard() {
           <CardContent>
             <div className="text-2xl font-bold">{mockCourses.length}</div>
             <p className="text-xs text-muted-foreground mb-2">Promedio de rendimiento</p>
-             <div className="h-[100px]">
+             <ChartContainer config={chartConfig} className="h-[100px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={courseAverages} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
                         <XAxis dataKey="name" hide />
                         <YAxis hide domain={[50, 100]} />
-                        <Tooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
-                        <Bar dataKey="average" fill="hsl(var(--chart-2))" radius={2} />
+                        <ChartTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
+                        <Bar dataKey="average" fill="var(--color-average)" radius={2} />
                     </BarChart>
                 </ResponsiveContainer>
-             </div>
+             </ChartContainer>
           </CardContent>
         </Card>
         <Card>
@@ -259,5 +271,7 @@ export default function TeacherDashboard() {
     </div>
   );
 }
+
+    
 
     

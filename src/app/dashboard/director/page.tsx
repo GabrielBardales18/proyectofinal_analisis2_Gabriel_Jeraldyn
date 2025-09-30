@@ -36,6 +36,13 @@ const chartConfig = {
     label: 'Estudiantes',
     color: 'hsl(var(--chart-2))',
   },
+   value: {
+    label: 'Estudiantes',
+  },
+  studentCount: {
+    label: 'Estudiantes',
+    color: 'hsl(var(--chart-1))',
+  },
 } satisfies ChartConfig;
 
 export default function DirectorPage() {
@@ -84,7 +91,7 @@ export default function DirectorPage() {
           <CardContent>
             <div className="text-2xl font-bold">{totalStudents}</div>
             <p className="text-xs text-muted-foreground mb-2">Estudiantes por grado</p>
-             <div className="h-[100px]">
+             <ChartContainer config={chartConfig} className="h-[100px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie data={studentsByGradeData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={40} strokeWidth={2}>
@@ -92,10 +99,10 @@ export default function DirectorPage() {
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip content={<ChartTooltipContent hideLabel />} />
+                    <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
                   </PieChart>
                 </ResponsiveContainer>
-              </div>
+              </ChartContainer>
           </CardContent>
         </Card>
         <Card>
@@ -106,16 +113,16 @@ export default function DirectorPage() {
           <CardContent>
             <div className="text-2xl font-bold">{totalCourses}</div>
             <p className="text-xs text-muted-foreground mb-2">Estudiantes por curso</p>
-            <div className="h-[100px]">
+            <ChartContainer config={chartConfig} className="h-[100px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={studentsPerCourse} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
                         <XAxis dataKey="name" hide />
                         <YAxis hide />
-                        <Tooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
-                        <Bar dataKey="studentCount" fill="var(--color-students)" radius={2} />
+                        <ChartTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent indicator="dot" />} />
+                        <Bar dataKey="studentCount" fill="var(--color-studentCount)" radius={2} />
                     </BarChart>
                 </ResponsiveContainer>
-             </div>
+             </ChartContainer>
           </CardContent>
         </Card>
          <Card>
@@ -205,7 +212,7 @@ export default function DirectorPage() {
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip content={<ChartTooltipContent hideLabel />} />
+                      <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
                     </PieChart>
                   </ResponsiveContainer>
                 </ChartContainer>
