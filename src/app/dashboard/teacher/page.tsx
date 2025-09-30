@@ -20,11 +20,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getAverage, mockCourses, mockStudents } from '@/lib/mock-data';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid } from 'recharts';
-import { ChartContainer, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
 import { useMemo, useContext } from 'react';
 import { GradesContext } from '@/context/GradesContext';
-import { ChartTooltip } from 'recharts';
 
 
 const chartConfig = {
@@ -178,8 +177,8 @@ export default function TeacherDashboard() {
                         <TableCell className="font-medium">{data.studentName}</TableCell>
                         <TableCell>{data.courseName}</TableCell>
                         <TableCell className="text-center">
-                           <Badge variant={data.average >= 70 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                                  className={data.average >= 70 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
+                           <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                                  className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
                             {data.average}
                           </Badge>
                         </TableCell>
