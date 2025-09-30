@@ -139,7 +139,7 @@ export default function TeacherDashboard() {
               <Label htmlFor="message">Mensaje</Label>
               <Textarea id="message" placeholder="Escribe tu mensaje aquí." className="min-h-[120px]" />
             </div>
-            <Button className="w-full">
+            <Button className="w-full" onClick={() => alert('Notificación enviada (simulación)')}>
               <Bell className="mr-2 h-4 w-4" />
               Enviar Notificación
             </Button>

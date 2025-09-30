@@ -19,6 +19,13 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { mockCourses, mockGrades, mockNotifications, getAverage, mockStudents } from '@/lib/mock-data';
 import { Bell } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 const studentId = '1'; // Mocking for Ana Martinez
 const student = mockStudents.find(s => s.id === studentId);
@@ -34,9 +41,21 @@ const chartConfig = {
 export default function StudentDashboard() {
   return (
     <div className="grid gap-6">
-       <div className='mb-2'>
-        <h2 className='text-2xl font-bold'>Mis Calificaciones</h2>
-        <p className='text-muted-foreground'>Viendo calificaciones para {student?.name}</p>
+       <div className='mb-2 flex justify-between items-center'>
+        <div>
+          <h2 className='text-2xl font-bold'>Mis Calificaciones</h2>
+          <p className='text-muted-foreground'>Viendo calificaciones para {student?.name}</p>
+        </div>
+        <Select defaultValue='2024'>
+            <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filtrar por año" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="2024">2024</SelectItem>
+                <SelectItem value="2023">2023</SelectItem>
+                <SelectItem value="2022">2022</SelectItem>
+            </SelectContent>
+        </Select>
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 grid gap-6 md:grid-cols-2">
