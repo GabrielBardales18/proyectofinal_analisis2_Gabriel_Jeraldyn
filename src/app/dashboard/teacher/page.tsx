@@ -1,8 +1,7 @@
 
-
 'use client'
 
-import { Bell, BookOpen, UserCheck, Users } from 'lucide-react';
+import { Bell, BookOpen, UserCheck, Users, CheckCircle, XCircle } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -22,18 +21,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getAverage, mockCourses, mockStudents, mockNotifications } from '@/lib/mock-data';
 import Link from 'next/link';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
-import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip } from '@/components/ui/chart';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, PieChart, Pie, Cell } from 'recharts';
+import { ChartContainer, ChartTooltipContent, ChartConfig, ChartTooltip, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
 import { useMemo, useContext } from 'react';
 import { GradesContext } from '@/context/GradesContext';
-import { Progress } from '@/components/ui/progress';
 
 const chartConfig = {
   average: {
@@ -43,6 +34,16 @@ const chartConfig = {
   studentCount: {
     label: 'Estudiantes',
     color: 'hsl(var(--chart-1))',
+  },
+   presentes: {
+    label: 'Presentes',
+    color: 'hsl(var(--chart-1))',
+    icon: CheckCircle,
+  },
+  ausentes: {
+    label: 'Ausentes',
+    color: 'hsl(var(--destructive))',
+    icon: XCircle,
   },
 } satisfies ChartConfig;
 
@@ -63,7 +64,16 @@ export default function TeacherDashboard() {
     return { id: course.id, name: course.name, studentCount };
   }), [grades]);
 
+  const totalStudents = mockStudents.length;
   const dailyAttendancePercentage = 95; // Simulación de asistencia diaria
+  const studentsPresent = Math.round(totalStudents * (dailyAttendancePercentage / 100));
+  const studentsAbsent = totalStudents - studentsPresent;
+
+  const attendanceData = [
+      { name: 'presentes', value: studentsPresent, fill: 'var(--color-presentes)' },
+      { name: 'ausentes', value: studentsAbsent, fill: 'var(--color-ausentes)' },
+  ]
+
 
   return (
     <div className="grid gap-6">
@@ -74,7 +84,7 @@ export default function TeacherDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockStudents.length}</div>
+            <div className="text-2xl font-bold">{totalStudents}</div>
             <p className="text-xs text-muted-foreground mb-2">Estudiantes por curso</p>
              <ChartContainer config={chartConfig} className="h-[120px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -89,17 +99,28 @@ export default function TeacherDashboard() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Asistencia Diaria</CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{dailyAttendancePercentage}%</div>
-            <p className="text-xs text-muted-foreground mb-2">
-              Porcentaje de asistencia para el día de hoy.
-            </p>
-            <Progress value={dailyAttendancePercentage} className="h-2" />
-          </CardContent>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Asistencia y Ausencia Diaria</CardTitle>
+                <UserCheck className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <ChartContainer config={chartConfig} className="h-[140px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                            <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                            <Pie data={attendanceData} dataKey="value" nameKey="name" innerRadius={40} strokeWidth={2}>
+                                {attendanceData.map((entry) => (
+                                    <Cell key={entry.name} fill={entry.fill} />
+                                ))}
+                            </Pie>
+                             <ChartLegend
+                                content={<ChartLegendContent nameKey="name" />}
+                                className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
+                            />
+                        </PieChart>
+                    </ResponsiveContainer>
+                </ChartContainer>
+            </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -229,3 +250,5 @@ export default function TeacherDashboard() {
     </div>
   );
 }
+
+    
