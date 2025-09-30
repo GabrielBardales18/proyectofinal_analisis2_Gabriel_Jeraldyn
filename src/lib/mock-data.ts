@@ -69,8 +69,7 @@ export const mockNotifications: Notification[] = [
   { id: 'N3', title: 'Feriado escolar', description: 'Recordatorio: No hay clases este próximo viernes por feriado nacional.', date: 'hace 1 semana'},
 ]
 
-export const getAverage = (grades: Omit<Grade, 'studentId' | 'courseId'>) => {
-    const gradeValues = Object.values(grades);
-    const sum = gradeValues.reduce((a, b) => a + b, 0);
-    return Math.round(sum / gradeValues.length) || 0;
+export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
+    const sum = grade.bimestre1 + grade.bimestre2 + grade.bimestre3 + grade.bimestre4;
+    return Math.round(sum / 4) || 0;
 }
