@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import {
   Bell,
@@ -72,7 +73,7 @@ export default function DirectorLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/teacher/courses" tooltip="Cursos">
+              <SidebarMenuButton href="/dashboard/director/courses" tooltip="Cursos">
                 <BookOpen />
                 <span>Cursos</span>
               </SidebarMenuButton>
