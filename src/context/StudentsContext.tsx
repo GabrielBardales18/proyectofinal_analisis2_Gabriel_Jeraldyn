@@ -30,7 +30,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         
         const newStudent: Student = {
             ...newStudentData,
-            id: `S${timestamp}`,
+            id: (newStudentData.birthCertificate || `S${timestamp}`).replace(/\s/g, ''),
             status: 'inactive',
             email: email,
             password: 'password123', // Default password

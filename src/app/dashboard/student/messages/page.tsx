@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { mockUsers, User, mockTeachers, mockDirector, Conversation } from '@/lib/mock-data';
+import { mockUsers, User, mockTeachers, mockDirector } from '@/lib/mock-data';
 import { SendHorizonal, PlusCircle, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -18,7 +18,7 @@ import { Card } from '@/components/ui/card';
 import { ConversationsContext } from '@/context/ConversationsContext';
 import { useToast } from '@/hooks/use-toast';
 
-const currentUserId = '1'; // Ana Martinez
+const currentUserId = '1111222220101'; // Ana Martinez
 
 export default function StudentMessagesPage() {
     const { conversations, handleSendMessage, handleStartNewConversation } = useContext(ConversationsContext);
