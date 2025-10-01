@@ -123,7 +123,7 @@ export const mockAdmin: User = { id: 'A1', name: 'Admin', role: 'admin', email: 
 
 
 export const mockUsers: User[] = [
-    ...mockStudents.map(s => ({...s, role: 'student' as const, avatar: '/avatars/student.png' })),
+    ...mockStudents.map(s => ({...s, role: 'student' as const, avatar: '/avatars/student.png', id: s.id })),
     ...mockTeachers,
     { ...mockDirector, avatar: '/avatars/director.png' },
     mockAdmin,
@@ -280,3 +280,4 @@ export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
     const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
     return Math.round(sum / 4) || 0;
 }
+
