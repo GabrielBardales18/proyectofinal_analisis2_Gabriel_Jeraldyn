@@ -42,7 +42,7 @@ import {
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { mockStudents } from '@/lib/mock-data';
 
-const currentStudentId = '1111222220101'; // Ana Martinez
+const currentStudentId = '1'; // Ana Martinez
 
 export default function StudentLayout({
   children,
@@ -148,3 +148,5 @@ export default function StudentLayout({
       </SidebarProvider>
   );
 }
+
+    

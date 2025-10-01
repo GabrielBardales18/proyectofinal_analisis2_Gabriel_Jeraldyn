@@ -19,7 +19,7 @@ import { Card } from '@/components/ui/card';
 import { ConversationsContext } from '@/context/ConversationsContext';
 import { useToast } from '@/hooks/use-toast';
 
-const currentUserId = '1111222220101'; // Ana Martinez
+const currentUserId = '1'; // Ana Martinez
 
 export default function StudentMessagesPage() {
     const { conversations, handleSendMessage, handleStartNewConversation } = useContext(ConversationsContext);
@@ -277,5 +277,7 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
     )
 
 }
+
+    
 
     
