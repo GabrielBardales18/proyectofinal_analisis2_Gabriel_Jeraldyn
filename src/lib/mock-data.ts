@@ -61,6 +61,7 @@ export interface User {
     id: string;
     name: string;
     role: 'admin' | 'director' | 'teacher' | 'student';
+    status: 'active' | 'inactive';
     avatar?: string;
     email: string;
     password?: string;
@@ -109,14 +110,14 @@ export const mockStudents: Student[] = [
 ];
 
 export const mockTeachers: Teacher[] = [
-    { id: 'T1', name: 'Sr. Juan Perez', role: 'teacher', avatar: '/avatars/teacher.png', email: 'juan.perez@email.com', password: 'password123' },
-    { id: 'T2', name: 'Sra. Maria Garcia', role: 'teacher', avatar: '/avatars/teacher.png', email: 'maria.garcia@email.com', password: 'password123' },
-    { id: 'T3', name: 'Sra. Laura Morales', role: 'teacher', avatar: '/avatars/teacher.png', email: 'laura.morales@email.com', password: 'password123' },
+    { id: 'T1', name: 'Sr. Juan Perez', role: 'teacher', avatar: '/avatars/teacher.png', email: 'juan.perez@email.com', password: 'password123', status: 'active' },
+    { id: 'T2', name: 'Sra. Maria Garcia', role: 'teacher', avatar: '/avatars/teacher.png', email: 'maria.garcia@email.com', password: 'password123', status: 'active' },
+    { id: 'T3', name: 'Sra. Laura Morales', role: 'teacher', avatar: '/avatars/teacher.png', email: 'laura.morales@email.com', password: 'password123', status: 'inactive' },
 ];
 
-export const mockDirector: User = { id: 'D1', name: 'Director', role: 'director', email: 'director@email.com', password: 'password123' };
+export const mockDirector: User = { id: 'D1', name: 'Director', role: 'director', email: 'director@email.com', password: 'password123', status: 'active' };
 
-export const mockAdmin: User = { id: 'A1', name: 'Admin', role: 'admin', email: 'admin@escolares.com', password: 'Admin123!' };
+export const mockAdmin: User = { id: 'A1', name: 'Admin', role: 'admin', email: 'admin@escolares.com', password: 'Admin123!', status: 'active' };
 
 
 export const mockUsers: User[] = [

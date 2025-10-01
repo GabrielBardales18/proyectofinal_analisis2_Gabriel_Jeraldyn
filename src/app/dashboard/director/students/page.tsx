@@ -2,7 +2,7 @@
 'use client'
 
 import { useState, useMemo, useContext } from 'react';
-import { File, PenSquare, Search, Sheet, Trash2 } from 'lucide-react';
+import { File, PenSquare, Search, Sheet } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -42,6 +42,7 @@ import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { StudentsContext } from '@/context/StudentsContext';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -50,7 +51,7 @@ declare module 'jspdf' {
 }
 
 export default function DirectorStudentsPage() {
-    const { students, updateStudent, deleteStudent } = useContext(StudentsContext);
+    const { students, updateStudent, updateStudentStatus } = useContext(StudentsContext);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingStudent, setEditingStudent] = useState<Student | null>(null);
     const [nameFilter, setNameFilter] = useState('');
@@ -72,22 +73,20 @@ export default function DirectorStudentsPage() {
             });
         }
     };
-
-    const handleDeleteStudent = (studentId: string) => {
-        if(confirm('¿Está seguro que desea eliminar este estudiante? Esta acción no se puede deshacer.')) {
-            try {
-                deleteStudent(studentId);
-                toast({
-                    title: 'Éxito',
-                    description: 'Estudiante eliminado exitosamente.',
-                });
-            } catch(error) {
-                 toast({
-                    variant: 'destructive',
-                    title: 'Error',
-                    description: 'No se pudo eliminar el estudiante.',
-                });
-            }
+    
+    const handleStatusChange = (studentId: string, newStatus: 'active' | 'inactive') => {
+        try {
+            updateStudentStatus(studentId, newStatus);
+            toast({
+                title: 'Éxito',
+                description: 'El estado del estudiante ha sido actualizado.',
+            });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'No se pudo actualizar el estado del estudiante.',
+            });
         }
     };
 
@@ -125,14 +124,22 @@ export default function DirectorStudentsPage() {
         doc.text("Reporte de Estudiantes", 14, 16);
         doc.autoTable({
         startY: 20,
-        head: [['ID', 'Nombre', 'Grado']],
-        body: filteredStudents.map(student => [student.id, student.name, student.grade]),
+        head: [['ID', 'Nombre', 'Grado', 'Estado']],
+        body: filteredStudents.map(student => [student.id, student.name, student.grade, student.status]),
         });
         doc.save('reporte_estudiantes.pdf');
     };
 
     const handleExportExcel = () => {
-        const worksheet = XLSX.utils.json_to_sheet(filteredStudents);
+        const worksheet = XLSX.utils.json_to_sheet(filteredStudents.map(s => ({
+            ID: s.id,
+            Nombre: s.name,
+            Grado: s.grade,
+            Estado: s.status,
+            Email: s.email,
+            'Padre/Encargado': s.parentName,
+            CUI: s.birthCertificate
+        })));
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, 'Estudiantes');
         XLSX.writeFile(workbook, 'reporte_estudiantes.xlsx');
@@ -146,7 +153,7 @@ export default function DirectorStudentsPage() {
             <div className="flex justify-between items-center">
                 <div>
                     <CardTitle>Estudiantes</CardTitle>
-                    <CardDescription>Editar o eliminar registros de estudiantes inscritos.</CardDescription>
+                    <CardDescription>Editar o cambiar el estado de los registros de estudiantes inscritos.</CardDescription>
                 </div>
                  <div className='flex gap-2'>
                     <Button variant="outline" onClick={handleExportPDF}>
@@ -189,6 +196,7 @@ export default function DirectorStudentsPage() {
                   <TableHead>ID</TableHead>
                   <TableHead>Nombre</TableHead>
                   <TableHead>Grado</TableHead>
+                  <TableHead>Estado</TableHead>
                   <TableHead className="text-right">Acciones</TableHead>
                 </TableRow>
               </TableHeader>
@@ -198,15 +206,31 @@ export default function DirectorStudentsPage() {
                     <TableCell className="font-medium">{student.id}</TableCell>
                     <TableCell>{student.name}</TableCell>
                     <TableCell>{student.grade}</TableCell>
+                    <TableCell>
+                        <Badge variant={student.status === 'active' ? 'default' : 'destructive'} 
+                               className={student.status === 'active' ? 'bg-green-500' : ''}>
+                            {student.status === 'active' ? 'Activo' : 'Inactivo'}
+                        </Badge>
+                    </TableCell>
                     <TableCell className="text-right space-x-2">
-                        <Button variant="ghost" size="icon" onClick={() => openEditForm(student)}>
-                            <PenSquare className="h-4 w-4" />
-                            <span className="sr-only">Editar</span>
-                        </Button>
-                         <Button variant="destructive" size="icon" onClick={() => handleDeleteStudent(student.id)}>
-                            <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">Eliminar</span>
-                        </Button>
+                        <div className="flex items-center justify-end gap-2">
+                            <Button variant="ghost" size="icon" onClick={() => openEditForm(student)}>
+                                <PenSquare className="h-4 w-4" />
+                                <span className="sr-only">Editar</span>
+                            </Button>
+                            <Select
+                                value={student.status}
+                                onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(student.id, newStatus)}
+                            >
+                                <SelectTrigger className="w-[120px]">
+                                    <SelectValue placeholder="Cambiar estado" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="active">Activo</SelectItem>
+                                    <SelectItem value="inactive">Inactivo</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -233,8 +257,10 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
         const formData = new FormData(e.currentTarget);
         const name = formData.get('name') as string;
         const grade = formData.get('grade') as string;
+        const parentName = formData.get('parentName') as string;
+        const birthCertificate = formData.get('birthCertificate') as string;
         
-        onSubmit({ ...student, name, grade });
+        onSubmit({ ...student, name, grade, parentName, birthCertificate });
         onClose();
     }
 
@@ -242,7 +268,7 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
 
     return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Editar Estudiante</DialogTitle>
           <DialogDescription>
@@ -251,26 +277,34 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
         </DialogHeader>
         <form onSubmit={handleSubmit}>
             <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="name" className="text-right">Nombre</Label>
-                <Input id="name" name="name" defaultValue={student?.name} className="col-span-3" required />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="grade" className="text-right">Grado</Label>
-                 <Select name="grade" defaultValue={student?.grade} required>
-                    <SelectTrigger className="col-span-3">
-                        <SelectValue placeholder="Seleccione un grado" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="Primer Grado">Primer Grado</SelectItem>
-                        <SelectItem value="Segundo Grado">Segundo Grado</SelectItem>
-                        <SelectItem value="Tercer Grado">Tercer Grado</SelectItem>
-                        <SelectItem value="Cuarto Grado">Cuarto Grado</SelectItem>
-                        <SelectItem value="Quinto Grado">Quinto Grado</SelectItem>
-                        <SelectItem value="Sexto Grado">Sexto Grado</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
+                <div className="space-y-2">
+                    <Label htmlFor="name">Nombre</Label>
+                    <Input id="name" name="name" defaultValue={student?.name} required />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="grade">Grado</Label>
+                    <Select name="grade" defaultValue={student?.grade} required>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Seleccione un grado" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="Primer Grado">Primer Grado</SelectItem>
+                            <SelectItem value="Segundo Grado">Segundo Grado</SelectItem>
+                            <SelectItem value="Tercer Grado">Tercer Grado</SelectItem>
+                            <SelectItem value="Cuarto Grado">Cuarto Grado</SelectItem>
+                            <SelectItem value="Quinto Grado">Quinto Grado</SelectItem>
+                            <SelectItem value="Sexto Grado">Sexto Grado</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="parentName">Padre o Encargado</Label>
+                    <Input id="parentName" name="parentName" defaultValue={student?.parentName} />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="birthCertificate">CUI</Label>
+                    <Input id="birthCertificate" name="birthCertificate" defaultValue={student?.birthCertificate} />
+                </div>
             </div>
             <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>

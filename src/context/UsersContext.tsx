@@ -6,25 +6,26 @@ import { mockUsers, User } from '@/lib/mock-data';
 
 interface UsersContextType {
     users: User[];
-    addUser: (newUser: Omit<User, 'id'>) => void;
+    addUser: (newUser: Omit<User, 'id' | 'status'>) => void;
     updateUser: (updatedUser: User) => void;
-    deleteUser: (userId: string) => void;
+    updateUserStatus: (userId: string, status: 'active' | 'inactive') => void;
 }
 
 export const UsersContext = createContext<UsersContextType>({
     users: [],
     addUser: () => {},
     updateUser: () => {},
-    deleteUser: () => {},
+    updateUserStatus: () => {},
 });
 
 export const UsersProvider = ({ children }: { children: ReactNode }) => {
     const [users, setUsers] = useState<User[]>(mockUsers);
 
-    const addUser = (userData: Omit<User, 'id'>) => {
+    const addUser = (userData: Omit<User, 'id' | 'status'>) => {
         const newUser: User = {
             ...userData,
             id: `U${Date.now()}`,
+            status: 'active',
         };
         setUsers(prev => [...prev, newUser]);
     };
@@ -35,12 +36,14 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         );
     };
     
-    const deleteUser = (userId: string) => {
-        setUsers(prev => prev.filter(u => u.id !== userId));
-    };
+    const updateUserStatus = (userId: string, status: 'active' | 'inactive') => {
+        setUsers(prev => 
+            prev.map(u => (u.id === userId ? { ...u, status } : u))
+        );
+    }
 
     return (
-        <UsersContext.Provider value={{ users, addUser, updateUser, deleteUser }}>
+        <UsersContext.Provider value={{ users, addUser, updateUser, updateUserStatus }}>
             {children}
         </UsersContext.Provider>
     );

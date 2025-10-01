@@ -36,13 +36,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { User } from '@/lib/mock-data';
-import { PlusCircle, Trash2, PenSquare } from 'lucide-react';
+import { PlusCircle, PenSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { UsersContext } from '@/context/UsersContext';
 import { useToast } from '@/hooks/use-toast';
 
 export default function AdminUsersPage() {
-  const { users, addUser, updateUser, deleteUser } = useContext(UsersContext);
+  const { users, addUser, updateUser, updateUserStatus } = useContext(UsersContext);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const { toast } = useToast();
@@ -51,7 +51,7 @@ export default function AdminUsersPage() {
     return users.filter(u => u.role === 'teacher' || u.role === 'director');
   }, [users]);
 
-  const handleAddUser = (user: Omit<User, 'id'>) => {
+  const handleAddUser = (user: Omit<User, 'id' | 'status'>) => {
     try {
       addUser(user);
       toast({
@@ -83,21 +83,19 @@ export default function AdminUsersPage() {
     }
   }
 
-  const handleDeleteUser = (userId: string) => {
-    if (confirm('¿Está seguro que desea eliminar este usuario?')) {
-        try {
-            deleteUser(userId);
-            toast({
-                title: 'Éxito',
-                description: 'Usuario eliminado exitosamente.',
-            });
-        } catch (error) {
-            toast({
-                variant: 'destructive',
-                title: 'Error',
-                description: 'No se pudo eliminar el usuario.',
-            });
-        }
+  const handleStatusChange = (userId: string, newStatus: 'active' | 'inactive') => {
+     try {
+      updateUserStatus(userId, newStatus);
+      toast({
+        title: 'Éxito',
+        description: 'El estado del usuario ha sido actualizado.',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo actualizar el estado del usuario.',
+      });
     }
   };
   
@@ -124,7 +122,7 @@ export default function AdminUsersPage() {
           <div className="flex justify-between items-center">
             <div>
               <CardTitle>Gestionar Usuarios</CardTitle>
-              <CardDescription>Crear, editar y eliminar cuentas para directores y profesores.</CardDescription>
+              <CardDescription>Crear, editar y cambiar el estado de cuentas para directores y profesores.</CardDescription>
             </div>
             <Button onClick={openCreateForm}>
               <PlusCircle className="mr-2 h-4 w-4" />
@@ -139,6 +137,7 @@ export default function AdminUsersPage() {
                 <TableHead>Nombre</TableHead>
                 <TableHead>Correo Electrónico</TableHead>
                 <TableHead>Rol</TableHead>
+                <TableHead>Estado</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
@@ -150,15 +149,31 @@ export default function AdminUsersPage() {
                   <TableCell>
                     <Badge variant="secondary" className="capitalize">{user.role}</Badge>
                   </TableCell>
+                  <TableCell>
+                     <Badge variant={user.status === 'active' ? 'default' : 'destructive'} 
+                           className={user.status === 'active' ? 'bg-green-500' : ''}>
+                      {user.status === 'active' ? 'Activo' : 'Inactivo'}
+                    </Badge>
+                  </TableCell>
                   <TableCell className="text-right space-x-2">
-                     <Button variant="ghost" size="icon" onClick={() => openEditForm(user)}>
-                      <PenSquare className="h-4 w-4" />
-                      <span className="sr-only">Editar</span>
-                    </Button>
-                    <Button variant="destructive" size="icon" onClick={() => handleDeleteUser(user.id)}>
-                      <Trash2 className="h-4 w-4" />
-                      <span className="sr-only">Eliminar</span>
-                    </Button>
+                    <div className="flex items-center justify-end gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => openEditForm(user)}>
+                        <PenSquare className="h-4 w-4" />
+                        <span className="sr-only">Editar</span>
+                      </Button>
+                       <Select
+                          value={user.status}
+                          onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(user.id, newStatus)}
+                      >
+                          <SelectTrigger className="w-[120px]">
+                              <SelectValue placeholder="Cambiar estado" />
+                          </SelectTrigger>
+                          <SelectContent>
+                              <SelectItem value="active">Activo</SelectItem>
+                              <SelectItem value="inactive">Inactivo</SelectItem>
+                          </SelectContent>
+                      </Select>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

@@ -10,7 +10,6 @@ interface StudentsContextType {
     addStudent: (newStudent: NewStudentData) => void;
     updateStudent: (updatedStudent: Partial<Student> & { id: string }) => void;
     updateStudentStatus: (studentId: string, status: 'active' | 'inactive') => void;
-    deleteStudent: (studentId: string) => void;
 }
 
 export const StudentsContext = createContext<StudentsContextType>({
@@ -18,7 +17,6 @@ export const StudentsContext = createContext<StudentsContextType>({
     addStudent: () => {},
     updateStudent: () => {},
     updateStudentStatus: () => {},
-    deleteStudent: () => {},
 });
 
 export const StudentsProvider = ({ children }: { children: ReactNode }) => {
@@ -51,12 +49,9 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         );
     }
     
-    const deleteStudent = (studentId: string) => {
-        setStudents(prev => prev.filter(s => s.id !== studentId));
-    };
 
     return (
-        <StudentsContext.Provider value={{ students, addStudent, updateStudent, updateStudentStatus, deleteStudent }}>
+        <StudentsContext.Provider value={{ students, addStudent, updateStudent, updateStudentStatus }}>
             {children}
         </StudentsContext.Provider>
     );
