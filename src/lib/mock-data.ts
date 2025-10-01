@@ -9,6 +9,7 @@ export interface Student {
   password?: string; // Should be handled securely in a real app
   parentName?: string;
   birthCertificate?: string;
+  enrollmentYear?: number;
 }
 
 export interface Course {
@@ -94,19 +95,19 @@ export interface CalendarEvent {
 
 
 export const mockStudents: Student[] = [
-  { id: '1', name: 'Ana Martinez', grade: 'Quinto Grado', status: 'active', email: 'ana.martinez@email.com', password: 'password123', parentName: 'Maria Garcia', birthCertificate: '1111 22222 0101' },
-  { id: '2', name: 'Carlos Rodriguez', grade: 'Quinto Grado', status: 'active', email: 'carlos.rodriguez@email.com', password: 'password123', parentName: 'Jose Rodriguez', birthCertificate: '2222 33333 0101' },
-  { id: '3', name: 'Sofia Gomez', grade: 'Quinto Grado', status: 'active', email: 'sofia.gomez@email.com', password: 'password123', parentName: 'Laura Gomez', birthCertificate: '3333 44444 0101' },
-  { id: '4', name: 'Luis Hernandez', grade: 'Cuarto Grado', status: 'active', email: 'luis.hernandez@email.com', password: 'password123', parentName: 'Pedro Hernandez', birthCertificate: '4444 55555 0101' },
-  { id: '5', name: 'Isabella Diaz', grade: 'Cuarto Grado', status: 'active', email: 'isabella.diaz@email.com', password: 'password123', parentName: 'Ana Diaz', birthCertificate: '5555 66666 0101' },
-  { id: 'S6', name: 'Mateo González', grade: 'Primer Grado', status: 'inactive', email: 'mateo.gonzalez@email.com', password: 'password123', parentName: 'Carlos González', birthCertificate: '6666 77777 0101' },
-  { id: 'S7', name: 'Valentina Pérez', grade: 'Primer Grado', status: 'active', email: 'valentina.perez@email.com', password: 'password123', parentName: 'Lucía Pérez', birthCertificate: '7777 88888 0101' },
-  { id: 'S8', name: 'Sebastián Ramírez', grade: 'Segundo Grado', status: 'inactive', email: 'sebastian.ramirez@email.com', password: 'password123', parentName: 'Javier Ramírez', birthCertificate: '8888 99999 0101' },
-  { id: 'S9', name: 'Camila Torres', grade: 'Segundo Grado', status: 'active', email: 'camila.torres@email.com', password: 'password123', parentName: 'Mónica Torres', birthCertificate: '9999 00000 0101' },
-  { id: 'S10', name: 'Benjamín Flores', grade: 'Tercer Grado', status: 'active', email: 'benjamin.flores@email.com', password: 'password123', parentName: 'Ricardo Flores', birthCertificate: '1010 11111 0101' },
-  { id: 'S11', name: 'Julieta Morales', grade: 'Tercer Grado', status: 'active', email: 'julieta.morales@email.com', password: 'password123', parentName: 'Silvia Morales', birthCertificate: '1212 22222 0101' },
-  { id: 'S12', name: 'Daniel Castillo', grade: 'Sexto Grado', status: 'active', email: 'daniel.castillo@email.com', password: 'password123', parentName: 'Roberto Castillo', birthCertificate: '1313 33333 0101' },
-  { id: 'S13', name: 'Victoria Cruz', grade: 'Sexto Grado', status: 'inactive', email: 'victoria.cruz@email.com', password: 'password123', parentName: 'Gabriela Cruz', birthCertificate: '1414 44444 0101' },
+  { id: '1', name: 'Ana Martinez', grade: 'Quinto Grado', status: 'active', email: 'ana.martinez@email.com', password: 'password123', parentName: 'Maria Garcia', birthCertificate: '1111 22222 0101', enrollmentYear: 2024 },
+  { id: '2', name: 'Carlos Rodriguez', grade: 'Quinto Grado', status: 'active', email: 'carlos.rodriguez@email.com', password: 'password123', parentName: 'Jose Rodriguez', birthCertificate: '2222 33333 0101', enrollmentYear: 2024 },
+  { id: '3', name: 'Sofia Gomez', grade: 'Quinto Grado', status: 'active', email: 'sofia.gomez@email.com', password: 'password123', parentName: 'Laura Gomez', birthCertificate: '3333 44444 0101', enrollmentYear: 2024 },
+  { id: '4', name: 'Luis Hernandez', grade: 'Cuarto Grado', status: 'active', email: 'luis.hernandez@email.com', password: 'password123', parentName: 'Pedro Hernandez', birthCertificate: '4444 55555 0101', enrollmentYear: 2023 },
+  { id: '5', name: 'Isabella Diaz', grade: 'Cuarto Grado', status: 'active', email: 'isabella.diaz@email.com', password: 'password123', parentName: 'Ana Diaz', birthCertificate: '5555 66666 0101', enrollmentYear: 2023 },
+  { id: 'S6', name: 'Mateo González', grade: 'Primer Grado', status: 'inactive', email: 'mateo.gonzalez@email.com', password: 'password123', parentName: 'Carlos González', birthCertificate: '6666 77777 0101', enrollmentYear: 2024 },
+  { id: 'S7', name: 'Valentina Pérez', grade: 'Primer Grado', status: 'active', email: 'valentina.perez@email.com', password: 'password123', parentName: 'Lucía Pérez', birthCertificate: '7777 88888 0101', enrollmentYear: 2024 },
+  { id: 'S8', name: 'Sebastián Ramírez', grade: 'Segundo Grado', status: 'inactive', email: 'sebastian.ramirez@email.com', password: 'password123', parentName: 'Javier Ramírez', birthCertificate: '8888 99999 0101', enrollmentYear: 2023 },
+  { id: 'S9', name: 'Camila Torres', grade: 'Segundo Grado', status: 'active', email: 'camila.torres@email.com', password: 'password123', parentName: 'Mónica Torres', birthCertificate: '9999 00000 0101', enrollmentYear: 2023 },
+  { id: 'S10', name: 'Benjamín Flores', grade: 'Tercer Grado', status: 'active', email: 'benjamin.flores@email.com', password: 'password123', parentName: 'Ricardo Flores', birthCertificate: '1010 11111 0101', enrollmentYear: 2024 },
+  { id: 'S11', name: 'Julieta Morales', grade: 'Tercer Grado', status: 'active', email: 'julieta.morales@email.com', password: 'password123', parentName: 'Silvia Morales', birthCertificate: '1212 22222 0101', enrollmentYear: 2023 },
+  { id: 'S12', name: 'Daniel Castillo', grade: 'Sexto Grado', status: 'active', email: 'daniel.castillo@email.com', password: 'password123', parentName: 'Roberto Castillo', birthCertificate: '1313 33333 0101', enrollmentYear: 2024 },
+  { id: 'S13', name: 'Victoria Cruz', grade: 'Sexto Grado', status: 'inactive', email: 'victoria.cruz@email.com', password: 'password123', parentName: 'Gabriela Cruz', birthCertificate: '1414 44444 0101', enrollmentYear: 2023 },
 ];
 
 export const mockTeachers: Teacher[] = [
