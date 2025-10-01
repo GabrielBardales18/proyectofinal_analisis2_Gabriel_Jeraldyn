@@ -31,7 +31,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
             
             const newStudent: Student = {
                 ...newStudentData,
-                id: `S${timestamp}`, // Use a unique ID based on timestamp
+                id: `S${prev.length + 1}`,
                 status: 'inactive',
                 email: email,
                 password: 'password123', // Default password
