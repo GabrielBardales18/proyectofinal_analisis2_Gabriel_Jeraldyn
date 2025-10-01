@@ -8,6 +8,7 @@ import { AttendanceProvider } from './AttendanceContext';
 import { NotificationsProvider } from './NotificationsContext';
 import { CalendarProvider } from './CalendarContext';
 import { UsersProvider } from './UsersContext';
+import { ConversationsProvider } from './ConversationsContext';
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
@@ -17,7 +18,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
           <AttendanceProvider>
             <NotificationsProvider>
               <CalendarProvider>
-                {children}
+                <ConversationsProvider>
+                  {children}
+                </ConversationsProvider>
               </CalendarProvider>
             </NotificationsProvider>
           </AttendanceProvider>

@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useContext } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { mockConversations, mockUsers, User, mockTeachers, mockDirector, Conversation } from '@/lib/mock-data';
+import { mockUsers, User, mockTeachers, mockDirector, Conversation } from '@/lib/mock-data';
 import { SendHorizonal, PlusCircle, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -15,60 +15,47 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
+import { ConversationsContext } from '@/context/ConversationsContext';
+import { useToast } from '@/hooks/use-toast';
 
 const currentUserId = '1'; // Ana Martinez
 
 export default function StudentMessagesPage() {
-    const [conversations, setConversations] = useState(mockConversations.filter(c => c.participants.includes(currentUserId)));
-    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(conversations[0]?.id || null);
+    const { conversations, handleSendMessage, handleStartNewConversation } = useContext(ConversationsContext);
+    const { toast } = useToast();
+
+    const studentConversations = useMemo(() => conversations.filter(c => c.participants.includes(currentUserId)), [conversations]);
+
+    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(studentConversations[0]?.id || null);
     const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     
-    const selectedConversation = conversations.find(c => c.id === selectedConversationId);
+    const selectedConversation = studentConversations.find(c => c.id === selectedConversationId);
 
-    const handleSendMessage = (text: string, conversationId: string | null = selectedConversationId) => {
-        if (!conversationId || !text.trim()) return;
-
-        const newMessage = {
-            id: `MSG${Date.now()}`,
-            senderId: currentUserId,
-            text,
-            timestamp: 'ahora',
-        };
-
-        const updatedConversations = conversations.map(c =>
-            c.id === conversationId
-                ? { ...c, messages: [...c.messages, newMessage] }
-                : c
-        );
-        setConversations(updatedConversations);
+    const onSendMessage = (text: string) => {
+        if (!selectedConversationId || !text.trim()) return;
+        handleSendMessage(text, selectedConversationId, currentUserId);
     };
 
-    const handleStartNewConversation = (recipientId: string, text: string) => {
+    const onStartNewConversation = (recipientId: string, text: string) => {
         if(!recipientId || !text.trim()) return;
         
-        const existingConversation = conversations.find(c => c.participants.includes(recipientId));
-        if (existingConversation) {
-            handleSendMessage(text, existingConversation.id);
-            setSelectedConversationId(existingConversation.id);
-            return;
+        try {
+            const newConversationId = handleStartNewConversation(recipientId, text, currentUserId);
+            if (newConversationId) {
+                setSelectedConversationId(newConversationId);
+            }
+            toast({
+                title: 'Éxito',
+                description: 'Mensaje enviado.',
+            });
+        } catch(error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'No se pudo enviar el mensaje.',
+            });
         }
-
-        const newConversation: Conversation = {
-            id: `CONV${Date.now()}`,
-            participants: [currentUserId, recipientId],
-            messages: [
-                {
-                    id: `MSG${Date.now()}`,
-                    senderId: currentUserId,
-                    text,
-                    timestamp: 'ahora',
-                },
-            ],
-        };
-
-        setConversations(prev => [...prev, newConversation]);
-        setSelectedConversationId(newConversation.id);
     }
     
     const getOtherParticipant = (participants: string[]): User | undefined => {
@@ -77,12 +64,20 @@ export default function StudentMessagesPage() {
     }
 
     const filteredConversations = useMemo(() => {
-        if (!searchTerm) return conversations;
-        return conversations.filter(conv => {
+        if (!searchTerm) return studentConversations;
+        return studentConversations.filter(conv => {
             const otherUser = getOtherParticipant(conv.participants);
             return otherUser?.name.toLowerCase().includes(searchTerm.toLowerCase());
         });
-    }, [conversations, searchTerm]);
+    }, [studentConversations, searchTerm]);
+
+    // Effect to select a conversation if none is selected and new ones arrive
+    React.useEffect(() => {
+        if (!selectedConversationId && studentConversations.length > 0) {
+            setSelectedConversationId(studentConversations[0].id);
+        }
+    }, [studentConversations, selectedConversationId]);
+
 
   return (
     <>
@@ -189,7 +184,7 @@ export default function StudentMessagesPage() {
                     <form onSubmit={(e) => {
                         e.preventDefault();
                         const input = e.currentTarget.message as HTMLInputElement;
-                        handleSendMessage(input.value);
+                        onSendMessage(input.value);
                         input.value = '';
                     }} className="flex items-center gap-2">
                         <Input name="message" placeholder="Escribe tu mensaje..." autoComplete='off' className="bg-background"/>
@@ -218,7 +213,7 @@ export default function StudentMessagesPage() {
         isOpen={isNewMessageDialogOpen}
         onClose={() => setIsNewMessageDialogOpen(false)}
         onSendMessage={(recipientId, message) => {
-            handleStartNewConversation(recipientId, message);
+            onStartNewConversation(recipientId, message);
             setIsNewMessageDialogOpen(false);
         }}
         />

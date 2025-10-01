@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useContext } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { mockConversations, mockUsers, User, Conversation, mockTeachers, mockStudents } from '@/lib/mock-data';
+import { mockUsers, User, Conversation, mockTeachers, mockStudents } from '@/lib/mock-data';
 import { SendHorizonal, Search, PlusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -16,69 +16,38 @@ import { Textarea } from '@/components/ui/textarea';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { ConversationsContext } from '@/context/ConversationsContext';
 
 const currentUserId = 'D1'; // Director
 
 export default function DirectorMessagesPage() {
-    const [conversations, setConversations] = useState(mockConversations.filter(c => c.participants.includes(currentUserId)));
-    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(conversations[0]?.id || null);
+    const { conversations, handleSendMessage, handleStartNewConversation } = useContext(ConversationsContext);
+    
+    const directorConversations = useMemo(() => conversations.filter(c => c.participants.includes(currentUserId)), [conversations]);
+    
+    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(directorConversations[0]?.id || null);
     const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const { toast } = useToast();
     
-    const selectedConversation = conversations.find(c => c.id === selectedConversationId);
+    const selectedConversation = directorConversations.find(c => c.id === selectedConversationId);
 
-    const handleSendMessage = (text: string, conversationId: string | null = selectedConversationId) => {
-        if (!conversationId || !text.trim()) return;
-
-        const newMessage = {
-            id: `MSG${Date.now()}`,
-            senderId: currentUserId,
-            text,
-            timestamp: 'ahora',
-        };
-
-        const updatedConversations = conversations.map(c =>
-            c.id === conversationId
-                ? { ...c, messages: [...c.messages, newMessage] }
-                : c
-        );
-        setConversations(updatedConversations);
+    const onSendMessage = (text: string) => {
+        if (!selectedConversationId || !text.trim()) return;
+        handleSendMessage(text, selectedConversationId, currentUserId);
     };
 
-    const handleStartNewConversation = (recipientId: string, text: string) => {
+    const onStartNewConversation = (recipientId: string, text: string) => {
         if(!recipientId || !text.trim()) return;
         
         try {
-            const existingConversation = conversations.find(c => c.participants.includes(recipientId));
-            if (existingConversation) {
-                handleSendMessage(text, existingConversation.id);
-                setSelectedConversationId(existingConversation.id);
-                toast({
-                    title: 'Éxito',
-                    description: 'Mensaje enviado.',
-                });
-                return;
+            const newConversationId = handleStartNewConversation(recipientId, text, currentUserId);
+            if (newConversationId) {
+                setSelectedConversationId(newConversationId);
             }
-
-            const newConversation: Conversation = {
-                id: `CONV${Date.now()}`,
-                participants: [currentUserId, recipientId],
-                messages: [
-                    {
-                        id: `MSG${Date.now()}`,
-                        senderId: currentUserId,
-                        text,
-                        timestamp: 'ahora',
-                    },
-                ],
-            };
-
-            setConversations(prev => [...prev, newConversation]);
-            setSelectedConversationId(newConversation.id);
             toast({
                 title: 'Éxito',
-                description: 'Conversación iniciada y mensaje enviado.',
+                description: 'Mensaje enviado.',
             });
         } catch (error) {
             toast({
@@ -95,12 +64,19 @@ export default function DirectorMessagesPage() {
     }
 
     const filteredConversations = useMemo(() => {
-        if (!searchTerm) return conversations;
-        return conversations.filter(conv => {
+        if (!searchTerm) return directorConversations;
+        return directorConversations.filter(conv => {
             const otherUser = getOtherParticipant(conv.participants);
             return otherUser?.name.toLowerCase().includes(searchTerm.toLowerCase());
         });
-    }, [conversations, searchTerm]);
+    }, [directorConversations, searchTerm]);
+
+    // Effect to select a conversation if none is selected and new ones arrive
+    React.useEffect(() => {
+        if (!selectedConversationId && directorConversations.length > 0) {
+            setSelectedConversationId(directorConversations[0].id);
+        }
+    }, [directorConversations, selectedConversationId]);
 
   return (
     <>
@@ -207,7 +183,7 @@ export default function DirectorMessagesPage() {
                     <form onSubmit={(e) => {
                         e.preventDefault();
                         const input = e.currentTarget.message as HTMLInputElement;
-                        handleSendMessage(input.value);
+                        onSendMessage(input.value);
                         input.value = '';
                     }} className="flex items-center gap-2">
                         <Input name="message" placeholder="Escribe tu mensaje..." autoComplete='off' className="bg-background"/>
@@ -236,7 +212,7 @@ export default function DirectorMessagesPage() {
         isOpen={isNewMessageDialogOpen}
         onClose={() => setIsNewMessageDialogOpen(false)}
         onSendMessage={(recipientId, message) => {
-            handleStartNewConversation(recipientId, message);
+            onStartNewConversation(recipientId, message);
             setIsNewMessageDialogOpen(false);
         }}
         />
