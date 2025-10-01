@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, useContext } from 'react';
+import React, { useState, useMemo, useContext, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -72,7 +72,7 @@ export default function StudentMessagesPage() {
     }, [studentConversations, searchTerm]);
 
     // Effect to select a conversation if none is selected and new ones arrive
-    React.useEffect(() => {
+    useEffect(() => {
         if (!selectedConversationId && studentConversations.length > 0) {
             setSelectedConversationId(studentConversations[0].id);
         }
