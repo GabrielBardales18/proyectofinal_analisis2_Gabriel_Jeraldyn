@@ -24,18 +24,20 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     const [students, setStudents] = useState<Student[]>(mockStudents);
 
     const addStudent = (newStudentData: NewStudentData) => {
-        const timestamp = Date.now();
-        const nameParts = newStudentData.name.toLowerCase().split(' ').filter(Boolean);
-        const email = `${nameParts[0] || 'student'}.${nameParts[1] ? nameParts[1].charAt(0) : ''}${timestamp.toString().slice(-4)}@email.com`;
-        
-        const newStudent: Student = {
-            ...newStudentData,
-            id: (newStudentData.birthCertificate || `S${timestamp}`).replace(/\s/g, ''),
-            status: 'inactive',
-            email: email,
-            password: 'password123', // Default password
-        };
-        setStudents(prev => [...prev, newStudent]);
+        setStudents(prev => {
+            const timestamp = Date.now();
+            const nameParts = newStudentData.name.toLowerCase().split(' ').filter(Boolean);
+            const email = `${nameParts[0] || 'student'}.${nameParts[1] ? nameParts[1].charAt(0) : ''}${timestamp.toString().slice(-4)}@email.com`;
+            
+            const newStudent: Student = {
+                ...newStudentData,
+                id: `S${prev.length + 1}`,
+                status: 'inactive',
+                email: email,
+                password: 'password123', // Default password
+            };
+            return [...prev, newStudent];
+        });
     };
 
     const updateStudent = (updatedStudentData: Partial<Student> & { id: string }) => {
