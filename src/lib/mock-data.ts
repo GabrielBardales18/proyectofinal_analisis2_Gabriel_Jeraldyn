@@ -281,3 +281,6 @@ export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
     return Math.round(sum / 4) || 0;
 }
 
+
+
+    
