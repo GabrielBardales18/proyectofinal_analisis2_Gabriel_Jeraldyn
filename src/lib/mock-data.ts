@@ -123,7 +123,7 @@ export const mockAdmin: User = { id: 'A1', name: 'Admin', role: 'admin', email: 
 
 
 export const mockUsers: User[] = [
-    ...mockStudents.map(s => ({...s, role: 'student' as const, avatar: '/avatars/student.png', id: s.id })),
+    ...mockStudents.map(s => ({...s, role: 'student' as const, avatar: '/avatars/student.png' })),
     ...mockTeachers,
     { ...mockDirector, avatar: '/avatars/director.png' },
     mockAdmin,

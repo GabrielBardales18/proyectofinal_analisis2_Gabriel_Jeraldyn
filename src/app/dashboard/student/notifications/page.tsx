@@ -13,7 +13,7 @@ import {
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { mockGrades, mockStudents } from '@/lib/mock-data';
 
-const currentStudentId = '1111222220101';
+const currentStudentId = 'S1';
 
 export default function StudentNotificationsPage() {
   const { notifications } = useContext(NotificationsContext);
