@@ -95,21 +95,20 @@ export interface CalendarEvent {
 
 
 export const mockStudents: Student[] = [
-  { id: 'S1', name: 'Ana Martinez', grade: 'Quinto Grado', status: 'active', email: 'ana.martinez@email.com', password: 'password123', parentName: 'Maria Garcia', birthCertificate: '1111222220101', enrollmentYear: 2024 },
-  { id: 'S2', name: 'Carlos Rodriguez', grade: 'Quinto Grado', status: 'active', email: 'carlos.rodriguez@email.com', password: 'password123', parentName: 'Jose Rodriguez', birthCertificate: '2222333330101', enrollmentYear: 2024 },
-  { id: 'S3', name: 'Sofia Gomez', grade: 'Quinto Grado', status: 'active', email: 'sofia.gomez@email.com', password: 'password123', parentName: 'Laura Gomez', birthCertificate: '3333444440101', enrollmentYear: 2024 },
-  { id: 'S4', name: 'Luis Hernandez', grade: 'Cuarto Grado', status: 'active', email: 'luis.hernandez@email.com', password: 'password123', parentName: 'Pedro Hernandez', birthCertificate: '4444555550101', enrollmentYear: 2023 },
-  { id: 'S5', name: 'Isabella Diaz', grade: 'Cuarto Grado', status: 'active', email: 'isabella.diaz@email.com', password: 'password123', parentName: 'Ana Diaz', birthCertificate: '5555666660101', enrollmentYear: 2023 },
-  { id: 'S6', name: 'Mateo González', grade: 'Primer Grado', status: 'inactive', email: 'mateo.gonzalez@email.com', password: 'password123', parentName: 'Carlos González', birthCertificate: '6666777770101', enrollmentYear: 2024 },
-  { id: 'S7', name: 'Valentina Pérez', grade: 'Primer Grado', status: 'active', email: 'valentina.perez@email.com', password: 'password123', parentName: 'Lucía Pérez', birthCertificate: '7777888880101', enrollmentYear: 2024 },
-  { id: 'S8', name: 'Sebastián Ramírez', grade: 'Segundo Grado', status: 'inactive', email: 'sebastian.ramirez@email.com', password: 'password123', parentName: 'Javier Ramírez', birthCertificate: '8888999990101', enrollmentYear: 2023 },
-  { id: 'S9', name: 'Camila Torres', grade: 'Segundo Grado', status: 'active', email: 'camila.torres@email.com', password: 'password123', parentName: 'Mónica Torres', birthCertificate: '9999000000101', enrollmentYear: 2023 },
-  { id: 'S10', name: 'Benjamín Flores', grade: 'Tercer Grado', status: 'active', email: 'benjamin.flores@email.com', password: 'password123', parentName: 'Ricardo Flores', birthCertificate: '1010111110101', enrollmentYear: 2024 },
-  { id: 'S11', name: 'Julieta Morales', grade: 'Tercer Grado', status: 'active', email: 'julieta.morales@email.com', password: 'password123', parentName: 'Silvia Morales', birthCertificate: '1212222220101', enrollmentYear: 2023 },
-  { id: 'S12', name: 'Daniel Castillo', grade: 'Sexto Grado', status: 'active', email: 'daniel.castillo@email.com', password: 'password123', parentName: 'Roberto Castillo', birthCertificate: '1313333330101', enrollmentYear: 2024 },
-  { id: 'S13', name: 'Victoria Cruz', grade: 'Sexto Grado', status: 'inactive', email: 'victoria.cruz@email.com', password: 'password123', parentName: 'Gabriela Cruz', birthCertificate: '1414444440101', enrollmentYear: 2023 },
+  { id: '1111222220101', name: 'Ana Martinez', grade: 'Quinto Grado', status: 'active', email: 'ana.martinez@email.com', password: 'password123', parentName: 'Maria Garcia', birthCertificate: '1111222220101', enrollmentYear: 2024 },
+  { id: '2222333330101', name: 'Carlos Rodriguez', grade: 'Quinto Grado', status: 'active', email: 'carlos.rodriguez@email.com', password: 'password123', parentName: 'Jose Rodriguez', birthCertificate: '2222333330101', enrollmentYear: 2024 },
+  { id: '3333444440101', name: 'Sofia Gomez', grade: 'Quinto Grado', status: 'active', email: 'sofia.gomez@email.com', password: 'password123', parentName: 'Laura Gomez', birthCertificate: '3333444440101', enrollmentYear: 2024 },
+  { id: '4444555550101', name: 'Luis Hernandez', grade: 'Cuarto Grado', status: 'active', email: 'luis.hernandez@email.com', password: 'password123', parentName: 'Pedro Hernandez', birthCertificate: '4444555550101', enrollmentYear: 2023 },
+  { id: '5555666660101', name: 'Isabella Diaz', grade: 'Cuarto Grado', status: 'active', email: 'isabella.diaz@email.com', password: 'password123', parentName: 'Ana Diaz', birthCertificate: '5555666660101', enrollmentYear: 2023 },
+  { id: '6666777770101', name: 'Mateo González', grade: 'Primer Grado', status: 'inactive', email: 'mateo.gonzalez@email.com', password: 'password123', parentName: 'Carlos González', birthCertificate: '6666777770101', enrollmentYear: 2024 },
+  { id: '7777888880101', name: 'Valentina Pérez', grade: 'Primer Grado', status: 'active', email: 'valentina.perez@email.com', password: 'password123', parentName: 'Lucía Pérez', birthCertificate: '7777888880101', enrollmentYear: 2024 },
+  { id: '8888999990101', name: 'Sebastián Ramírez', grade: 'Segundo Grado', status: 'inactive', email: 'sebastian.ramirez@email.com', password: 'password123', parentName: 'Javier Ramírez', birthCertificate: '8888999990101', enrollmentYear: 2023 },
+  { id: '9999000000101', name: 'Camila Torres', grade: 'Segundo Grado', status: 'active', email: 'camila.torres@email.com', password: 'password123', parentName: 'Mónica Torres', birthCertificate: '9999000000101', enrollmentYear: 2023 },
+  { id: '1010111110101', name: 'Benjamín Flores', grade: 'Tercer Grado', status: 'active', email: 'benjamin.flores@email.com', password: 'password123', parentName: 'Ricardo Flores', birthCertificate: '1010111110101', enrollmentYear: 2024 },
+  { id: '1212222220101', name: 'Julieta Morales', grade: 'Tercer Grado', status: 'active', email: 'julieta.morales@email.com', password: 'password123', parentName: 'Silvia Morales', birthCertificate: '1212222220101', enrollmentYear: 2023 },
+  { id: '1313333330101', name: 'Daniel Castillo', grade: 'Sexto Grado', status: 'active', email: 'daniel.castillo@email.com', password: 'password123', parentName: 'Roberto Castillo', birthCertificate: '1313333330101', enrollmentYear: 2024 },
+  { id: '1414444440101', name: 'Victoria Cruz', grade: 'Sexto Grado', status: 'inactive', email: 'victoria.cruz@email.com', password: 'password123', parentName: 'Gabriela Cruz', birthCertificate: '1414444440101', enrollmentYear: 2023 },
 ];
-
 
 export const mockTeachers: Teacher[] = [
     { id: 'T1', name: 'Sr. Juan Perez', role: 'teacher', avatar: '/avatars/teacher.png', email: 'juan.perez@email.com', password: 'password123', status: 'active' },
@@ -180,18 +179,18 @@ export const getTeacherForCourse = (courseId: string, studentGrade: string): str
 
 
 export const mockGrades: Grade[] = [
-  { studentId: 'S1', courseId: 'C1', bimestre1: { actividades: 65, parcial: 8, examen: 15 }, bimestre2: { actividades: 60, parcial: 7, examen: 18 }, bimestre3: { actividades: 62, parcial: 9, examen: 17 }, bimestre4: { actividades: 65, parcial: 10, examen: 20 } },
-  { studentId: 'S1', courseId: 'C2', bimestre1: { actividades: 55, parcial: 7, examen: 12 }, bimestre2: { actividades: 58, parcial: 8, examen: 15 }, bimestre3: { actividades: 60, parcial: 6, examen: 13 }, bimestre4: { actividades: 55, parcial: 7, examen: 16 } },
-  { studentId: 'S1', courseId: 'C3', bimestre1: { actividades: 68, parcial: 8, examen: 18 }, bimestre2: { actividades: 70, parcial: 9, examen: 15 }, bimestre3: { actividades: 65, parcial: 8, examen: 16 }, bimestre4: { actividades: 67, parcial: 7, examen: 17 } },
-  { studentId: 'S1', courseId: 'C4', bimestre1: { actividades: 70, parcial: 10, examen: 18 }, bimestre2: { actividades: 68, parcial: 9, examen: 18 }, bimestre3: { actividades: 69, parcial: 8, examen: 19 }, bimestre4: { actividades: 70, parcial: 9, examen: 20 } },
-  { studentId: 'S2', courseId: 'C1', bimestre1: { actividades: 40, parcial: 5, examen: 10 }, bimestre2: { actividades: 45, parcial: 6, examen: 12 }, bimestre3: { actividades: 42, parcial: 4, examen: 11 }, bimestre4: { actividades: 48, parcial: 5, examen: 13 } },
-  { studentId: 'S2', courseId: 'C2', bimestre1: { actividades: 50, parcial: 6, examen: 12 }, bimestre2: { actividades: 52, parcial: 7, examen: 10 }, bimestre3: { actividades: 48, parcial: 5, examen: 11 }, bimestre4: { actividades: 51, parcial: 6, examen: 14 } },
-  { studentId: 'S3', courseId: 'C1', bimestre1: { actividades: 68, parcial: 9, examen: 20 }, bimestre2: { actividades: 65, parcial: 8, examen: 18 }, bimestre3: { actividades: 60, parcial: 10, examen: 19 }, bimestre4: { actividades: 65, parcial: 9, examen: 20 } },
-  { studentId: 'S3', courseId: 'C2', bimestre1: { actividades: 69, parcial: 9, examen: 18 }, bimestre2: { actividades: 70, parcial: 8, examen: 20 }, bimestre3: { actividades: 68, parcial: 9, examen: 19 }, bimestre4: { actividades: 69, parcial: 10, examen: 20 } },
-  { studentId: 'S4', courseId: 'C1', bimestre1: { actividades: 55, parcial: 8, examen: 18 }, bimestre2: { actividades: 60, parcial: 7, examen: 15 }, bimestre3: { actividades: 58, parcial: 9, examen: 16 }, bimestre4: { actividades: 62, parcial: 8, examen: 17 } },
-  { studentId: 'S4', courseId: 'C2', bimestre1: { actividades: 60, parcial: 8, examen: 12 }, bimestre2: { actividades: 55, parcial: 7, examen: 15 }, bimestre3: { actividades: 62, parcial: 9, examen: 13 }, bimestre4: { actividades: 65, parcial: 8, examen: 16 } },
-  { studentId: 'S5', courseId: 'C3', bimestre1: { actividades: 60, parcial: 8, examen: 12 }, bimestre2: { actividades: 55, parcial: 7, examen: 15 }, bimestre3: { actividades: 62, parcial: 9, examen: 13 }, bimestre4: { actividades: 65, parcial: 8, examen: 16 } },
-  { studentId: 'S5', courseId: 'C4', bimestre1: { actividades: 68, parcial: 9, examen: 18 }, bimestre2: { actividades: 70, parcial: 9, examen: 20 }, bimestre3: { actividades: 65, parcial: 8, examen: 17 }, bimestre4: { actividades: 67, parcial: 7, examen: 19 } },
+  { studentId: '1111222220101', courseId: 'C1', bimestre1: { actividades: 65, parcial: 8, examen: 15 }, bimestre2: { actividades: 60, parcial: 7, examen: 18 }, bimestre3: { actividades: 62, parcial: 9, examen: 17 }, bimestre4: { actividades: 65, parcial: 10, examen: 20 } },
+  { studentId: '1111222220101', courseId: 'C2', bimestre1: { actividades: 55, parcial: 7, examen: 12 }, bimestre2: { actividades: 58, parcial: 8, examen: 15 }, bimestre3: { actividades: 60, parcial: 6, examen: 13 }, bimestre4: { actividades: 55, parcial: 7, examen: 16 } },
+  { studentId: '1111222220101', courseId: 'C3', bimestre1: { actividades: 68, parcial: 8, examen: 18 }, bimestre2: { actividades: 70, parcial: 9, examen: 15 }, bimestre3: { actividades: 65, parcial: 8, examen: 16 }, bimestre4: { actividades: 67, parcial: 7, examen: 17 } },
+  { studentId: '1111222220101', courseId: 'C4', bimestre1: { actividades: 70, parcial: 10, examen: 18 }, bimestre2: { actividades: 68, parcial: 9, examen: 18 }, bimestre3: { actividades: 69, parcial: 8, examen: 19 }, bimestre4: { actividades: 70, parcial: 9, examen: 20 } },
+  { studentId: '2222333330101', courseId: 'C1', bimestre1: { actividades: 40, parcial: 5, examen: 10 }, bimestre2: { actividades: 45, parcial: 6, examen: 12 }, bimestre3: { actividades: 42, parcial: 4, examen: 11 }, bimestre4: { actividades: 48, parcial: 5, examen: 13 } },
+  { studentId: '2222333330101', courseId: 'C2', bimestre1: { actividades: 50, parcial: 6, examen: 12 }, bimestre2: { actividades: 52, parcial: 7, examen: 10 }, bimestre3: { actividades: 48, parcial: 5, examen: 11 }, bimestre4: { actividades: 51, parcial: 6, examen: 14 } },
+  { studentId: '3333444440101', courseId: 'C1', bimestre1: { actividades: 68, parcial: 9, examen: 20 }, bimestre2: { actividades: 65, parcial: 8, examen: 18 }, bimestre3: { actividades: 60, parcial: 10, examen: 19 }, bimestre4: { actividades: 65, parcial: 9, examen: 20 } },
+  { studentId: '3333444440101', courseId: 'C2', bimestre1: { actividades: 69, parcial: 9, examen: 18 }, bimestre2: { actividades: 70, parcial: 8, examen: 20 }, bimestre3: { actividades: 68, parcial: 9, examen: 19 }, bimestre4: { actividades: 69, parcial: 10, examen: 20 } },
+  { studentId: '4444555550101', courseId: 'C1', bimestre1: { actividades: 55, parcial: 8, examen: 18 }, bimestre2: { actividades: 60, parcial: 7, examen: 15 }, bimestre3: { actividades: 58, parcial: 9, examen: 16 }, bimestre4: { actividades: 62, parcial: 8, examen: 17 } },
+  { studentId: '4444555550101', courseId: 'C2', bimestre1: { actividades: 60, parcial: 8, examen: 12 }, bimestre2: { actividades: 55, parcial: 7, examen: 15 }, bimestre3: { actividades: 62, parcial: 9, examen: 13 }, bimestre4: { actividades: 65, parcial: 8, examen: 16 } },
+  { studentId: '5555666660101', courseId: 'C3', bimestre1: { actividades: 60, parcial: 8, examen: 12 }, bimestre2: { actividades: 55, parcial: 7, examen: 15 }, bimestre3: { actividades: 62, parcial: 9, examen: 13 }, bimestre4: { actividades: 65, parcial: 8, examen: 16 } },
+  { studentId: '5555666660101', courseId: 'C4', bimestre1: { actividades: 68, parcial: 9, examen: 18 }, bimestre2: { actividades: 70, parcial: 9, examen: 20 }, bimestre3: { actividades: 65, parcial: 8, examen: 17 }, bimestre4: { actividades: 67, parcial: 7, examen: 19 } },
 ];
 
 
@@ -204,24 +203,24 @@ export const mockNotifications: Notification[] = [
 export const mockConversations: Conversation[] = [
     {
         id: 'CONV1',
-        participants: ['S1', 'T1'], // Ana Martinez y Sr. Juan Perez
+        participants: ['1111222220101', 'T1'], // Ana Martinez y Sr. Juan Perez
         messages: [
-            { id: 'MSG1', senderId: 'S1', text: 'Hola Sr. Perez, tengo una pregunta sobre la tarea de matemáticas.', timestamp: 'hace 2 horas' },
+            { id: 'MSG1', senderId: '1111222220101', text: 'Hola Sr. Perez, tengo una pregunta sobre la tarea de matemáticas.', timestamp: 'hace 2 horas' },
             { id: 'MSG2', senderId: 'T1', text: 'Hola Ana, claro. ¿En qué te puedo ayudar?', timestamp: 'hace 1 hora' },
         ],
     },
     {
         id: 'CONV2',
-        participants: ['S1', 'D1'], // Ana Martinez y Director
+        participants: ['1111222220101', 'D1'], // Ana Martinez y Director
         messages: [
-            { id: 'MSG3', senderId: 'S1', text: 'Estimado Director, quería consultar sobre el próximo evento escolar.', timestamp: 'hace 1 día' },
+            { id: 'MSG3', senderId: '1111222220101', text: 'Estimado Director, quería consultar sobre el próximo evento escolar.', timestamp: 'hace 1 día' },
         ],
     },
     {
         id: 'CONV3',
-        participants: ['S2', 'T1'], // Carlos Rodriguez y Sr. Juan Perez (asignado a 5to grado)
+        participants: ['2222333330101', 'T1'], // Carlos Rodriguez y Sr. Juan Perez (asignado a 5to grado)
         messages: [
-            { id: 'MSG4', senderId: 'S2', text: 'Sr. Perez, ¿podría revisar mi proyecto de ciencias?', timestamp: 'hace 3 horas' },
+            { id: 'MSG4', senderId: '2222333330101', text: 'Sr. Perez, ¿podría revisar mi proyecto de ciencias?', timestamp: 'hace 3 horas' },
         ],
     },
      {
@@ -239,18 +238,18 @@ export const mockAttendance: DailyAttendance[] = [
         courseId: 'C1',
         date: '2024-07-28',
         records: [
-            { studentId: 'S1', status: 'presente' },
-            { studentId: 'S2', status: 'ausente' },
-            { studentId: 'S3', status: 'presente' },
+            { studentId: '1111222220101', status: 'presente' },
+            { studentId: '2222333330101', status: 'ausente' },
+            { studentId: '3333444440101', status: 'presente' },
         ]
     },
      {
         courseId: 'C1',
         date: '2024-07-27',
         records: [
-            { studentId: 'S1', status: 'presente' },
-            { studentId: 'S2', status: 'presente' },
-            { studentId: 'S3', status: 'tardanza_justificada' },
+            { studentId: '1111222220101', status: 'presente' },
+            { studentId: '2222333330101', status: 'presente' },
+            { studentId: '3333444440101', status: 'tardanza_justificada' },
         ]
     }
 ];

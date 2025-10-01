@@ -25,13 +25,16 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
 
     const addStudent = (newStudentData: NewStudentData) => {
         setStudents(prev => {
+            if (!newStudentData.birthCertificate) {
+                throw new Error("El CUI es obligatorio para crear un nuevo estudiante.");
+            }
             const timestamp = Date.now();
             const nameParts = newStudentData.name.toLowerCase().split(' ').filter(Boolean);
             const email = `${nameParts[0] || 'student'}.${nameParts[1] ? nameParts[1].charAt(0) : ''}${timestamp.toString().slice(-4)}@email.com`;
             
             const newStudent: Student = {
                 ...newStudentData,
-                id: `S${prev.length + 1}`,
+                id: newStudentData.birthCertificate, // Usar CUI como ID
                 status: 'inactive',
                 email: email,
                 password: 'password123', // Default password

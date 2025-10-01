@@ -40,7 +40,7 @@ declare module 'jspdf' {
   }
 }
 
-const studentId = 'S1'; // Mocking for Ana Martinez
+const studentId = '1111222220101'; // Mocking for Ana Martinez
 const student = mockStudents.find(s => s.id === studentId);
 const studentGrades = mockGrades.filter((g) => g.studentId === studentId);
 

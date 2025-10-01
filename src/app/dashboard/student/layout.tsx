@@ -40,6 +40,9 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { NotificationsContext } from '@/context/NotificationsContext';
+import { mockStudents } from '@/lib/mock-data';
+
+const currentStudentId = '1111222220101'; // Ana Martinez
 
 export default function StudentLayout({
   children,
@@ -49,6 +52,7 @@ export default function StudentLayout({
   const pathname = usePathname();
   const { notifications } = useContext(NotificationsContext);
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
+  const student = mockStudents.find(s => s.id === currentStudentId);
 
   useEffect(() => {
     // A more realistic approach would check for unread notifications
@@ -93,11 +97,11 @@ export default function StudentLayout({
                   <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                        <Avatar className="h-9 w-9">
                           <AvatarImage src="https://placehold.co/100x100.png" alt="Usuario" data-ai-hint="user avatar" />
-                          <AvatarFallback>A</AvatarFallback>
+                          <AvatarFallback>{student?.name.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start text-left">
-                          <p className="font-medium">Ana Martinez</p>
-                          <p className="text-xs text-muted-foreground">ana.martinez@email.com</p>
+                          <p className="font-medium">{student?.name}</p>
+                          <p className="text-xs text-muted-foreground">{student?.email}</p>
                       </div>
                       <ChevronDown className="ml-auto h-4 w-4" />
                   </Button>

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useMemo, useContext, useEffect } from 'react';
@@ -18,7 +19,7 @@ import { Card } from '@/components/ui/card';
 import { ConversationsContext } from '@/context/ConversationsContext';
 import { useToast } from '@/hooks/use-toast';
 
-const currentUserId = 'S1'; // Ana Martinez
+const currentUserId = '1111222220101'; // Ana Martinez
 
 export default function StudentMessagesPage() {
     const { conversations, handleSendMessage, handleStartNewConversation } = useContext(ConversationsContext);
@@ -120,7 +121,7 @@ export default function StudentMessagesPage() {
                                 )}
                             >
                                 <Avatar className="h-10 w-10 border">
-                                    <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
+                                    <AvatarImage src={'https://placehold.co/100x100.png'} data-ai-hint="user avatar" />
                                     <AvatarFallback>{otherUser?.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
                                 <div className="flex-1 overflow-hidden">
@@ -143,7 +144,7 @@ export default function StudentMessagesPage() {
             <>
                 <div className="p-4 border-b flex items-center gap-4 bg-card">
                      <Avatar className="h-10 w-10 border">
-                        <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
+                        <AvatarImage src={'https://placehold.co/100x100.png'} data-ai-hint="user avatar" />
                         <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div>
@@ -163,7 +164,7 @@ export default function StudentMessagesPage() {
                             >
                                 {msg.senderId !== currentUserId && (
                                     <Avatar className="h-9 w-9 border">
-                                         <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
+                                         <AvatarImage src={'https://placehold.co/100x100.png'} data-ai-hint="user avatar" />
                                         <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                 )}
