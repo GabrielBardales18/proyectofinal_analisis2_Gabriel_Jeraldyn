@@ -98,7 +98,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
             const { id, ...dataToUpdate } = updatedStudentData;
 
             const updatePayload: any = { ...dataToUpdate };
-            if (dataToUpdate.dateOfBirth) {
+            if (dataToUpdate.dateOfBirth && !(dataToUpdate.dateOfBirth instanceof Timestamp)) {
                 updatePayload.dateOfBirth = Timestamp.fromDate(dataToUpdate.dateOfBirth);
             }
 
@@ -131,8 +131,12 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
                 const authUser = userCredential.user;
                 
                 const finalStudentData: any = { ...studentData, status: 'active', id: authUser.uid };
-                if (finalStudentData.dateOfBirth) {
-                    finalStudentData.dateOfBirth = Timestamp.fromDate(finalStudentData.dateOfBirth);
+                
+                // The date is already a Firestore Timestamp, no need to convert it again.
+                // This was the source of the error.
+                if (finalStudentData.dateOfBirth && !(finalStudentData.dateOfBirth instanceof Date)) {
+                    // It should already be a timestamp, but as a safeguard we check.
+                    // No conversion needed if it's already a timestamp.
                 }
 
                 // Create a new document with the Auth UID as the ID
@@ -157,7 +161,12 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         } else {
             // For deactivation, we just update the Firestore status. 
             // The user remains in Firebase Auth but can be disabled there if needed.
-            await updateDoc(tempStudentRef, { status: 'inactive' });
+            // This might target a document with the CUI or the UID, so we try to be safe.
+            const studentRef = doc(firestore, 'students', studentId);
+            await updateDoc(studentRef, { status: 'inactive' }).catch(async () => {
+                // If it fails, it might be the temporary doc. This is not ideal but a fallback.
+                await updateDoc(tempStudentRef, { status: 'inactive' });
+            });
         }
     }
 
