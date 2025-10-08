@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useContext } from 'react';
 import {
   Card,
   CardContent,
@@ -19,7 +19,7 @@ import {
     TableRow,
   } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockGrades, mockStudents, Grade, getAverage, calculateBimesterScore, getTeacherForCourse } from '@/lib/mock-data';
+import { mockStudents, Grade, getAverage, calculateBimesterScore, getTeacherForCourse } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -33,6 +33,9 @@ import { File, Sheet } from 'lucide-react';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { GradesContext } from '@/context/GradesContext';
+import { CoursesContext } from '@/context/CoursesContext';
+import { useUser } from '@/firebase';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -40,50 +43,54 @@ declare module 'jspdf' {
   }
 }
 
-const studentId = '1'; // Mocking for Ana Martinez
-const student = mockStudents.find(s => s.id === studentId);
-const studentGrades = mockGrades.filter((g) => g.studentId === studentId);
-
-type GradeWithCourseInfo = Grade & {
-    courseName?: string;
-    teacher?: string;
-    average: number;
-}
-
-const combinedData: GradeWithCourseInfo[] = studentGrades.map(grade => {
-    const course = mockCourses.find(c => c.id === grade.courseId);
-    const studentInfo = mockStudents.find(s => s.id === grade.studentId);
-    const teacherName = getTeacherForCourse(grade.courseId, studentInfo!.grade);
-    const average = getAverage(grade);
-    return {
-        ...grade,
-        courseName: course?.name,
-        teacher: teacherName,
-        average,
-    }
-})
-
 
 export default function StudentDashboard() {
+  const { user } = useUser(); // Using Firebase user
+  const { grades } = useContext(GradesContext);
+  const { courses } = useContext(CoursesContext);
+  
+  // Find the student profile from mock data using a property from the auth user if available
+  // In a real app, you might fetch a 'students' collection doc using user.uid
+  const student = useMemo(() => mockStudents.find(s => s.email === user?.email), [user]);
+  const studentGrades = useMemo(() => grades.filter((g) => g.studentId === student?.id), [grades, student]);
+
   const [selectedYear, setSelectedYear] = useState('2024');
   const [selectedCourse, setSelectedCourse] = useState('all');
   const [selectedBimester, setSelectedBimester] = useState('all');
 
+  type GradeWithCourseInfo = Grade & {
+    courseName?: string;
+    teacher?: string;
+    average: number;
+  }
+  
+  const combinedData: GradeWithCourseInfo[] = useMemo(() => studentGrades.map(grade => {
+      const course = courses.find(c => c.id === grade.courseId);
+      const studentInfo = mockStudents.find(s => s.id === grade.studentId);
+      const teacherName = getTeacherForCourse(grade.courseId, studentInfo!.grade);
+      const average = getAverage(grade);
+      return {
+          ...grade,
+          courseName: course?.name,
+          teacher: teacherName,
+          average,
+      }
+  }), [studentGrades, courses]);
+
   const studentCourses = useMemo(() => {
     const courseIds = new Set(studentGrades.map(g => g.courseId));
-    return mockCourses.filter(c => courseIds.has(c.id));
-  }, []);
+    return courses.filter(c => courseIds.has(c.id));
+  }, [studentGrades, courses]);
 
   const filteredData = useMemo(() => {
-    // Aquí se podría añadir lógica para filtrar por año si los datos tuvieran esa dimensión
     if (selectedCourse === 'all') {
       return combinedData;
     }
     return combinedData.filter(data => data.courseId === selectedCourse);
-  }, [selectedCourse, selectedYear]);
+  }, [selectedCourse, selectedYear, combinedData]);
 
   const getCardDescription = () => {
-    const courseName = selectedCourse === 'all' ? 'todos los cursos' : mockCourses.find(c => c.id === selectedCourse)?.name;
+    const courseName = selectedCourse === 'all' ? 'todos los cursos' : courses.find(c => c.id === selectedCourse)?.name;
     if (selectedBimester === 'all') {
       return `Viendo el resumen anual para ${courseName} del año ${selectedYear}.`
     }
@@ -124,6 +131,10 @@ export default function StudentDashboard() {
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Calificaciones');
     XLSX.writeFile(workbook, `calificaciones_${student?.name?.replace(' ', '_')}.xlsx`);
   };
+
+  if (!student) {
+      return <div>Cargando perfil del estudiante...</div>
+  }
 
   return (
     <div className="grid gap-6">
@@ -257,5 +268,3 @@ export default function StudentDashboard() {
     </div>
   );
 }
-
-    

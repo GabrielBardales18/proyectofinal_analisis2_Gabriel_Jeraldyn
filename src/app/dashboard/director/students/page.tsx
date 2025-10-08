@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Student, mockCourses, mockGrades } from '@/lib/mock-data';
+import { Student } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -43,6 +43,9 @@ import * as XLSX from 'xlsx';
 import { StudentsContext } from '@/context/StudentsContext';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { WithId } from '@/firebase';
+import { CoursesContext } from '@/context/CoursesContext';
+import { GradesContext } from '@/context/GradesContext';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -52,13 +55,16 @@ declare module 'jspdf' {
 
 export default function DirectorStudentsPage() {
     const { students, updateStudent, updateStudentStatus } = useContext(StudentsContext);
+    const { courses } = useContext(CoursesContext);
+    const { grades } = useContext(GradesContext);
+
     const [isFormOpen, setIsFormOpen] = useState(false);
-    const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+    const [editingStudent, setEditingStudent] = useState<WithId<Student> | null>(null);
     const [nameFilter, setNameFilter] = useState('');
     const [courseFilter, setCourseFilter] = useState('all');
     const { toast } = useToast();
 
-    const handleUpdateStudent = (student: Student) => {
+    const handleUpdateStudent = (student: WithId<Student>) => {
         try {
             updateStudent(student);
             toast({
@@ -90,7 +96,7 @@ export default function DirectorStudentsPage() {
         }
     };
 
-    const openEditForm = (student: Student) => {
+    const openEditForm = (student: WithId<Student>) => {
         setEditingStudent(student);
         setIsFormOpen(true);
     }
@@ -110,14 +116,14 @@ export default function DirectorStudentsPage() {
         }
 
         if (courseFilter !== 'all') {
-            const studentIdsInCourse = mockGrades
+            const studentIdsInCourse = grades
                 .filter(grade => grade.courseId === courseFilter)
                 .map(grade => grade.studentId);
             filtered = filtered.filter(student => studentIdsInCourse.includes(student.id));
         }
 
         return filtered;
-    }, [students, nameFilter, courseFilter]);
+    }, [students, nameFilter, courseFilter, grades]);
 
     const handleExportPDF = () => {
         const doc = new jsPDF();
@@ -184,7 +190,7 @@ export default function DirectorStudentsPage() {
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">Todos los cursos</SelectItem>
-                        {mockCourses.map(course => (
+                        {courses.map(course => (
                             <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
                         ))}
                     </SelectContent>
@@ -248,7 +254,7 @@ export default function DirectorStudentsPage() {
   );
 }
 
-function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boolean, onClose: () => void, onSubmit: (student: Student) => void, student: Student | null }) {
+function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boolean, onClose: () => void, onSubmit: (student: WithId<Student>) => void, student: WithId<Student> | null }) {
     
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();

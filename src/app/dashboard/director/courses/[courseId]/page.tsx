@@ -19,12 +19,13 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockStudents, getAverage, Grade, calculateBimesterScore, getTeacherForCourse } from '@/lib/mock-data';
+import { mockStudents, getAverage, Grade, calculateBimesterScore, getTeacherForCourse } from '@/lib/mock-data';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GradesContext } from '@/context/GradesContext';
+import { CoursesContext } from '@/context/CoursesContext';
 
 
 type GradeWithStudentInfo = Grade & {
@@ -36,11 +37,13 @@ type GradeWithStudentInfo = Grade & {
 export default function CourseDetailPage() {
   const params = useParams();
   const courseId = params.courseId as string;
-  const course = mockCourses.find(c => c.id === courseId);
+  const { courses } = useContext(CoursesContext);
+  const course = courses.find(c => c.id === courseId);
   const { grades } = useContext(GradesContext);
 
   if (!course) {
-    notFound();
+    // This can happen briefly on first load
+    return <div>Cargando...</div>;
   }
   
   const courseGrades = grades.filter(g => g.courseId === course.id);

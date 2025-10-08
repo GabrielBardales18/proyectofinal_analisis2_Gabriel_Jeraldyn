@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { BookOpen, File, Sheet, PlusCircle } from 'lucide-react';
 import {
   Card,
@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { mockCourses, mockStudents, mockGrades, getTeacherForCourse } from '@/lib/mock-data';
+import { mockStudents, getTeacherForCourse, gradeCourseAssignments } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -29,6 +29,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { CoursesContext } from '@/context/CoursesContext';
+import { GradesContext } from '@/context/GradesContext';
+import { WithId } from '@/firebase';
+import { Course } from '@/lib/mock-data';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -37,18 +41,15 @@ declare module 'jspdf' {
 }
 
 export default function DirectorCoursesPage() {
-  const [courses, setCourses] = useState(mockCourses);
+  const { courses, addCourse } = useContext(CoursesContext);
+  const { grades } = useContext(GradesContext);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const handleAddCourse = (courseName: string) => {
     if (courseName.trim() === '') return;
     try {
-        const newCourse = {
-            id: `C${courses.length + 1}`,
-            name: courseName,
-        };
-        setCourses(prev => [...prev, newCourse]);
+        addCourse({ name: courseName });
         setIsCreateDialogOpen(false);
         toast({
             title: 'Éxito',
@@ -64,7 +65,7 @@ export default function DirectorCoursesPage() {
   };
 
   const coursesWithDetails = courses.map(course => {
-    const studentIds = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId));
+    const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));
     const students = mockStudents.filter(s => studentIds.has(s.id));
     const sampleStudent = students[0];
     const teacher = sampleStudent ? getTeacherForCourse(course.id, sampleStudent.grade) : 'No asignado';

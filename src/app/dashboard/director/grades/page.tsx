@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import {
   Card,
   CardContent,
@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, allGrades, gradeCourseAssignments as initialAssignments } from '@/lib/mock-data';
+import { allGrades, gradeCourseAssignments as initialAssignments } from '@/lib/mock-data';
 import { PenSquare } from 'lucide-react';
 import {
   Dialog,
@@ -32,6 +32,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import { CoursesContext } from '@/context/CoursesContext';
 
 export default function DirectorGradesPage() {
   const [assignments, setAssignments] = useState(initialAssignments);
@@ -130,6 +131,7 @@ function AssignmentForm({
   assignments: string[];
   onSave: (gradeName: string, courseIds: string[]) => void;
 }) {
+  const { courses: mockCourses } = useContext(CoursesContext);
   const [selectedCourses, setSelectedCourses] = useState(assignments);
 
   const handleCheckboxChange = (courseId: string) => {

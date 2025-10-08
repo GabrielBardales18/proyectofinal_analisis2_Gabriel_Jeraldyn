@@ -1,34 +1,68 @@
 
 'use client'
 
-import React, { createContext, useState, ReactNode } from 'react';
-import { mockGrades, Grade } from '@/lib/mock-data';
+import React, { createContext, ReactNode } from 'react';
+import { collection, doc, updateDoc, where, query, getDocs } from 'firebase/firestore';
+import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { Grade } from '@/lib/mock-data';
+
 
 interface GradesContextType {
-    grades: Grade[];
-    updateGrade: (updatedGrade: Grade) => void;
+    grades: WithId<Grade>[];
+    updateGrade: (updatedGrade: WithId<Grade>) => void;
+    loading: boolean;
+    error: Error | null;
 }
 
 export const GradesContext = createContext<GradesContextType>({
     grades: [],
     updateGrade: () => {},
+    loading: true,
+    error: null,
 });
 
 export const GradesProvider = ({ children }: { children: ReactNode }) => {
-    const [grades, setGrades] = useState<Grade[]>(mockGrades);
+    const firestore = useFirestore();
+    
+    const gradesCollection = useMemoFirebase(() => collection(firestore, 'grades'), [firestore]);
+    const { data: gradesData, isLoading: loading, error } = useCollection<Grade>(gradesCollection);
 
-    const updateGrade = (updatedGrade: Grade) => {
-        setGrades(prevGrades =>
-            prevGrades.map(g =>
-                g.studentId === updatedGrade.studentId && g.courseId === updatedGrade.courseId
-                    ? updatedGrade
-                    : g
-            )
-        );
+    const grades = gradesData || [];
+
+    const updateGrade = async (updatedGrade: WithId<Grade>) => {
+        if (!firestore) return;
+        try {
+            // Because we don't know the document ID directly from the Grade object structure,
+            // we have to query for it first based on studentId and courseId.
+            // This assumes a single grade document per student-course pair.
+            const q = query(
+                gradesCollection,
+                where('studentId', '==', updatedGrade.studentId),
+                where('courseId', '==', updatedGrade.courseId)
+            );
+            
+            const querySnapshot = await getDocs(q);
+            
+            if (querySnapshot.empty) {
+                console.error(`No grade document found for student ${updatedGrade.studentId} in course ${updatedGrade.courseId}`);
+                throw new Error("Grade document not found to update.");
+            }
+            
+            // Assuming only one document will match
+            const gradeDocRef = querySnapshot.docs[0].ref;
+            const { id, ...dataToUpdate } = updatedGrade; // Exclude client-side ID from Firestore data
+            await updateDoc(gradeDocRef, dataToUpdate);
+
+        } catch (e) {
+            console.error("Error updating grade: ", e);
+            // Optionally, re-throw or handle the error in the UI
+            throw e;
+        }
     };
 
+
     return (
-        <GradesContext.Provider value={{ grades, updateGrade }}>
+        <GradesContext.Provider value={{ grades, updateGrade, loading, error }}>
             {children}
         </GradesContext.Provider>
     );
