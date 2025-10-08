@@ -6,8 +6,6 @@ import React, { createContext, ReactNode } from 'react';
 import {
   collection,
   doc,
-  addDoc,
-  updateDoc,
   serverTimestamp,
   setDoc,
 } from 'firebase/firestore';
@@ -72,7 +70,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
        try {
         const userRef = doc(firestore, 'users', updatedUserData.id);
         const { id, ...dataToUpdate } = updatedUserData;
-        await updateDoc(userRef, dataToUpdate);
+        await setDoc(userRef, dataToUpdate, { merge: true });
       } catch (e) {
         console.error("Error updating user: ", e);
         throw e;
@@ -83,7 +81,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         if (!firestore) return;
         try {
             const userRef = doc(firestore, 'users', userId);
-            await updateDoc(userRef, { status });
+            await setDoc(userRef, { status }, { merge: true });
         } catch (e) {
             console.error("Error updating user status: ", e);
             throw e;
