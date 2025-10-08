@@ -19,7 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Grade, BimesterGrade, calculateBimesterScore } from '@/lib/mock-data';
-import { ArrowLeft, ClipboardCheck, PenSquare } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, PenSquare, Sparkles, Wand } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
 import {
@@ -40,6 +40,8 @@ import { useUser, WithId } from '@/firebase';
 import { CoursesContext } from '@/context/CoursesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { UsersContext } from '@/context/UsersContext';
+import { StudentPerformanceInput, StudentPerformanceOutput, summarizeStudentPerformance } from '@/ai/flows/summarize-performance';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type GradeWithStudentInfo = WithId<Grade> & {
     studentName?: string;
@@ -61,6 +63,11 @@ export default function CourseDetailPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingGrade, setEditingGrade] = useState<GradeWithStudentInfo | null>(null);
   const { toast } = useToast();
+
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [summaryContent, setSummaryContent] = useState<StudentPerformanceOutput | null>(null);
+  const [isSummaryLoading, setIsSummaryLoading] = useState(false);
+  const [selectedStudentForSummary, setSelectedStudentForSummary] = useState<GradeWithStudentInfo | null>(null);
 
   const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
     const bimester1Score = calculateBimesterScore(grade.bimestre1);
@@ -110,6 +117,40 @@ export default function CourseDetailPage() {
     }
   }
 
+  const handleGenerateSummary = async (studentData: GradeWithStudentInfo) => {
+    setSelectedStudentForSummary(studentData);
+    setIsSummaryOpen(true);
+    setIsSummaryLoading(true);
+    setSummaryContent(null);
+
+    const studentAllGrades = grades.filter(g => g.studentId === studentData.studentId);
+    const performanceInput: StudentPerformanceInput = {
+        studentName: studentData.studentName || 'Desconocido',
+        grades: studentAllGrades.map(g => {
+            const courseInfo = courses.find(c => c.id === g.courseId);
+            return {
+                courseName: courseInfo?.name || 'Curso Desconocido',
+                average: getAverage(g),
+            }
+        })
+    };
+
+    try {
+        const summary = await summarizeStudentPerformance(performanceInput);
+        setSummaryContent(summary);
+    } catch (error) {
+        console.error("Error generating summary:", error);
+        toast({
+            variant: "destructive",
+            title: "Error de IA",
+            description: "No se pudo generar el resumen del estudiante.",
+        });
+        setIsSummaryOpen(false);
+    } finally {
+        setIsSummaryLoading(false);
+    }
+  };
+
   return (
     <div className="grid gap-6">
       <div className="flex items-center justify-between">
@@ -135,7 +176,7 @@ export default function CourseDetailPage() {
       <Card>
         <CardHeader>
           <CardTitle>Estudiantes Matriculados</CardTitle>
-          <CardDescription>Ver y editar el rendimiento de los estudiantes en este curso.</CardDescription>
+          <CardDescription>Ver y editar el rendimiento de los estudiantes en este curso. Utilice la IA para generar resúmenes.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -165,6 +206,10 @@ export default function CourseDetailPage() {
                   <TableCell className="text-center">{calculateBimesterScore(data.bimestre3)}</TableCell>
                   <TableCell className="text-center">{calculateBimesterScore(data.bimestre4)}</TableCell>
                   <TableCell className="text-right">
+                    <Button variant="outline" size="sm" onClick={() => handleGenerateSummary(data)}>
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Resumen IA
+                    </Button>
                     <Dialog open={isFormOpen && editingGrade?.studentId === data.studentId} onOpenChange={(isOpen) => !isOpen && handleCloseForm()}>
                       <DialogTrigger asChild>
                         <Button variant="ghost" size="icon" onClick={() => handleOpenForm(data)}>
@@ -187,6 +232,13 @@ export default function CourseDetailPage() {
           </Table>
         </CardContent>
       </Card>
+      <SummaryDialog
+        isOpen={isSummaryOpen}
+        onClose={() => setIsSummaryOpen(false)}
+        summary={summaryContent}
+        studentName={selectedStudentForSummary?.studentName}
+        isLoading={isSummaryLoading}
+      />
     </div>
   );
 }
@@ -269,5 +321,62 @@ function BimesterFormTab({ value, bimesterGrade, setBimesterGrade }: { value: st
             </div>
         </TabsContent>
     )
+}
+
+function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { isOpen: boolean, onClose: () => void, summary: StudentPerformanceOutput | null, studentName?: string, isLoading: boolean }) {
+  if (!isOpen) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Wand />
+            Resumen de Rendimiento de {studentName}
+          </DialogTitle>
+          <DialogDescription>
+            Este resumen fue generado por IA. Úsalo como una guía y no como una evaluación definitiva.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto pr-4">
+          {isLoading ? (
+            <div className="space-y-4">
+                <Skeleton className="h-4 w-1/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-4/5" />
+                 <Skeleton className="h-4 w-1/3 mt-4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+            </div>
+          ) : summary ? (
+            <>
+              <div>
+                <h3 className="font-semibold mb-2">Resumen General</h3>
+                <p className="text-sm text-muted-foreground">{summary.summary}</p>
+              </div>
+              <div>
+                <h3 className="font-semibold mb-2">Puntos Fuertes</h3>
+                <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                  {summary.strengths.map((item, i) => <li key={i}>{item}</li>)}
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-semibold mb-2">Áreas de Mejora</h3>
+                <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                  {summary.areasForImprovement.map((item, i) => <li key={i}>{item}</li>)}
+                </ul>
+              </div>
+            </>
+          ) : (
+             <p className="text-sm text-muted-foreground text-center">No se pudo cargar el resumen.</p>
+          )}
+        </div>
+        <DialogFooter>
+          <Button onClick={onClose}>Cerrar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
 }
     
