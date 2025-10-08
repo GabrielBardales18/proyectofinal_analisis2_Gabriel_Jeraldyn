@@ -118,19 +118,18 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
             return existingConversation.id;
         }
 
-        const newMessage: FirestoreMessage = {
-            senderId,
-            text,
-            timestamp: serverTimestamp(),
-        };
-
-        const newConversation: Conversation = {
-            participants: [senderId, recipientId].sort(), // Sort participants for consistent querying
-            messages: [newMessage],
+        const newConversationData = {
+            participants: [senderId, recipientId].sort(),
+            messages: [], // Create with an empty array
         };
         
         try {
-            const docRef = await addDoc(conversationsRef, newConversation);
+            // Step 1: Create the conversation document with an empty messages array.
+            const docRef = await addDoc(conversationsRef, newConversationData);
+            
+            // Step 2: Add the first message to the newly created conversation.
+            await handleSendMessage(text, docRef.id, senderId);
+
             return docRef.id;
         } catch (e) {
             console.error("Error starting new conversation: ", e);
