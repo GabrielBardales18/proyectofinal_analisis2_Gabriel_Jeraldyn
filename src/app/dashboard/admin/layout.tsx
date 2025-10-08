@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -35,6 +34,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
+import { useUser } from '@/firebase';
 
 export default function AdminLayout({
   children,
@@ -42,6 +42,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { user } = useUser();
 
   const menuItems = [
     { href: '/dashboard/admin/users', icon: <Users />, label: 'Gestionar Usuarios', tooltip: 'Gestionar Usuarios' },
@@ -76,12 +77,12 @@ export default function AdminLayout({
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                     <Avatar className="h-9 w-9">
-                        <AvatarImage src="https://placehold.co/100x100.png" alt="Admin" data-ai-hint="user avatar" />
-                        <AvatarFallback>A</AvatarFallback>
+                        <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={user?.displayName || 'Admin'} data-ai-hint="user avatar" />
+                        <AvatarFallback>{user?.displayName?.charAt(0) || 'A'}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start text-left">
-                        <p className="font-medium">Admin</p>
-                        <p className="text-xs text-muted-foreground">admin@escolares.com</p>
+                        <p className="font-medium">{user?.displayName || 'Admin'}</p>
+                        <p className="text-xs text-muted-foreground">{user?.email || 'admin@email.com'}</p>
                     </div>
                     <ChevronDown className="ml-auto h-4 w-4" />
                 </Button>
