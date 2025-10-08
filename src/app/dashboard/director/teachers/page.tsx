@@ -48,11 +48,7 @@ export default function DirectorTeachersPage() {
   const { toast } = useToast();
   const mockTeachers = useMemo(() => users.filter(u => u.role === 'profesor') as WithId<Teacher>[], [users]);
   
-  const [assignments, setAssignments] = useState({
-    'T1': ['Cuarto Grado', 'Quinto Grado'],
-    'T2': ['Sexto Grado'],
-    'T3': ['Primer Grado', 'Segundo Grado', 'Tercer Grado'],
-  });
+  const [assignments, setAssignments] = useState<Record<string, string[]>>({});
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<WithId<Teacher> | null>(null);
 

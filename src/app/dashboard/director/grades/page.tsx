@@ -37,14 +37,7 @@ import { CoursesContext } from '@/context/CoursesContext';
 // NOTE: This component is now partially hardcoded as grade-course assignments
 // are not stored in Firestore in this version.
 export default function DirectorGradesPage() {
-  const [assignments, setAssignments] = useState<Record<string, string[]>>({
-    'Primer Grado': ['C1', 'C4', 'C5', 'C6'],
-    'Segundo Grado': ['C1', 'C4', 'C5', 'C6'],
-    'Tercer Grado': ['C1', 'C2', 'C4', 'C5'],
-    'Cuarto Grado': ['C1', 'C2', 'C3', 'C4'],
-    'Quinto Grado': ['C1', 'C2', 'C3', 'C4'],
-    'Sexto Grado': ['C1', 'C2', 'C3', 'C4'],
-  });
+  const [assignments, setAssignments] = useState<Record<string, string[]>>({});
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedGrade, setSelectedGrade] = useState<string | null>(null);
   const { toast } = useToast();
