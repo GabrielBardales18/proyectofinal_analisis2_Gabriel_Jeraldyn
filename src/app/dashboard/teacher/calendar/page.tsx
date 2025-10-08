@@ -305,9 +305,6 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
                             onSelect={setDate}
                             initialFocus
                             locale={es}
-                            captionLayout="dropdown-buttons"
-                            fromYear={new Date().getFullYear()}
-                            toYear={new Date().getFullYear() + 5}
                         />
                         </PopoverContent>
                     </Popover>
@@ -317,7 +314,7 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
                     <Select name="category" defaultValue={event?.category} required>
                         <SelectTrigger id="category">
                         <SelectValue placeholder="Seleccione una categoría" />
-                        </Trigger>
+                        </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="reunion">Reunión</SelectItem>
                             <SelectItem value="academico">Evento académico</SelectItem>
@@ -340,5 +337,7 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
         </Dialog>
     );
 }
+
+    
 
     
