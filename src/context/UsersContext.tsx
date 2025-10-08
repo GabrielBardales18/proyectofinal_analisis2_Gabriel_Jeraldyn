@@ -7,6 +7,8 @@ import {
   doc,
   serverTimestamp,
   setDoc,
+  query,
+  where,
 } from 'firebase/firestore';
 import { createUserWithEmailAndPassword }from 'firebase/auth';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
@@ -35,10 +37,18 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
     const auth = useAuth();
     const { user: currentUser, isUserLoading } = useUser();
     
-    const usersCollection = useMemoFirebase(() => (currentUser && firestore) ? collection(firestore, 'users') : null, [firestore, currentUser]);
+    // Corrected Query: Instead of fetching all users, we only fetch staff members.
+    // This is more secure and efficient. Students are handled in their own context.
+    const usersCollectionQuery = useMemoFirebase(() => {
+      if (!currentUser || !firestore) return null;
+      return query(
+        collection(firestore, 'users'), 
+        where('role', 'in', ['director', 'teacher', 'admin'])
+      );
+    }, [firestore, currentUser]);
     
     const { data: usersData, isLoading, error } = useCollection<User>(
-      usersCollection,
+      usersCollectionQuery,
       { enabled: !!currentUser && !isUserLoading }
     );
 
