@@ -1,5 +1,4 @@
 
-
 'use client'
 
 import React, { createContext, ReactNode, useEffect } from 'react';
@@ -84,13 +83,32 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const updateStudentStatus = async (studentId: string, status: 'active' | 'inactive') => {
-        if (!firestore) return;
-        try {
-            const studentRef = doc(firestore, 'students', studentId);
-            await updateDoc(studentRef, { status });
-        } catch (e) {
-            console.error("Error updating student status: ", e);
-            throw(e)
+        if (!firestore || !user) return;
+        
+        const studentRef = doc(firestore, 'students', studentId);
+
+        if (status === 'active') {
+             try {
+                const studentDoc = await getDoc(studentRef);
+                if (studentDoc.exists()) {
+                    const studentData = studentDoc.data() as Student;
+                    // Create user in Firebase Auth only if they don't exist
+                    await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
+                    await updateDoc(studentRef, { status: 'active' });
+                }
+             } catch (error: any) {
+                if (error.code === 'auth/email-already-in-use') {
+                    // If user already exists in Auth, just activate them in Firestore
+                    await updateDoc(studentRef, { status: 'active' });
+                } else {
+                    console.error("Error creating student in auth:", error);
+                    throw error;
+                }
+             }
+        } else {
+            // For deactivation, we just update the Firestore status. 
+            // The user remains in Firebase Auth.
+            await updateDoc(studentRef, { status: 'inactive' });
         }
     }
 

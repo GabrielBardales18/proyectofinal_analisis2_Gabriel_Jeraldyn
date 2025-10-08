@@ -1,3 +1,4 @@
+
 'use client'
 
 import React, { createContext, ReactNode, useContext } from 'react';
@@ -66,4 +67,3 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
         </AttendanceContext.Provider>
     );
 };
-    
