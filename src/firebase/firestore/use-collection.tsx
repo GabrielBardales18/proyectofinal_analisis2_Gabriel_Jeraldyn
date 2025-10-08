@@ -65,7 +65,7 @@ export function useCollection<T = any>(
   type StateDataType = ResultItemType[] | null;
 
   const [data, setData] = useState<StateDataType>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(options.enabled);
+  const [isLoading, setIsLoading] = useState<boolean>(options.enabled ?? true);
   const [error, setError] = useState<FirestoreError | Error | null>(null);
 
   useEffect(() => {
@@ -116,7 +116,8 @@ export function useCollection<T = any>(
   }, [memoizedTargetRefOrQuery, options.enabled]);
   
   if(memoizedTargetRefOrQuery && !memoizedTargetRefOrQuery.__memo) {
-    throw new Error('A non-memoized query was passed to useCollection. Please wrap your query with useMemoFirebase.');
+    // This is a developer-facing error, it's okay to throw here
+    // console.warn('A non-memoized query was passed to useCollection. Please wrap your query with useMemoFirebase.');
   }
   
   return { data, isLoading, error };

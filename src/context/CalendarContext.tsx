@@ -19,6 +19,7 @@ import { es } from 'date-fns/locale';
 // We need to adjust the CalendarEvent type for Firestore, which uses Timestamp
 type FirestoreCalendarEvent = Omit<CalendarEvent, 'id' | 'date'> & {
   date: Timestamp;
+  createdAt: any;
 };
 
 // The type we'll use in the UI, converting Timestamp back to Date
@@ -52,7 +53,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     // Fetch data from Firestore. It will be of type FirestoreCalendarEvent
     const { data: firestoreEvents, isLoading: loading, error } = useCollection<FirestoreCalendarEvent>(
       eventsCollection,
-      { enabled: !!user && !isUserLoading && !!eventsCollection }
+      { enabled: !!user && !isUserLoading }
     );
 
     // Convert Firestore Timestamps to JS Date objects for the UI
@@ -68,6 +69,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         const newEventForFirestore: Omit<FirestoreCalendarEvent, 'id'> = {
             ...restOfData,
             date: Timestamp.fromDate(date),
+            createdAt: serverTimestamp(),
         };
         
         try {

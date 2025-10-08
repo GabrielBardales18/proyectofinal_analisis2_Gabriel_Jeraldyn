@@ -36,9 +36,10 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
     const { user: currentUser, isUserLoading } = useUser();
     
     const usersCollection = useMemoFirebase(() => (currentUser && firestore) ? collection(firestore, 'users') : null, [firestore, currentUser]);
+    
     const { data: usersData, isLoading, error } = useCollection<User>(
       usersCollection,
-      { enabled: !!currentUser && !isUserLoading && !!usersCollection }
+      { enabled: !!currentUser && !isUserLoading }
     );
 
     const users = usersData || [];

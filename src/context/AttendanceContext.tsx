@@ -39,7 +39,7 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
     
     const { data: attendanceData, isLoading: loading, error } = useCollection<DailyAttendance>(
       attendanceCollection,
-      { enabled: !!user && !isUserLoading && !!attendanceCollection }
+      { enabled: !!user && !isUserLoading }
     );
 
     const dailyAttendances = attendanceData || [];

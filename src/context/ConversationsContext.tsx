@@ -69,7 +69,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
 
     const { data: conversationsData, isLoading: loading, error } = useCollection<Conversation>(
       conversationsCollection,
-      { enabled: !!user && !isUserLoading && !!conversationsCollection }
+      { enabled: !!user && !isUserLoading }
     );
 
     const conversations: WithId<UIConversation>[] = (conversationsData || []).map(conv => ({

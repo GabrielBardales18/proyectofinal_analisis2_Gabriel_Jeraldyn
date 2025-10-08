@@ -9,6 +9,7 @@ import {
   updateDoc,
   serverTimestamp,
   getDoc,
+  setDoc,
 } from 'firebase/firestore';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
@@ -39,9 +40,10 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     const { user, isUserLoading } = useUser();
     
     const studentsCollection = useMemoFirebase(() => (user && firestore) ? collection(firestore, 'students') : null, [firestore, user]);
+    
     const { data: studentsData, isLoading: loading, error } = useCollection<Student>(
       studentsCollection,
-      { enabled: !!user && !isUserLoading && !!studentsCollection }
+      { enabled: !!user && !isUserLoading }
     );
 
     const students = studentsData || [];
@@ -68,7 +70,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         try {
             // We use the CUI as the document ID to prevent duplicates
             const studentRef = doc(firestore, 'students', newStudentData.birthCertificate);
-            await addDoc(studentsCollection, newStudent);
+            await setDoc(studentRef, newStudent);
         } catch (e) {
             console.error("Error adding student: ", e);
             throw(e)
