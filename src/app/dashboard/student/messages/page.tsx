@@ -224,8 +224,14 @@ export default function StudentMessagesPage() {
 
 function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean, onClose: () => void, onSendMessage: (recipientId: string, message: string) => void }) {
     
+    const { user } = useUser();
     const { users } = useContext(UsersContext);
     const staff = users.filter(u => u.role === 'profesor' || u.role === 'director');
+
+    const possibleRecipients = useMemo(() => {
+        if (!user) return [];
+        return staff.filter(recipient => recipient.id !== user.uid);
+    }, [staff, user]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -253,7 +259,7 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
                                     <SelectValue placeholder="Seleccione un destinatario" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {staff.map(user => (
+                                    {possibleRecipients.map(user => (
                                         <SelectItem key={user.id} value={user.id}>{user.name} - <span className='capitalize text-muted-foreground'>{user.role}</span></SelectItem>
                                     ))}
                                 </SelectContent>

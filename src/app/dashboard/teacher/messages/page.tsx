@@ -231,10 +231,16 @@ export default function TeacherMessagesPage() {
 
 function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean, onClose: () => void, onSendMessage: (recipientId: string, message: string) => void }) {
     
+    const { user } = useUser();
     const { users } = useContext(UsersContext);
     const { students } = useContext(StudentsContext);
     const director = users.find(u => u.role === 'director');
     const recipients = director ? [director, ...students] : students;
+
+    const possibleRecipients = useMemo(() => {
+        if (!user) return [];
+        return recipients.filter(recipient => recipient.id !== user.uid);
+    }, [recipients, user]);
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -262,7 +268,7 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
                                     <SelectValue placeholder="Seleccione un destinatario" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {recipients.map(user => (
+                                    {possibleRecipients.map(user => (
                                         <SelectItem key={user.id} value={user.id}>{user.name} - <span className='capitalize text-muted-foreground'>{user.role}</span></SelectItem>
                                     ))}
                                 </SelectContent>
