@@ -9,6 +9,7 @@ import {
   addDoc,
   updateDoc,
   serverTimestamp,
+  setDoc,
 } from 'firebase/firestore';
 import { createUserWithEmailAndPassword }from 'firebase/auth';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
@@ -53,7 +54,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         // Remove password from the object being saved to Firestore
         const { password, ...userDataForFirestore } = userData;
         
-        await updateDoc(doc(firestore, 'users', authUser.uid), {
+        await setDoc(doc(firestore, 'users', authUser.uid), {
           ...userDataForFirestore,
           status: 'active',
           createdAt: serverTimestamp(),
