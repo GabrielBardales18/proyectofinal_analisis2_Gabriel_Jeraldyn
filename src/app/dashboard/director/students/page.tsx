@@ -371,6 +371,7 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
                             onSelect={setDateOfBirth}
                             initialFocus
                             locale={es}
+                            captionLayout="dropdown-buttons"
                             fromYear={1990}
                             toYear={new Date().getFullYear()}
                             />

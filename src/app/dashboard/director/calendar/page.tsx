@@ -278,6 +278,9 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
                             onSelect={setDate}
                             initialFocus
                             locale={es}
+                            captionLayout="dropdown-buttons"
+                            fromYear={new Date().getFullYear()}
+                            toYear={new Date().getFullYear() + 5}
                         />
                         </PopoverContent>
                     </Popover>
