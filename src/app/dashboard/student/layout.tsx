@@ -15,7 +15,7 @@ import {
   User,
   Calendar,
 } from 'lucide-react';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState, useMemo } from 'react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -54,7 +54,7 @@ export default function StudentLayout({
   const { user } = useUser();
 
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
-  const student = students.find(s => s.id === user?.uid);
+  const student = useMemo(() => students.find(s => s.id === user?.uid), [students, user]);
 
   useEffect(() => {
     // A more realistic approach would check for unread notifications
@@ -98,12 +98,12 @@ export default function StudentLayout({
               <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                        <Avatar className="h-9 w-9">
-                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt="Usuario" data-ai-hint="user avatar" />
-                          <AvatarFallback>{student?.name.charAt(0)}</AvatarFallback>
+                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={student?.name || 'Estudiante'} data-ai-hint="user avatar" />
+                          <AvatarFallback>{student?.name.charAt(0) || 'E'}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start text-left">
-                          <p className="font-medium">{student?.name}</p>
-                          <p className="text-xs text-muted-foreground">{student?.email}</p>
+                          <p className="font-medium">{student?.name || 'Estudiante'}</p>
+                          <p className="text-xs text-muted-foreground">{student?.email || 'estudiante@email.com'}</p>
                       </div>
                       <ChevronDown className="ml-auto h-4 w-4" />
                   </Button>
@@ -150,5 +150,3 @@ export default function StudentLayout({
       </SidebarProvider>
   );
 }
-
-    

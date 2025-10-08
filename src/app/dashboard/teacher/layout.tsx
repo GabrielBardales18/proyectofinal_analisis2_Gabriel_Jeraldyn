@@ -59,7 +59,8 @@ export default function TeacherLayout({
   const teacherCourses = useMemo(() => {
     if (!user) return [];
     // In a real app, teacher assignments would come from Firestore
-    const assignedGrades = teacherGradeAssignments[user.uid] || [];
+    const teacherId = user.uid as keyof typeof teacherGradeAssignments;
+    const assignedGrades = teacherGradeAssignments[teacherId] || [];
     const courseIds = new Set<string>();
     assignedGrades.forEach(grade => {
         const coursesForGrade = gradeCourseAssignments[grade] || [];
@@ -123,7 +124,7 @@ export default function TeacherLayout({
               <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                       <Avatar className="h-9 w-9">
-                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt="Usuario" data-ai-hint="user avatar" />
+                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={user?.displayName || 'Profesor'} data-ai-hint="user avatar" />
                           <AvatarFallback>{user?.displayName?.charAt(0) || 'P'}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start text-left">
@@ -175,5 +176,3 @@ export default function TeacherLayout({
       </SidebarProvider>
   );
 }
-
-    

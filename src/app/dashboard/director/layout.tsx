@@ -40,6 +40,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
+import { useUser } from '@/firebase';
 
 export default function DirectorLayout({
   children,
@@ -47,6 +48,7 @@ export default function DirectorLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { user } = useUser();
 
   const menuItems = [
     { href: '/dashboard/director', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
@@ -88,12 +90,12 @@ export default function DirectorLayout({
               <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                       <Avatar className="h-9 w-9">
-                          <AvatarImage src="https://placehold.co/100x100.png" alt="Usuario" data-ai-hint="user avatar" />
-                          <AvatarFallback>D</AvatarFallback>
+                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={user?.displayName || 'Director'} data-ai-hint="user avatar" />
+                          <AvatarFallback>{user?.displayName?.charAt(0) || 'D'}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start text-left">
-                          <p className="font-medium">Director</p>
-                          <p className="text-xs text-muted-foreground">director@email.com</p>
+                          <p className="font-medium">{user?.displayName || 'Director'}</p>
+                          <p className="text-xs text-muted-foreground">{user?.email || 'director@email.com'}</p>
                       </div>
                       <ChevronDown className="ml-auto h-4 w-4" />
                   </Button>
