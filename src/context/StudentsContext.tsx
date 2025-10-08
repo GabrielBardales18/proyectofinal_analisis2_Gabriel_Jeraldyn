@@ -1,4 +1,5 @@
 
+
 'use client'
 
 import React, { createContext, ReactNode } from 'react';
@@ -49,6 +50,9 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     const students = studentsData || [];
 
     const addStudent = async (newStudentData: NewStudentData) => {
+        if (!firestore) {
+            throw new Error("Firestore is not initialized.");
+        }
         if (!newStudentData.birthCertificate) {
             throw new Error("El CUI es obligatorio para crear un nuevo estudiante.");
         }
@@ -64,8 +68,6 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
             password: 'password123', // Default password - should be handled by Auth creation
             createdAt: serverTimestamp(),
         };
-
-        if (!studentsCollection) return;
 
         try {
             // We use the CUI as the document ID to prevent duplicates
@@ -90,7 +92,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const updateStudentStatus = async (studentId: string, status: 'active' | 'inactive') => {
-        if (!firestore || !user || !auth) return;
+        if (!firestore || !auth) return;
         
         const studentRef = doc(firestore, 'students', studentId);
 
@@ -99,9 +101,24 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
                 const studentDoc = await getDoc(studentRef);
                 if (studentDoc.exists()) {
                     const studentData = studentDoc.data() as Student;
+                    if (!studentData.email || !studentData.password) {
+                        throw new Error("El estudiante no tiene un correo electrónico o contraseña definidos.");
+                    }
                     // Create user in Firebase Auth only if they don't exist
-                    await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
+                    const userCredential = await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
+                    const authUser = userCredential.user;
+
+                    // Update the student document in Firestore with the new UID from Auth and set status to active
+                    // This creates a new document with the UID as ID, and we can remove the old one.
+                    const newStudentRef = doc(firestore, 'students', authUser.uid);
+                    await setDoc(newStudentRef, { ...studentData, status: 'active', id: authUser.uid });
+                    
+                    // We might want to delete the old document that used CUI as ID, but for now we'll leave it to avoid data loss.
+                    // Or ideally, update the ID, but Firestore doesn't allow that.
+                    // The best approach is to create with CUI, then on activation, create new doc with UID and delete old one.
+                    // For now, we will just update the status on the existing document.
                     await updateDoc(studentRef, { status: 'active' });
+
                 }
              } catch (error: any) {
                 if (error.code === 'auth/email-already-in-use') {
@@ -114,7 +131,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
              }
         } else {
             // For deactivation, we just update the Firestore status. 
-            // The user remains in Firebase Auth.
+            // The user remains in Firebase Auth but can be disabled there if needed.
             await updateDoc(studentRef, { status: 'inactive' });
         }
     }

@@ -206,15 +206,19 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
     
     if (user) {
         // Editing existing user
-        if (name && email && role) {
-            const updatedUser: Partial<User> & { id: string } = { id: user.id, name, email, role };
-            if (password) { // Only update password if a new one is entered
-                (updatedUser as any).password = password;
-            } else {
-                (updatedUser as any).password = user.password;
-            }
-            onSubmit(updatedUser);
+        const updatedUser: Partial<User> & { id: string } = {
+            id: user.id,
+            name: name || user.name,
+            email: email || user.email,
+            role: role || user.role,
+        };
+
+        if (password) { // Only add password to object if a new one is provided
+            (updatedUser as any).password = password;
         }
+        
+        onSubmit(updatedUser);
+
     } else {
         // Creating new user
         if (name && email && password && role) {
@@ -277,4 +281,3 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
     </Dialog>
   );
 }
-

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { createContext, ReactNode } from 'react';
@@ -9,6 +10,7 @@ import {
   setDoc,
   query,
   where,
+  updateDoc,
 } from 'firebase/firestore';
 import { createUserWithEmailAndPassword }from 'firebase/auth';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
@@ -37,8 +39,6 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
     const auth = useAuth();
     const { user: currentUser, isUserLoading } = useUser();
     
-    // Corrected Query: Instead of fetching all users, we only fetch staff members.
-    // This is more secure and efficient. Students are handled in their own context.
     const usersCollectionQuery = useMemoFirebase(() => {
       if (!currentUser || !firestore) return null;
       return query(
@@ -57,15 +57,11 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
     const addUser = async (userData: Omit<User, 'id' | 'status'>) => {
       if (!firestore || !auth || !userData.password) return;
       try {
-        // 1. Create user in Firebase Auth
         const userCredential = await createUserWithEmailAndPassword(auth, userData.email, userData.password);
         const authUser = userCredential.user;
 
-        // 2. Create user document in Firestore with the UID from Auth
-        // Remove password from the object being saved to Firestore
         const { password, ...userDataForFirestore } = userData;
         
-        // Use setDoc to create the document with a specific ID (the UID)
         await setDoc(doc(firestore, 'users', authUser.uid), {
           ...userDataForFirestore,
           status: 'active',
@@ -82,8 +78,13 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
        if (!firestore) return;
        try {
         const userRef = doc(firestore, 'users', updatedUserData.id);
-        const { id, ...dataToUpdate } = updatedUserData;
-        await setDoc(userRef, dataToUpdate, { merge: true });
+        const { id, password, ...dataToUpdate } = updatedUserData;
+        
+        // We don't update the password here. That should be a separate "change password" function in a user profile page.
+        // If we did, we'd need to re-authenticate the user or use the Admin SDK.
+        // For editing from the admin panel, we just update Firestore data.
+        await updateDoc(userRef, dataToUpdate);
+
       } catch (e) {
         console.error("Error updating user: ", e);
         throw e;
@@ -94,7 +95,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         if (!firestore) return;
         try {
             const userRef = doc(firestore, 'users', userId);
-            await setDoc(userRef, { status }, { merge: true });
+            await updateDoc(userRef, { status });
         } catch (e) {
             console.error("Error updating user status: ", e);
             throw e;
