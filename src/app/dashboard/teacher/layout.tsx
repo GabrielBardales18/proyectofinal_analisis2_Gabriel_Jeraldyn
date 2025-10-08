@@ -42,8 +42,9 @@ import {
 } from '@/components/ui/sidebar';
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
-import { useUser } from '@/firebase';
+import { useUser, WithId } from '@/firebase';
 import { CoursesContext } from '@/context/CoursesContext';
+import { UsersContext } from '@/context/UsersContext';
 
 export default function TeacherLayout({
   children,
@@ -54,8 +55,11 @@ export default function TeacherLayout({
   const { notifications } = useContext(NotificationsContext);
   const { courses } = useContext(CoursesContext);
   const { user } = useUser();
+  const { users } = useContext(UsersContext);
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
   
+  const teacherUser = users.find((u: WithId<User>) => u.id === user?.uid);
+
   const teacherCourses = useMemo(() => {
     if (!user) return [];
     // In a real app, teacher assignments would come from Firestore
@@ -124,12 +128,12 @@ export default function TeacherLayout({
               <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                       <Avatar className="h-9 w-9">
-                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={user?.displayName || 'Profesor'} data-ai-hint="user avatar" />
-                          <AvatarFallback>{user?.displayName?.charAt(0) || 'P'}</AvatarFallback>
+                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={teacherUser?.name || 'Profesor'} data-ai-hint="user avatar" />
+                          <AvatarFallback>{teacherUser?.name?.charAt(0) || 'P'}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start text-left">
-                          <p className="font-medium">{user?.displayName || 'Profesor'}</p>
-                          <p className="text-xs text-muted-foreground">{user?.email || 'profesor@email.com'}</p>
+                          <p className="font-medium">{teacherUser?.name || 'Profesor'}</p>
+                          <p className="text-xs text-muted-foreground">{teacherUser?.password || '••••••••'}</p>
                       </div>
                       <ChevronDown className="ml-auto h-4 w-4" />
                   </Button>

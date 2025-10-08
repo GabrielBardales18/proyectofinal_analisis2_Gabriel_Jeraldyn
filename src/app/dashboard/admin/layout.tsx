@@ -7,11 +7,8 @@ import {
   ChevronDown,
   GraduationCap,
   LogOut,
-  Settings,
-  User,
   Users,
   ShieldCheck,
-  ShieldQuestion,
 } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -36,7 +33,10 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { useUser } from '@/firebase';
+import { useUser, WithId } from '@/firebase';
+import { useContext } from 'react';
+import { UsersContext } from '@/context/UsersContext';
+import { User } from '@/lib/mock-data';
 
 export default function AdminLayout({
   children,
@@ -45,6 +45,8 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const { user } = useUser();
+  const { users } = useContext(UsersContext);
+  const adminUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
   const menuItems = [
     { href: '/dashboard/admin/users', icon: <Users />, label: 'Gestionar Usuarios', tooltip: 'Gestionar Usuarios' },
@@ -79,12 +81,12 @@ export default function AdminLayout({
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                     <Avatar className="h-9 w-9">
-                        <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={user?.displayName || 'Admin'} data-ai-hint="user avatar" />
-                        <AvatarFallback>{user?.displayName?.charAt(0) || 'A'}</AvatarFallback>
+                        <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={adminUser?.name || 'Admin'} data-ai-hint="user avatar" />
+                        <AvatarFallback>{adminUser?.name?.charAt(0) || 'A'}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start text-left">
-                        <p className="font-medium">{user?.displayName || 'Admin'}</p>
-                        <p className="text-xs text-muted-foreground">{user?.email || 'admin@email.com'}</p>
+                        <p className="font-medium">{adminUser?.name || 'Admin'}</p>
+                        <p className="text-xs text-muted-foreground">{adminUser?.password || '••••••••'}</p>
                     </div>
                     <ChevronDown className="ml-auto h-4 w-4" />
                 </Button>

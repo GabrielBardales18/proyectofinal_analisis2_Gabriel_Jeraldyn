@@ -39,7 +39,9 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { useUser } from '@/firebase';
+import { useUser, WithId } from '@/firebase';
+import { useContext } from 'react';
+import { UsersContext } from '@/context/UsersContext';
 
 export default function DirectorLayout({
   children,
@@ -48,6 +50,9 @@ export default function DirectorLayout({
 }) {
   const pathname = usePathname();
   const { user, isUserLoading } = useUser();
+  const { users } = useContext(UsersContext);
+
+  const directorUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
   const menuItems = [
     { href: '/dashboard/director', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
@@ -62,7 +67,7 @@ export default function DirectorLayout({
   ]
 
   const UserProfile = () => {
-    if (isUserLoading) {
+    if (isUserLoading || !directorUser) {
         return (
             <div className="flex items-center gap-3 p-2">
                 <div className="h-9 w-9 rounded-full bg-muted animate-pulse"></div>
@@ -79,12 +84,12 @@ export default function DirectorLayout({
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                     <Avatar className="h-9 w-9">
-                        <AvatarImage src={user?.photoURL || ""} alt={user?.displayName || ''} data-ai-hint="user avatar" />
-                        <AvatarFallback>{user?.displayName?.charAt(0) || 'D'}</AvatarFallback>
+                        <AvatarImage src={directorUser?.photoURL || ""} alt={directorUser?.name || ''} data-ai-hint="user avatar" />
+                        <AvatarFallback>{directorUser?.name?.charAt(0) || 'D'}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start text-left">
-                        <p className="font-medium">{user?.displayName}</p>
-                        <p className="text-xs text-muted-foreground">{user?.email}</p>
+                        <p className="font-medium">{directorUser.name}</p>
+                        <p className="text-xs text-muted-foreground">{directorUser.password || '••••••••'}</p>
                     </div>
                     <ChevronDown className="ml-auto h-4 w-4" />
                 </Button>
