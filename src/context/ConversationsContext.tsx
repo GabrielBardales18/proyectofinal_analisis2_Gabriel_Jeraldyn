@@ -62,14 +62,15 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
     
-    const conversationsCollection = useMemoFirebase(() => {
+    // Correctly query for conversations where the current user is a participant.
+    const conversationsQuery = useMemoFirebase(() => {
         if (!user || !firestore) return null;
         return query(collection(firestore, 'conversations'), where('participants', 'array-contains', user.uid));
     }, [firestore, user]);
 
     const { data: conversationsData, isLoading: loading, error } = useCollection<Conversation>(
-      conversationsCollection,
-      { enabled: !!user && !isUserLoading }
+      conversationsQuery,
+      { enabled: !!user && !isUserLoading && !!conversationsQuery } // Ensure query runs only when ready
     );
 
     const conversations: WithId<UIConversation>[] = (conversationsData || []).map(conv => ({
@@ -106,16 +107,13 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         const conversationsRef = collection(firestore, 'conversations');
         // Check if a conversation already exists
         const q = query(conversationsRef, 
-            where('participants', 'array-contains-all', [senderId, recipientId])
+            where('participants', '==', [senderId, recipientId].sort())
         );
 
         const querySnapshot = await getDocs(q);
         
-        // Filter for exact participant match
-        const existingConversation = querySnapshot.docs.find(doc => doc.data().participants.length === 2);
-
-
-        if (existingConversation) {
+        if (!querySnapshot.empty) {
+            const existingConversation = querySnapshot.docs[0];
             await handleSendMessage(text, existingConversation.id, senderId);
             return existingConversation.id;
         }
@@ -127,7 +125,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         };
 
         const newConversation: Conversation = {
-            participants: [senderId, recipientId],
+            participants: [senderId, recipientId].sort(), // Sort participants for consistent querying
             messages: [newMessage],
         };
         
