@@ -1,13 +1,13 @@
 
 'use client';
 
-import React, { useState, useMemo, useContext, useEffect } from 'react';
+import React, { useState, useMemo, useContext } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User } from '@/lib/mock-data';
-import { SendHorizonal, PlusCircle, Search } from 'lucide-react';
+import { SendHorizonal, PlusCircle, Search, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -19,19 +19,22 @@ import { ConversationsContext } from '@/context/ConversationsContext';
 import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/firebase';
 import { UsersContext } from '@/context/UsersContext';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+
 
 export default function StudentMessagesPage() {
     const { user } = useUser();
-    const { conversations, handleSendMessage, handleStartNewConversation } = useContext(ConversationsContext);
+    const { conversations, handleSendMessage, handleStartNewConversation, deleteConversation } = useContext(ConversationsContext);
     const { users } = useContext(UsersContext);
     const { toast } = useToast();
 
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [deletingConversationId, setDeletingConversationId] = useState<string | null>(null);
     
     // Set initial selected conversation
-    useEffect(() => {
+    React.useEffect(() => {
         if (conversations.length > 0 && !selectedConversationId) {
             setSelectedConversationId(conversations[0].id);
         }
@@ -66,7 +69,8 @@ export default function StudentMessagesPage() {
     }
     
     const getOtherParticipant = (participants: string[]): User | undefined => {
-        const otherId = participants.find(p => p !== user?.uid);
+        if (!user) return undefined;
+        const otherId = participants.find(p => p !== user.uid);
         return users.find(u => u.id === otherId);
     }
 
@@ -78,6 +82,27 @@ export default function StudentMessagesPage() {
         });
     }, [conversations, searchTerm]);
 
+    const handleDeleteConversation = () => {
+        if (!deletingConversationId) return;
+        try {
+            deleteConversation(deletingConversationId);
+            if (selectedConversationId === deletingConversationId) {
+                setSelectedConversationId(null);
+            }
+            toast({
+                title: 'Éxito',
+                description: 'La conversación ha sido eliminada.',
+            });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'No se pudo eliminar la conversación.',
+            });
+        } finally {
+            setDeletingConversationId(null);
+        }
+    }
 
   return (
     <>
@@ -107,31 +132,41 @@ export default function StudentMessagesPage() {
                         const otherUser = getOtherParticipant(conv.participants);
                         const lastMessage = conv.messages[conv.messages.length - 1];
                         return (
-                             <Link
-                                key={conv.id}
-                                href="#"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    setSelectedConversationId(conv.id)
-                                }}
-                                className={cn(
-                                    "flex items-start gap-4 rounded-lg p-3 text-muted-foreground transition-all hover:bg-accent hover:text-accent-foreground",
-                                    selectedConversationId === conv.id && "bg-accent text-accent-foreground"
-                                )}
-                            >
-                                <Avatar className="h-10 w-10 border">
-                                    <AvatarImage src={'https://placehold.co/100x100.png'} data-ai-hint="user avatar" />
-                                    <AvatarFallback>{otherUser?.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1 overflow-hidden">
-                                    <div className="flex justify-between items-center">
-                                        <p className="font-semibold truncate text-foreground">{otherUser?.name}</p>
-                                        <span className="text-xs">{lastMessage?.timestamp}</span>
+                            <div key={conv.id} className="relative group">
+                                <Link
+                                    href="#"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setSelectedConversationId(conv.id)
+                                    }}
+                                    className={cn(
+                                        "flex items-start gap-4 rounded-lg p-3 text-muted-foreground transition-all hover:bg-accent hover:text-accent-foreground",
+                                        selectedConversationId === conv.id && "bg-accent text-accent-foreground"
+                                    )}
+                                >
+                                    <Avatar className="h-10 w-10 border">
+                                        <AvatarImage src={'https://placehold.co/100x100.png'} data-ai-hint="user avatar" />
+                                        <AvatarFallback>{otherUser?.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1 overflow-hidden">
+                                        <div className="flex justify-between items-center">
+                                            <p className="font-semibold truncate text-foreground">{otherUser?.name}</p>
+                                            <span className="text-xs">{lastMessage?.timestamp}</span>
+                                        </div>
+                                        <p className="text-sm truncate capitalize text-muted-foreground/80">{otherUser?.role}</p>
+                                        <p className="text-sm truncate mt-1">{lastMessage?.text}</p>
                                     </div>
-                                    <p className="text-sm truncate capitalize text-muted-foreground/80">{otherUser?.role}</p>
-                                    <p className="text-sm truncate mt-1">{lastMessage?.text}</p>
-                                </div>
-                            </Link>
+                                </Link>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    onClick={() => setDeletingConversationId(conv.id)}
+                                >
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                    <span className="sr-only">Eliminar conversación</span>
+                                </Button>
+                            </div>
                         )
                     })}
                 </nav>
@@ -217,6 +252,12 @@ export default function StudentMessagesPage() {
             setIsNewMessageDialogOpen(false);
         }}
         />
+    <DeleteConfirmationDialog
+        isOpen={!!deletingConversationId}
+        onClose={() => setDeletingConversationId(null)}
+        onConfirm={handleDeleteConversation}
+        conversationPartnerName={deletingConversationId ? getOtherParticipant(conversations.find(c => c.id === deletingConversationId)?.participants || [])?.name : undefined}
+    />
     </>
   );
 }
@@ -226,12 +267,12 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
     
     const { user } = useUser();
     const { users } = useContext(UsersContext);
-    const staff = users.filter(u => u.role === 'profesor' || u.role === 'director');
-
+    
     const possibleRecipients = useMemo(() => {
         if (!user) return [];
+        const staff = users.filter(u => u.role === 'profesor' || u.role === 'director');
         return staff.filter(recipient => recipient.id !== user.uid);
-    }, [staff, user]);
+    }, [users, user]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -282,4 +323,27 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
         </Dialog>
     )
 
+}
+
+function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, conversationPartnerName }: { isOpen: boolean, onClose: () => void, onConfirm: () => void, conversationPartnerName?: string }) {
+    if (!isOpen) return null;
+
+    return (
+        <AlertDialog open={isOpen} onOpenChange={onClose}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>¿Está seguro?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Esta acción no se puede deshacer. Esto eliminará permanentemente la conversación con <span className='font-bold'>{conversationPartnerName}</span>.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel onClick={onClose}>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={onConfirm} className="bg-destructive hover:bg-destructive/90">
+                        Sí, eliminar conversación
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
 }

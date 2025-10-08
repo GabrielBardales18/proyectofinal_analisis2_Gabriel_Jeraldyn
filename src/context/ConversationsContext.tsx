@@ -13,6 +13,7 @@ import {
   arrayUnion,
   serverTimestamp,
   Timestamp,
+  deleteDoc,
 } from 'firebase/firestore';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Conversation, Message } from '@/lib/mock-data';
@@ -35,6 +36,7 @@ interface ConversationsContextType {
     conversations: WithId<UIConversation>[];
     handleSendMessage: (text: string, conversationId: string, senderId: string) => void;
     handleStartNewConversation: (recipientId: string, text: string, senderId: string) => Promise<string | undefined>;
+    deleteConversation: (conversationId: string) => void;
     loading: boolean;
     error: Error | null;
 }
@@ -43,6 +45,7 @@ export const ConversationsContext = createContext<ConversationsContextType>({
     conversations: [],
     handleSendMessage: () => {},
     handleStartNewConversation: async () => undefined,
+    deleteConversation: () => {},
     loading: true,
     error: null,
 });
@@ -90,7 +93,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         const newMessage: FirestoreMessage = {
             senderId,
             text,
-            timestamp: Timestamp.now(), // Use client-side timestamp to avoid arrayUnion issue
+            timestamp: Timestamp.now(), // Use client-side timestamp to resolve arrayUnion issue.
         };
 
         try {
@@ -139,10 +142,21 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         }
     }
 
+    const deleteConversation = async (conversationId: string) => {
+        if (!firestore) return;
+        try {
+            const conversationRef = doc(firestore, 'conversations', conversationId);
+            await deleteDoc(conversationRef);
+        } catch (e) {
+            console.error("Error deleting conversation: ", e);
+            throw e;
+        }
+    };
+
     const isLoading = loading || isUserLoading;
 
     return (
-        <ConversationsContext.Provider value={{ conversations, handleSendMessage, handleStartNewConversation, loading: isLoading, error }}>
+        <ConversationsContext.Provider value={{ conversations, handleSendMessage, handleStartNewConversation, deleteConversation, loading: isLoading, error }}>
             {children}
         </ConversationsContext.Provider>
     );
