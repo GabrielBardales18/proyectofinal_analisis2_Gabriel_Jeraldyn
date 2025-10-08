@@ -10,7 +10,7 @@ import {
   deleteDoc,
   Timestamp,
 } from 'firebase/firestore';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { CalendarEvent } from '@/lib/mock-data';
 import { NotificationsContext } from './NotificationsContext';
 import { format } from 'date-fns';
@@ -45,9 +45,10 @@ export const CalendarContext = createContext<CalendarContextType>({
 
 export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
     const { addNotification } = useContext(NotificationsContext);
     
-    const eventsCollection = useMemoFirebase(() => collection(firestore, 'events'), [firestore]);
+    const eventsCollection = useMemoFirebase(() => user ? collection(firestore, 'events') : null, [firestore, user]);
     
     // Fetch data from Firestore. It will be of type FirestoreCalendarEvent
     const { data: firestoreEvents, isLoading: loading, error } = useCollection<FirestoreCalendarEvent>(eventsCollection);
@@ -68,7 +69,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         };
         
         try {
-            const docRef = await addDoc(collection(firestore, 'events'), newEventForFirestore);
+            await addDoc(collection(firestore, 'events'), newEventForFirestore);
             
             // Automatically create a notification
             addNotification({
@@ -112,10 +113,8 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     };
 
     return (
-        <CalendarContext.Provider value={{ events, addEvent, updateEvent, deleteEvent, loading, error }}>
+        <CalendarContext.Provider value={{ events, addEvent, updateEvent, deleteEvent, loading: loading || isUserLoading, error }}>
             {children}
         </CalendarContext.Provider>
     );
 };
-
-    

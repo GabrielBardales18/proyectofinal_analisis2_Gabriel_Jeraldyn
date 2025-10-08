@@ -10,7 +10,7 @@ import {
   updateDoc,
   serverTimestamp,
 } from 'firebase/firestore';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { User } from '@/lib/mock-data';
 
 interface UsersContextType {
@@ -33,9 +33,10 @@ export const UsersContext = createContext<UsersContextType>({
 
 export const UsersProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
     
-    const usersCollection = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
-    const { data: usersData, isLoading: loading, error } = useCollection<User>(usersCollection);
+    const usersCollection = useMemoFirebase(() => user ? collection(firestore, 'users') : null, [firestore, user]);
+    const { data: usersData, isLoading, error } = useCollection<User>(usersCollection);
 
     const users = usersData || [];
 
@@ -74,7 +75,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
     }
 
     return (
-        <UsersContext.Provider value={{ users, addUser, updateUser, updateUserStatus, loading, error }}>
+        <UsersContext.Provider value={{ users, addUser, updateUser, updateUserStatus, loading: isLoading || isUserLoading, error }}>
             {children}
         </UsersContext.Provider>
     );

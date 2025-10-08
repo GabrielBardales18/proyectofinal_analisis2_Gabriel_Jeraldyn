@@ -1,5 +1,4 @@
 
-
 'use client'
 
 import React, { createContext, ReactNode } from 'react';
@@ -10,7 +9,7 @@ import {
   updateDoc,
   serverTimestamp,
 } from 'firebase/firestore';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Student } from '@/lib/mock-data';
 
 type NewStudentData = Omit<Student, 'id' | 'status' | 'email' | 'password'>;
@@ -34,8 +33,9 @@ export const StudentsContext = createContext<StudentsContextType>({
 
 export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
     
-    const studentsCollection = useMemoFirebase(() => collection(firestore, 'students'), [firestore]);
+    const studentsCollection = useMemoFirebase(() => user ? collection(firestore, 'students') : null, [firestore, user]);
     const { data: studentsData, isLoading: loading, error } = useCollection<Student>(studentsCollection);
 
     const students = studentsData || [];
@@ -55,6 +55,8 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
             password: 'password123', // Default password - should be handled by Auth creation
             createdAt: serverTimestamp(),
         };
+
+        if (!studentsCollection) return;
 
         try {
             await addDoc(studentsCollection, newStudent);
@@ -83,7 +85,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     }
 
     return (
-        <StudentsContext.Provider value={{ students, addStudent, updateStudent, updateStudentStatus, loading, error }}>
+        <StudentsContext.Provider value={{ students, addStudent, updateStudent, updateStudentStatus, loading: loading || isUserLoading, error }}>
             {children}
         </StudentsContext.Provider>
     );

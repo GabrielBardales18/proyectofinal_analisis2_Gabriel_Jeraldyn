@@ -7,7 +7,7 @@ import {
   addDoc,
   serverTimestamp,
 } from 'firebase/firestore';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Notification } from '@/lib/mock-data';
 
 interface NotificationsContextType {
@@ -26,8 +26,9 @@ export const NotificationsContext = createContext<NotificationsContextType>({
 
 export const NotificationsProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
     
-    const notificationsCollection = useMemoFirebase(() => collection(firestore, 'notifications'), [firestore]);
+    const notificationsCollection = useMemoFirebase(() => user ? collection(firestore, 'notifications') : null, [firestore, user]);
     const { data: notificationsData, isLoading: loading, error } = useCollection<Notification>(notificationsCollection);
 
     // Sort notifications by date, newest first
@@ -46,10 +47,8 @@ export const NotificationsProvider = ({ children }: { children: ReactNode }) => 
     };
 
     return (
-        <NotificationsContext.Provider value={{ notifications, addNotification, loading, error }}>
+        <NotificationsContext.Provider value={{ notifications, addNotification, loading: loading || isUserLoading, error }}>
             {children}
         </NotificationsContext.Provider>
     );
 };
-
-    

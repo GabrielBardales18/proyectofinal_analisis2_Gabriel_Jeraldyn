@@ -6,7 +6,7 @@ import {
   collection,
   addDoc,
 } from 'firebase/firestore';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Course } from '@/lib/mock-data';
 
 interface CoursesContextType {
@@ -25,8 +25,9 @@ export const CoursesContext = createContext<CoursesContextType>({
 
 export const CoursesProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
     
-    const coursesCollection = useMemoFirebase(() => collection(firestore, 'courses'), [firestore]);
+    const coursesCollection = useMemoFirebase(() => user ? collection(firestore, 'courses') : null, [firestore, user]);
     const { data: coursesData, isLoading: loading, error } = useCollection<Course>(coursesCollection);
 
     const courses = coursesData || [];
@@ -41,7 +42,7 @@ export const CoursesProvider = ({ children }: { children: ReactNode }) => {
     };
 
     return (
-        <CoursesContext.Provider value={{ courses, addCourse, loading, error }}>
+        <CoursesContext.Provider value={{ courses, addCourse, loading: loading || isUserLoading, error }}>
             {children}
         </CoursesContext.Provider>
     );

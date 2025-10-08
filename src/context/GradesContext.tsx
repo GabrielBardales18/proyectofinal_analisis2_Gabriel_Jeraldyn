@@ -3,7 +3,7 @@
 
 import React, { createContext, ReactNode } from 'react';
 import { collection, doc, updateDoc, where, query, getDocs } from 'firebase/firestore';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Grade } from '@/lib/mock-data';
 
 
@@ -23,14 +23,15 @@ export const GradesContext = createContext<GradesContextType>({
 
 export const GradesProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
     
-    const gradesCollection = useMemoFirebase(() => collection(firestore, 'grades'), [firestore]);
+    const gradesCollection = useMemoFirebase(() => user ? collection(firestore, 'grades') : null, [firestore, user]);
     const { data: gradesData, isLoading: loading, error } = useCollection<Grade>(gradesCollection);
 
     const grades = gradesData || [];
 
     const updateGrade = async (updatedGrade: WithId<Grade>) => {
-        if (!firestore) return;
+        if (!firestore || !gradesCollection) return;
         try {
             // Because we don't know the document ID directly from the Grade object structure,
             // we have to query for it first based on studentId and courseId.
@@ -62,7 +63,7 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
 
 
     return (
-        <GradesContext.Provider value={{ grades, updateGrade, loading, error }}>
+        <GradesContext.Provider value={{ grades, updateGrade, loading: loading || isUserLoading, error }}>
             {children}
         </GradesContext.Provider>
     );
