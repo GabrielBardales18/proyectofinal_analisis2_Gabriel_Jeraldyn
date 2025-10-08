@@ -105,8 +105,16 @@ export default function EnrollPage() {
     doc.text(`Reporte de estudiantes inscritos - ${yearFilter}`, 14, 16);
     doc.autoTable({
       startY: 20,
-      head: [['Nombre del alumno', 'Grado', 'Nombre del padre/encargado', 'CUI']],
-      body: filteredStudents.map(student => [student.name, student.grade, student.parentName || '', student.birthCertificate || '']),
+      head: [['Nombre', 'Grado', 'Sexo', 'Nacimiento', 'Edad', 'Encargado', 'CUI']],
+      body: filteredStudents.map(student => [
+        student.name, 
+        student.grade, 
+        student.gender || '',
+        student.dateOfBirth ? format(student.dateOfBirth, 'dd/MM/yyyy') : '',
+        student.dateOfBirth ? differenceInYears(new Date(), student.dateOfBirth) : '',
+        student.parentName || '', 
+        student.birthCertificate || ''
+      ]),
     });
     doc.save(`reporte_inscritos_${yearFilter}.pdf`);
   };
@@ -115,6 +123,9 @@ export default function EnrollPage() {
     const worksheet = XLSX.utils.json_to_sheet(filteredStudents.map(student => ({
       'Nombre del alumno': student.name,
       'Grado': student.grade,
+      'Sexo': student.gender,
+      'Fecha de Nacimiento': student.dateOfBirth ? format(student.dateOfBirth, 'dd/MM/yyyy') : '',
+      'Edad': student.dateOfBirth ? differenceInYears(new Date(), student.dateOfBirth) : '',
       'Nombre del padre/encargado': student.parentName || '',
       'CUI': student.birthCertificate || '',
     })));
@@ -221,8 +232,8 @@ export default function EnrollPage() {
                       initialFocus
                       locale={es}
                       captionLayout="dropdown-buttons"
-                      fromYear={1990}
-                      toYear={new Date().getFullYear()}
+                      fromYear={new Date().getFullYear() - 20}
+                      toYear={new Date().getFullYear() - 5}
                     />
                   </PopoverContent>
                 </Popover>
@@ -291,9 +302,12 @@ export default function EnrollPage() {
                   <Table>
                       <TableHeader>
                           <TableRow>
-                              <TableHead>Nombre del alumno</TableHead>
+                              <TableHead>Nombre</TableHead>
                               <TableHead>Grado</TableHead>
-                              <TableHead>Padre o encargado</TableHead>
+                              <TableHead>Sexo</TableHead>
+                              <TableHead>Nacimiento</TableHead>
+                              <TableHead>Edad</TableHead>
+                              <TableHead>Encargado</TableHead>
                               <TableHead>CUI</TableHead>
                           </TableRow>
                       </TableHeader>
@@ -302,6 +316,9 @@ export default function EnrollPage() {
                               <TableRow key={student.id}>
                                   <TableCell className="font-medium">{student.name}</TableCell>
                                   <TableCell>{student.grade}</TableCell>
+                                  <TableCell className="capitalize">{student.gender || 'N/A'}</TableCell>
+                                  <TableCell>{student.dateOfBirth ? format(student.dateOfBirth, "PPP", { locale: es }) : 'N/A'}</TableCell>
+                                  <TableCell>{student.dateOfBirth ? `${differenceInYears(new Date(), student.dateOfBirth)} años` : 'N/A'}</TableCell>
                                   <TableCell>{student.parentName || 'N/A'}</TableCell>
                                   <TableCell>{student.birthCertificate || 'N/A'}</TableCell>
                               </TableRow>
@@ -317,3 +334,5 @@ export default function EnrollPage() {
     </div>
   );
 }
+
+    
