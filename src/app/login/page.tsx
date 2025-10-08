@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { GraduationCap, Lock, Mail } from 'lucide-react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -17,10 +18,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { mockUsers } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
+import { User } from '@/lib/mock-data';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -29,18 +30,30 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const auth = useAuth();
+  const firestore = useFirestore();
 
   const handleLogin = async () => {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // TODO: Implement role-based redirection after fetching user profile from Firestore
-      const userRole = mockUsers.find(u => u.email.toLowerCase() === email.toLowerCase())?.role;
+      // Fetch user profile from Firestore to get the role
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      let userRole = 'student'; // Default role
+      if (userDoc.exists()) {
+          const userData = userDoc.data() as User;
+          userRole = userData.role;
+      } else {
+          // This might happen for students who are authenticated but whose profile is not in the /users collection
+          // Or if the user document is in another collection. We'll default to student.
+          console.warn(`No user document found for UID ${user.uid} in /users collection. Defaulting to 'student' role.`);
+      }
       
       toast({
         title: '¡Bienvenido!',
-        description: `Ingresando como ${userRole || 'usuario'}...`,
+        description: `Ingresando como ${userRole}...`,
       });
       
       let destination = `/dashboard/student`; // Default fallback

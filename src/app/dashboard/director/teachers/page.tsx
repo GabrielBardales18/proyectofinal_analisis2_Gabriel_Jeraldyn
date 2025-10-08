@@ -39,17 +39,18 @@ import {
 import { Label } from '@/components/ui/label';
 import { UsersContext } from '@/context/UsersContext';
 import { useToast } from '@/hooks/use-toast';
+import { WithId } from '@/firebase';
 
 export default function DirectorTeachersPage() {
   const { users } = useContext(UsersContext);
   const { toast } = useToast();
-  const mockTeachers = useMemo(() => users.filter(u => u.role === 'teacher') as Teacher[], [users]);
+  const mockTeachers = useMemo(() => users.filter(u => u.role === 'teacher') as WithId<Teacher>[], [users]);
   
   const [assignments, setAssignments] = useState(initialAssignments);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
+  const [selectedTeacher, setSelectedTeacher] = useState<WithId<Teacher> | null>(null);
 
-  const openAssignmentForm = (teacher: Teacher) => {
+  const openAssignmentForm = (teacher: WithId<Teacher>) => {
     setSelectedTeacher(teacher);
     setIsFormOpen(true);
   };

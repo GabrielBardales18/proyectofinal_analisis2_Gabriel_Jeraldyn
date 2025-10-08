@@ -40,11 +40,12 @@ import { PlusCircle, PenSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { UsersContext } from '@/context/UsersContext';
 import { useToast } from '@/hooks/use-toast';
+import { WithId } from '@/firebase';
 
 export default function AdminUsersPage() {
   const { users, addUser, updateUser, updateUserStatus } = useContext(UsersContext);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [editingUser, setEditingUser] = useState<WithId<User> | null>(null);
   const { toast } = useToast();
 
   const displayedUsers = useMemo(() => {
@@ -67,7 +68,7 @@ export default function AdminUsersPage() {
     }
   };
 
-  const handleUpdateUser = (updatedUser: User) => {
+  const handleUpdateUser = (updatedUser: WithId<User>) => {
     try {
       updateUser(updatedUser);
       toast({
@@ -99,7 +100,7 @@ export default function AdminUsersPage() {
     }
   };
   
-  const openEditForm = (user: User) => {
+  const openEditForm = (user: WithId<User>) => {
     setEditingUser(user);
     setIsFormOpen(true);
   }
@@ -191,7 +192,7 @@ export default function AdminUsersPage() {
   );
 }
 
-function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, onClose: () => void, onSubmit: (user: any) => void, user: User | null }) {
+function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, onClose: () => void, onSubmit: (user: any) => void, user: WithId<User> | null }) {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -203,7 +204,7 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
     if (user) {
         // Editing existing user
         if (name && email && role) {
-            const updatedUser = { ...user, name, email, role };
+            const updatedUser: Partial<User> & { id: string } = { id: user.id, name, email, role };
             if (password) { // Only update password if a new one is entered
                 (updatedUser as any).password = password;
             }
