@@ -39,7 +39,7 @@ function Calendar({
         day: cn(
           "h-full w-full p-0 font-normal aspect-square aria-selected:opacity-100 hover:bg-accent rounded-full flex items-center justify-center",
         ),
-        day_event: "ring-1 ring-primary",
+        day_event: "ring-1 ring-yellow-500",
         day_range_end: "day-range-end",
         day_selected:
           "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
