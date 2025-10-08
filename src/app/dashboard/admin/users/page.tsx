@@ -252,7 +252,7 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
             <div className="space-y-2">
               <Label htmlFor="password">Contraseña</Label>
               <div className="relative">
-                <Input id="password" name="password" type={showPassword ? 'text' : 'password'} defaultValue={user?.password} placeholder={user ? 'Dejar en blanco para no cambiar' : ''} required={!user} />
+                <Input id="password" name="password" type={showPassword ? 'text' : 'password'} placeholder={user ? 'Dejar en blanco para no cambiar' : ''} required={!user} />
                 <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={() => setShowPassword(prev => !prev)}>
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   <span className="sr-only">Toggle password visibility</span>
