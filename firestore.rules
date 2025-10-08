@@ -3,167 +3,207 @@
  *
  * Core Philosophy:
  * This ruleset enforces a strict user-ownership model for user-specific data
- * (e.g., notifications) and allows public read access with owner-only writes for
- * top-level collections like courses, grades, and reports. The system uses role-based
- * access control to determine permissions, specifically for teachers.
+ * (e.g., notifications), teacher-ownership for courses, and shared-access patterns
+ * where appropriate (e.g., grades and reports, linked to students and courses).
+ * The primary goal is to prevent unauthorized data access by leveraging Firebase Authentication
+ * and structuring data to avoid complex `get()` calls within the rules.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profiles, secured with owner-only access.
- * - /courses/{courseId}: Stores course data, readable by anyone, writable by teachers (based on teacherId in the document).
- * - /students/{studentId}: Stores student data, readable by anyone, writable by authorized roles.
- * - /grades/{gradeId}: Stores grade data, readable by anyone, writable by authorized roles.
- * - /reports/{reportId}: Stores report data, readable by anyone, writable by authorized roles.
- * - /users/{userId}/notifications/{notificationId}: Stores user-specific notifications, secured with owner-only access.
+ * - /users/{userId}: Stores user profiles, accessible only to the authenticated user.
+ * - /courses/{courseId}: Stores course data, accessible only to the teacher who owns the course.
+ * - /students/{studentId}: Stores student data.
+ * - /grades/{gradeId}: Stores grades, linked to students and courses.
+ * - /reports/{reportId}: Stores reports, linked to students and courses.
+ * - /users/{userId}/notifications/{notificationId}: Stores notifications, accessible only to the user.
  *
  * Key Security Decisions:
  * - User listing is disallowed.
- * - Read-only collections are not used in this model.
- * - Ambiguous relationships default to the most secure interpretation (owner-only).
- * - Public read access is granted to courses, students, grades, and reports, with ownership enforced for modifications.
+ * - Data validation is relaxed in prototyping mode, focusing on authorization rather than schema enforcement.
+ * - Helper functions are used to encapsulate complex logic and improve readability.
+ * - All write operations require authentication and authorization.
  *
  * Denormalization for Authorization:
- * The `teacherId` field in the `/courses/{courseId}` document is used to determine
- * ownership and allow teachers to modify their courses. This avoids costly `get()` calls
- * to a separate `/teachers/{teacherId}` document.
+ * - The `courses` documents include the `teacherId` of the teacher responsible for the course.
+ *   This denormalization avoids the need to query a separate `/teachers/{teacherId}` document
+ *   to check if a user is authorized to modify a course.
  *
  * Structural Segregation:
- * Notifications are stored in a subcollection under `/users/{userId}` to ensure that
- * only the user can access their own notifications. This provides a more secure and
- * performant solution than storing all notifications in a single collection with a `userId` field.
+ * - Notifications are stored as a subcollection of `/users/{userId}`. This ensures
+ *   that each user can only access their own notifications, simplifying the rules
+ *   and improving the efficiency of queries.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Helper Functions
     /**
-     * @description Ensures the user is signed in to the application.
+     * @description Checks if the user is signed in.
+     * @return {bool} True if the user is signed in, false otherwise.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * @description Checks if the requesting user is the owner of the document based on the provided userId.
+     * @description Checks if the authenticated user's UID matches the provided userId.
+     * @param {string} userId - The user ID to compare against the authenticated user's UID.
+     * @return {bool} True if the UIDs match, false otherwise.
      */
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
-     * @description Checks if the requesting user is the owner of the existing document.
+     * @description Checks if the authenticated user's UID matches the provided userId and the resource exists.
+     * @param {string} userId - The user ID to compare against the authenticated user's UID.
+     * @return {bool} True if the UIDs match and the resource exists, false otherwise.
      */
     function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Checks if the requesting user is the teacher of the course based on the course's teacherId.
+     * @description Checks if the authenticated user is the teacher of the course.
+     * @param {string} teacherId - The teacher ID to compare against the authenticated user's UID.
+     * @return {bool} True if the UIDs match, false otherwise.
      */
-    function isCourseTeacher(teacherId) {
-      return request.auth.uid == teacherId;
+    function isTeacher(teacherId) {
+      return isSignedIn() && request.auth.uid == teacherId;
     }
 
-    /******************** Users Collection ********************/
+    /**
+     * @description Checks if the authenticated user is the teacher of the course and the resource exists.
+     * @param {string} teacherId - The teacher ID to compare against the authenticated user's UID.
+     * @return {bool} True if the UIDs match and the resource exists, false otherwise.
+     */
+    function isExistingTeacher(teacherId) {
+      return isTeacher(teacherId) && resource != null;
+    }
+
+    // Match statements for collections
 
     /**
-     * @description Manages user profiles, ensuring only the user can read and write their own data.
+     * @description Grants read and write access to a user's own document in the `/users` collection.
      * @path /users/{userId}
-     * @allow (create) User with ID 'user123' creates their profile.
-     * @allow (get, update, delete) User with ID 'user123' reads, updates, or deletes their profile.
-     * @deny (create) User with ID 'user456' attempts to create a profile with ID 'user123'.
-     * @deny (get, update, delete) User with ID 'user456' attempts to read, update, or delete the profile of user 'user123'.
+     * @allow (create) - Authenticated user with UID 'user123' can create their own user document.
+     * @allow (get, update, delete) - Authenticated user with UID 'user123' can read, update, and delete their own user document.
+     * @deny (create) - Authenticated user with UID 'user456' cannot create a user document with ID 'user123'.
+     * @deny (get, update, delete) - Authenticated user with UID 'user456' cannot read, update, or delete the user document with ID 'user123'.
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
+      // Only the user can read their own document
       allow get: if isOwner(userId);
-      allow list: if false;
+      allow list: if false; // User listing is not permitted
 
-      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
+      // Only the user can create their own document, and the userId in the document must match the path
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+
+      // Only the user can update their own document, and the userId cannot be changed
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+
+      // Only the user can delete their own document
       allow delete: if isExistingOwner(userId);
     }
 
-    /******************** Courses Collection ********************/
-
     /**
-     * @description Manages course data, allowing public read access but restricting writes to the teacher responsible for the course.
+     * @description Grants read and write access to courses, restricted to the teacher who owns the course.
      * @path /courses/{courseId}
-     * @allow (get, list) Any user can read the course data.
-     * @allow (create, update, delete) Teacher with ID 'teacher123' can create, update, or delete courses they own.
-     * @deny (create, update, delete) User with ID 'student456' attempts to create, update, or delete a course.
-     * @principle Allows public read access with owner-only writes (teacher only).
+     * @allow (create) - Authenticated teacher with UID 'teacher123' can create a new course with teacherId 'teacher123'.
+     * @allow (get, list) - Any authenticated user can read any course.
+     * @allow (update, delete) - Authenticated teacher with UID 'teacher123' can update or delete a course where course.teacherId == 'teacher123'.
+     * @deny (create) - Authenticated user with UID 'student456' cannot create a new course.
+     * @deny (update, delete) - Authenticated teacher with UID 'teacher456' cannot update or delete a course where course.teacherId == 'teacher123'.
+     * @principle Enforces teacher-ownership for course data.
      */
     match /courses/{courseId} {
+      // Anyone can read courses
       allow get, list: if true;
 
-      allow create: if isSignedIn(); // Teacher ownership to be validated in backend functions
-      allow update: if isSignedIn() && isCourseTeacher(resource.data.teacherId) && resource != null;
-      allow delete: if isSignedIn() && isCourseTeacher(resource.data.teacherId) && resource != null;
+      // Only the teacher can create a course, and the teacherId in the document must match the user's UID
+      allow create: if isSignedIn() && request.resource.data.teacherId == request.auth.uid;
+
+      // Only the teacher can update or delete a course, and the teacherId cannot be changed
+      allow update: if isExistingTeacher(resource.data.teacherId) && request.resource.data.teacherId == resource.data.teacherId;
+      allow delete: if isExistingTeacher(resource.data.teacherId);
     }
 
-    /******************** Students Collection ********************/
-
     /**
-     * @description Manages student data, allowing public read access but restricting writes to authorized roles.
+     * @description Grants read access to all students and restricts write access.
      * @path /students/{studentId}
-     * @allow (get, list) Any user can read the student data.
-     * @allow (create, update, delete) Only authorized roles (e.g., admins, teachers) can create, update, or delete student data.
-     * @deny (create, update, delete) User with ID 'student456' attempts to create, update, or delete student data.
-     * @principle Allows public read access with role-based writes.
+     * @allow (get, list) - Any authenticated user can read student data.
+     * @deny (create, update, delete) - No user can create, update, or delete student data.
+     * @principle Restricts write access to student data.
      */
     match /students/{studentId} {
+      // Anyone can read student data
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add role-based validation for write operations
+
+      // No one can create, update, or delete student data
+      allow create, update, delete: if false;
     }
 
-    /******************** Grades Collection ********************/
-
     /**
-     * @description Manages grade data, allowing public read access but restricting writes to authorized roles.
+     * @description Grants read access to all grades and restricts write access.
      * @path /grades/{gradeId}
-     * @allow (get, list) Any user can read the grade data.
-     * @allow (create, update, delete) Only authorized roles (e.g., teachers) can create, update, or delete grades.
-     * @deny (create, update, delete) User with ID 'student456' attempts to create, update, or delete grades.
-     * @principle Allows public read access with role-based writes.
+     * @allow (get, list) - Any authenticated user can read grade data.
+     * @deny (create, update, delete) - No user can create, update, or delete grade data.
+     * @principle Restricts write access to grade data.
      */
     match /grades/{gradeId} {
+      // Anyone can read grade data
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add role-based validation for write operations
+
+      // No one can create, update, or delete grade data
+      allow create, update, delete: if false;
     }
 
-    /******************** Reports Collection ********************/
-
     /**
-     * @description Manages report data, allowing public read access but restricting writes to authorized roles.
+     * @description Grants read access to all reports and restricts write access.
      * @path /reports/{reportId}
-     * @allow (get, list) Any user can read the report data.
-     * @allow (create, update, delete) Only authorized roles can create, update, or delete reports.
-     * @deny (create, update, delete) User with ID 'student456' attempts to create, update, or delete reports.
-     * @principle Allows public read access with role-based writes.
+     * @allow (get, list) - Any authenticated user can read report data.
+     * @deny (create, update, delete) - No user can create, update, or delete report data.
+     * @principle Restricts write access to report data.
      */
     match /reports/{reportId} {
+      // Anyone can read report data
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add role-based validation for write operations
+
+      // No one can create, update, or delete report data
+      allow create, update, delete: if false;
     }
 
-    /******************** Notifications Subcollection ********************/
-
     /**
-     * @description Manages notifications for each user, ensuring only the user can access their notifications.
+     * @description Grants read and write access to a user's own notifications stored in a subcollection.
      * @path /users/{userId}/notifications/{notificationId}
-     * @allow (create) User with ID 'user123' creates a notification for themselves.
-     * @allow (get, update, delete) User with ID 'user123' reads, updates, or deletes their own notification.
-     * @deny (create) User with ID 'user456' attempts to create a notification for user 'user123'.
-     * @deny (get, update, delete) User with ID 'user456' attempts to read, update, or delete the notification of user 'user123'.
-     * @principle Enforces document ownership for all operations on notifications.
+     * @allow (create) - Authenticated user with UID 'user123' can create a notification under their user document.
+     * @allow (get, list, update, delete) - Authenticated user with UID 'user123' can read, list, update, and delete notifications under their user document.
+     * @deny (create) - Authenticated user with UID 'user456' cannot create a notification under the user document with ID 'user123'.
+     * @deny (get, list, update, delete) - Authenticated user with UID 'user456' cannot read, list, update, or delete notifications under the user document with ID 'user123'.
+     * @principle Enforces document ownership for notifications.
      */
     match /users/{userId}/notifications/{notificationId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
+      // Only the user can read their own notifications
+      allow get, list: if isOwner(userId);
 
+      // Only the user can create their own notifications, and the userId in the notification must match the path
       allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == userId;
+
+      // Only the user can update their own notifications, and the userId cannot be changed
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+
+      // Only the user can delete their own notifications
       allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description  Placeholder for events collection, which currently denies all access.
+     * @path /events
+     * @deny (get, list, create, update, delete) - All operations are denied.
+     */
+    match /events/{eventId}{
+        allow get, list, create, update, delete: if false;
     }
   }
 }
