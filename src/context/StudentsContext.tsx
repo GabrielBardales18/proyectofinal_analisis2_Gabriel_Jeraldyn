@@ -47,7 +47,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
             if (!firestore || !auth) return;
 
             const adminEmail = "rox17jacome@gmail.com";
-            const adminPassword = "22123";
+            const adminPassword = "221234";
             const adminName = "admin";
 
             try {
