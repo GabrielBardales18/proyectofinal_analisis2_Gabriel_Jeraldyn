@@ -22,7 +22,6 @@ interface UsersContextType {
     addUser: (newUser: Omit<User, 'id' | 'status'>) => Promise<void>;
     updateUser: (updatedUser: Partial<User> & { id: string }) => void;
     updateUserStatus: (userId: string, status: 'active' | 'inactive') => void;
-    deleteUser: (userId: string) => void;
     loading: boolean;
     error: Error | null;
 }
@@ -32,7 +31,6 @@ export const UsersContext = createContext<UsersContextType>({
     addUser: async () => {},
     updateUser: () => {},
     updateUserStatus: () => {},
-    deleteUser: () => {},
     loading: true,
     error: null,
 });
@@ -110,19 +108,8 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         }
     }
 
-    const deleteUser = async (userId: string) => {
-        if (!firestore) return;
-        try {
-            const userRef = doc(firestore, 'users', userId);
-            await deleteDoc(userRef);
-        } catch (e) {
-            console.error("Error deleting user document: ", e);
-            throw e;
-        }
-    };
-
     return (
-        <UsersContext.Provider value={{ users, addUser, updateUser, updateUserStatus, deleteUser, loading: isLoading || isUserLoading, error }}>
+        <UsersContext.Provider value={{ users, addUser, updateUser, updateUserStatus, loading: isLoading || isUserLoading, error }}>
             {children}
         </UsersContext.Provider>
     );
