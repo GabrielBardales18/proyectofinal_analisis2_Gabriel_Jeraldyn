@@ -12,6 +12,7 @@ import {
   getDocs,
   arrayUnion,
   serverTimestamp,
+  Timestamp,
 } from 'firebase/firestore';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Conversation, Message } from '@/lib/mock-data';
@@ -89,7 +90,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         const newMessage: FirestoreMessage = {
             senderId,
             text,
-            timestamp: serverTimestamp(),
+            timestamp: Timestamp.now(), // Use client-side timestamp to avoid arrayUnion issue
         };
 
         try {
@@ -121,6 +122,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         const newConversationData = {
             participants: [senderId, recipientId].sort(),
             messages: [], // Create with an empty array
+            createdAt: serverTimestamp(),
         };
         
         try {
