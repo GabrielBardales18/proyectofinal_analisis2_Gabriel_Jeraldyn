@@ -150,16 +150,29 @@ export default function DirectorCalendarPage() {
                     mode="single"
                     selected={selectedDate}
                     onSelect={setSelectedDate}
-                    className="rounded-md border w-full"
+                    className="rounded-md border"
                     locale={es}
                     modifiers={{
                         event: events.map(e => e.date)
                     }}
                     modifiersStyles={{
                         event: { 
-                            border: '2px solid hsl(var(--primary))',
-                            borderRadius: '50%',
+                            position: 'relative',
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'center',
                          }
+                    }}
+                    components={{
+                        DayContent: (dayProps) => {
+                            const isEvent = events.some(e => format(e.date, 'yyyy-MM-dd') === format(dayProps.date, 'yyyy-MM-dd'));
+                            return (
+                                <div className="relative h-full w-full flex items-center justify-center">
+                                    {dayProps.date.getDate()}
+                                    {isEvent && <div className="absolute bottom-1 w-1 h-1 rounded-full bg-primary" />}
+                                </div>
+                            )
+                        }
                     }}
                 />
             </CardContent>
