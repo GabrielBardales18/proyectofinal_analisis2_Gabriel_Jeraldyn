@@ -192,18 +192,18 @@ export default function DirectorCoursesPage() {
               <Card key={course.id}>
                 <CardHeader>
                     <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-4">
-                            <div className="rounded-lg bg-primary p-3 text-primary-foreground">
+                        <div className="flex items-center gap-4 min-w-0">
+                            <div className="rounded-lg bg-primary p-3 text-primary-foreground flex-shrink-0">
                                 <BookOpen className="h-6 w-6" />
                             </div>
-                            <div>
-                                <CardTitle>{course.name}</CardTitle>
+                            <div className="min-w-0">
+                                <CardTitle className="truncate">{course.name}</CardTitle>
                                 <CardDescription>{course.teacher}</CardDescription>
                             </div>
                         </div>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
                                     <MoreVertical className="h-4 w-4" />
                                 </Button>
                             </DropdownMenuTrigger>
