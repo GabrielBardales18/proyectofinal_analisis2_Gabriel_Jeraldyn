@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { GraduationCap, Lock, Mail } from 'lucide-react';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { mockUsers } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { useAuth } from '@/firebase';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -26,33 +28,50 @@ export default function LoginPage() {
   const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
 
-  const handleLogin = () => {
-    const user = mockUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+  const handleLogin = async () => {
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
 
-    if (user) {
+      // TODO: Implement role-based redirection after fetching user profile from Firestore
+      const userRole = mockUsers.find(u => u.email.toLowerCase() === email.toLowerCase())?.role;
+      
       toast({
         title: '¡Bienvenido!',
-        description: `Ingresando como ${user.role}...`,
+        description: `Ingresando como ${userRole || 'usuario'}...`,
       });
       
-      let destination = `/dashboard/${user.role}`;
-      if (user.role === 'admin') {
+      let destination = `/dashboard/student`; // Default fallback
+      if (userRole === 'director') {
+        destination = '/dashboard/director';
+      } else if (userRole === 'teacher') {
+        destination = '/dashboard/teacher';
+      } else if (userRole === 'admin') {
         destination = '/dashboard/admin/users';
       }
       
       router.push(destination);
-    } else {
+
+    } catch (error: any) {
+      console.error("Firebase Auth Error:", error);
+      let description = 'El correo electrónico o la contraseña son incorrectos.';
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        description = 'Credenciales incorrectas. Por favor, inténtelo de nuevo.';
+      } else if (error.code === 'auth/invalid-email') {
+        description = 'El formato del correo electrónico no es válido.';
+      }
       toast({
         variant: 'destructive',
         title: 'Error de autenticación',
-        description: 'El correo electrónico o la contraseña son incorrectos.',
+        description: description,
       });
     }
   };
   
   const handleForgotPassword = (recoveryEmail: string) => {
-    // En una aplicación real, aquí se llamaría a un backend para enviar el correo.
+    // En una aplicación real, aquí se llamaría a `sendPasswordResetEmail` de Firebase.
     console.log(`Solicitud de recuperación para: ${recoveryEmail}`);
     toast({
         title: 'Solicitud Enviada',

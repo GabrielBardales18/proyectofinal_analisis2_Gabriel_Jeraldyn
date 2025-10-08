@@ -9,23 +9,26 @@ import { NotificationsProvider } from './NotificationsContext';
 import { CalendarProvider } from './CalendarContext';
 import { UsersProvider } from './UsersContext';
 import { ConversationsProvider } from './ConversationsContext';
+import { FirebaseClientProvider } from '@/firebase';
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <UsersProvider>
-      <StudentsProvider>
-        <GradesProvider>
-          <AttendanceProvider>
-            <NotificationsProvider>
-              <CalendarProvider>
-                <ConversationsProvider>
-                  {children}
-                </ConversationsProvider>
-              </CalendarProvider>
-            </NotificationsProvider>
-          </AttendanceProvider>
-        </GradesProvider>
-      </StudentsProvider>
-    </UsersProvider>
+    <FirebaseClientProvider>
+      <UsersProvider>
+        <StudentsProvider>
+          <GradesProvider>
+            <AttendanceProvider>
+              <NotificationsProvider>
+                <CalendarProvider>
+                  <ConversationsProvider>
+                    {children}
+                  </ConversationsProvider>
+                </CalendarProvider>
+              </NotificationsProvider>
+            </AttendanceProvider>
+          </GradesProvider>
+        </StudentsProvider>
+      </UsersProvider>
+    </FirebaseClientProvider>
   );
 }
