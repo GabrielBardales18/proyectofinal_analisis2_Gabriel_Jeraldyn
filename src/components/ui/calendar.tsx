@@ -48,7 +48,7 @@ function Calendar({
         day_range_middle:
           "aria-selected:bg-accent aria-selected:text-accent-foreground",
         day_hidden: "invisible",
-        day_event: "bg-yellow-200 dark:bg-yellow-800 text-yellow-900 dark:text-yellow-100 rounded-full",
+        day_event: "ring-1 ring-primary",
         ...classNames,
       }}
       components={{
