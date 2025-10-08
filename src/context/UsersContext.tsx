@@ -54,6 +54,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         // Remove password from the object being saved to Firestore
         const { password, ...userDataForFirestore } = userData;
         
+        // Use setDoc to create the document with a specific ID (the UID)
         await setDoc(doc(firestore, 'users', authUser.uid), {
           ...userDataForFirestore,
           status: 'active',
