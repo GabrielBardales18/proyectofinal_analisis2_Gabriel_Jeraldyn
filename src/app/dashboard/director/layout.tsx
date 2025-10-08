@@ -104,15 +104,6 @@ export default function DirectorLayout({
                   <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem>
-                      <User className="mr-2 h-4 w-4" />
-                      <span>Perfil</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                      <Settings className="mr-2 h-4 w-4" />
-                      <span>Configuración</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>
                       <LogOut className="mr-2 h-4 w-4" />
                       <Link href="/login">Cerrar sesión</Link>
                   </DropdownMenuItem>
