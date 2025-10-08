@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useState, useMemo, useContext } from 'react';
@@ -19,7 +17,7 @@ import {
     TableRow,
   } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockStudents, Grade, getAverage, calculateBimesterScore, getTeacherForCourse } from '@/lib/mock-data';
+import { Grade, calculateBimesterScore } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -36,6 +34,8 @@ import * as XLSX from 'xlsx';
 import { GradesContext } from '@/context/GradesContext';
 import { CoursesContext } from '@/context/CoursesContext';
 import { useUser } from '@/firebase';
+import { StudentsContext } from '@/context/StudentsContext';
+import { UsersContext } from '@/context/UsersContext';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -45,13 +45,13 @@ declare module 'jspdf' {
 
 
 export default function StudentDashboard() {
-  const { user } = useUser(); // Using Firebase user
+  const { user } = useUser();
   const { grades } = useContext(GradesContext);
   const { courses } = useContext(CoursesContext);
+  const { students } = useContext(StudentsContext);
+  const { users } = useContext(UsersContext);
   
-  // Find the student profile from mock data using a property from the auth user if available
-  // In a real app, you might fetch a 'students' collection doc using user.uid
-  const student = useMemo(() => mockStudents.find(s => s.email === user?.email), [user]);
+  const student = useMemo(() => students.find(s => s.id === user?.uid), [user, students]);
   const studentGrades = useMemo(() => grades.filter((g) => g.studentId === student?.id), [grades, student]);
 
   const [selectedYear, setSelectedYear] = useState('2024');
@@ -63,19 +63,29 @@ export default function StudentDashboard() {
     teacher?: string;
     average: number;
   }
+
+  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
+    const bimester1Score = calculateBimesterScore(grade.bimestre1);
+    const bimester2Score = calculateBimesterScore(grade.bimestre2);
+    const bimester3Score = calculateBimesterScore(grade.bimestre3);
+    const bimester4Score = calculateBimesterScore(grade.bimestre4);
+    
+    const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
+    return Math.round(sum / 4) || 0;
+  }
   
   const combinedData: GradeWithCourseInfo[] = useMemo(() => studentGrades.map(grade => {
       const course = courses.find(c => c.id === grade.courseId);
-      const studentInfo = mockStudents.find(s => s.id === grade.studentId);
-      const teacherName = getTeacherForCourse(grade.courseId, studentInfo!.grade);
+      // This is a simplification. In a real app, teacher assignment would be more complex.
+      const teacher = users.find(u => u.role === 'teacher');
       const average = getAverage(grade);
       return {
           ...grade,
           courseName: course?.name,
-          teacher: teacherName,
+          teacher: teacher?.name || 'No asignado',
           average,
       }
-  }), [studentGrades, courses]);
+  }), [studentGrades, courses, users]);
 
   const studentCourses = useMemo(() => {
     const courseIds = new Set(studentGrades.map(g => g.courseId));
@@ -268,3 +278,4 @@ export default function StudentDashboard() {
     </div>
   );
 }
+    

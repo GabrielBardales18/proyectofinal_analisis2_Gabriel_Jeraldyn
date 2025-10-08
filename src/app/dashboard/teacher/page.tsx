@@ -1,4 +1,3 @@
-
 'use client'
 
 import { Bell, BookOpen, UserCheck, Users, CheckCircle, XCircle, FileDown, Clock, AlertCircle } from 'lucide-react';
@@ -19,7 +18,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getAverage, teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
+import { getAverage, teacherGradeAssignments, gradeCourseAssignments, calculateBimesterScore } from '@/lib/mock-data';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { useMemo, useContext } from 'react';
@@ -60,7 +59,8 @@ export default function TeacherDashboard() {
     if (!user) return [];
     // This part still uses mock data for assignments.
     // In a real app, this should be fetched from Firestore, e.g., a 'teachers' collection.
-    const assignedGrades = teacherGradeAssignments[user.uid] || [];
+    const teacherId = user.uid as keyof typeof teacherGradeAssignments;
+    const assignedGrades = teacherGradeAssignments[teacherId] || [];
     const courseIds = new Set<string>();
     assignedGrades.forEach(grade => {
         const coursesForGrade = gradeCourseAssignments[grade] || [];
@@ -155,7 +155,7 @@ export default function TeacherDashboard() {
            <CardHeader>
             <CardTitle>Rendimiento General por Curso</CardTitle>
             <CardDescription>Promedio de calificaciones en sus cursos.</CardDescription>
-           </CardHeader>
+           </Header>
           <CardContent>
              <ChartContainer config={chartConfig} className="h-[250px] w-full">
               <BarChart accessibilityLayer data={courseAverages}>
@@ -208,5 +208,4 @@ export default function TeacherDashboard() {
     </div>
   );
 }
-
     

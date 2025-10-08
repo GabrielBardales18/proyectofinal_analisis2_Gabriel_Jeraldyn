@@ -1,76 +1,142 @@
-
 'use client';
 
-import React, { createContext, useState, ReactNode } from 'react';
-import { mockConversations, Conversation, Message } from '@/lib/mock-data';
+import React, { createContext, ReactNode, useContext } from 'react';
+import {
+  collection,
+  doc,
+  addDoc,
+  updateDoc,
+  query,
+  where,
+  getDocs,
+  arrayUnion,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
+import { Conversation, Message } from '@/lib/mock-data';
+
+// Type for a message object stored in Firestore
+type FirestoreMessage = Omit<Message, 'id' | 'timestamp'> & {
+    timestamp: any; // Will be a Firestore Timestamp
+};
+
+// Type used in the UI
+type UIMessage = Omit<Message, 'timestamp'> & {
+    timestamp: string; // Formatted string
+};
+
+type UIConversation = Omit<Conversation, 'messages'> & {
+    messages: UIMessage[];
+};
 
 interface ConversationsContextType {
-    conversations: Conversation[];
+    conversations: WithId<UIConversation>[];
     handleSendMessage: (text: string, conversationId: string, senderId: string) => void;
-    handleStartNewConversation: (recipientId: string, text: string, senderId: string) => string | undefined;
+    handleStartNewConversation: (recipientId: string, text: string, senderId: string) => Promise<string | undefined>;
+    loading: boolean;
+    error: Error | null;
 }
 
 export const ConversationsContext = createContext<ConversationsContextType>({
     conversations: [],
     handleSendMessage: () => {},
-    handleStartNewConversation: () => undefined,
+    handleStartNewConversation: async () => undefined,
+    loading: true,
+    error: null,
 });
 
+function formatTimestamp(timestamp: any): string {
+    if (!timestamp) return 'ahora';
+    // This is a simple formatter. For production, you'd use a robust library like date-fns
+    const date = timestamp.toDate();
+    const diff = (new Date().getTime() - date.getTime()) / 1000; // difference in seconds
+    if (diff < 60) return 'ahora';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
+    return `${Math.floor(diff / 86400)}d`;
+}
+
+
 export const ConversationsProvider = ({ children }: { children: ReactNode }) => {
-    const [conversations, setConversations] = useState<Conversation[]>(mockConversations);
+    const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
+    
+    const conversationsCollection = useMemoFirebase(() => user ? query(collection(firestore, 'conversations'), where('participants', 'array-contains', user.uid)) : null, [firestore, user]);
+    const { data: conversationsData, isLoading: loading, error } = useCollection<Conversation>(conversationsCollection);
 
-    const handleSendMessage = (text: string, conversationId: string, senderId: string) => {
-        if (!text.trim()) return;
+    const conversations: WithId<UIConversation>[] = (conversationsData || []).map(conv => ({
+        ...conv,
+        messages: conv.messages.map(msg => ({
+            ...msg,
+            timestamp: formatTimestamp(msg.timestamp)
+        })).sort((a,b) => a.timestamp.localeCompare(b.timestamp)) // Basic sort, may need improvement
+    }));
+    
+    const handleSendMessage = async (text: string, conversationId: string, senderId: string) => {
+        if (!firestore || !text.trim()) return;
 
-        const newMessage: Message = {
-            id: `MSG${Date.now()}`,
-            senderId: senderId,
+        const conversationRef = doc(firestore, 'conversations', conversationId);
+
+        const newMessage: FirestoreMessage = {
+            senderId,
             text,
-            timestamp: 'ahora',
+            timestamp: serverTimestamp(),
         };
 
-        setConversations(prev => 
-            prev.map(c => 
-                c.id === conversationId 
-                    ? { ...c, messages: [...c.messages, newMessage] } 
-                    : c
-            )
-        );
+        try {
+            await updateDoc(conversationRef, {
+                messages: arrayUnion(newMessage)
+            });
+        } catch(e) {
+            console.error("Error sending message: ", e);
+        }
     };
 
-    const handleStartNewConversation = (recipientId: string, text: string, senderId: string): string | undefined => {
-        if(!recipientId || !text.trim()) return undefined;
+    const handleStartNewConversation = async (recipientId: string, text: string, senderId: string): Promise<string | undefined> => {
+        if(!firestore || !recipientId || !text.trim()) return undefined;
 
-        const existingConversation = conversations.find(c => 
-            c.participants.includes(recipientId) && c.participants.includes(senderId)
+        const conversationsRef = collection(firestore, 'conversations');
+        // Check if a conversation already exists
+        const q = query(conversationsRef, 
+            where('participants', 'array-contains-all', [senderId, recipientId])
         );
 
+        const querySnapshot = await getDocs(q);
+        
+        // Filter for exact participant match
+        const existingConversation = querySnapshot.docs.find(doc => doc.data().participants.length === 2);
+
+
         if (existingConversation) {
-            handleSendMessage(text, existingConversation.id, senderId);
+            await handleSendMessage(text, existingConversation.id, senderId);
             return existingConversation.id;
         }
 
-        const newConversation: Conversation = {
-            id: `CONV${Date.now()}`,
-            participants: [senderId, recipientId],
-            messages: [
-                {
-                    id: `MSG${Date.now()}`,
-                    senderId: senderId,
-                    text,
-                    timestamp: 'ahora',
-                },
-            ],
+        const newMessage: FirestoreMessage = {
+            senderId,
+            text,
+            timestamp: serverTimestamp(),
         };
 
-        setConversations(prev => [...prev, newConversation]);
-        return newConversation.id;
+        const newConversation: Conversation = {
+            participants: [senderId, recipientId],
+            messages: [newMessage],
+        };
+        
+        try {
+            const docRef = await addDoc(conversationsRef, newConversation);
+            return docRef.id;
+        } catch (e) {
+            console.error("Error starting new conversation: ", e);
+            return undefined;
+        }
     }
 
 
     return (
-        <ConversationsContext.Provider value={{ conversations, handleSendMessage, handleStartNewConversation }}>
+        <ConversationsContext.Provider value={{ conversations, handleSendMessage, handleStartNewConversation, loading: loading || isUserLoading, error }}>
             {children}
         </ConversationsContext.Provider>
     );
 };
+    

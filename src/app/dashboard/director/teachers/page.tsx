@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useContext, useMemo } from 'react';
@@ -19,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Teacher, teacherGradeAssignments as initialAssignments, allGrades } from '@/lib/mock-data';
+import { Teacher, allGrades } from '@/lib/mock-data';
 import { PenSquare, PlusCircle, Trash2 } from 'lucide-react';
 import {
   Dialog,
@@ -41,12 +40,18 @@ import { UsersContext } from '@/context/UsersContext';
 import { useToast } from '@/hooks/use-toast';
 import { WithId } from '@/firebase';
 
+// NOTE: This component is now partially hardcoded as teacher-grade assignments
+// are not stored in Firestore in this version.
 export default function DirectorTeachersPage() {
   const { users } = useContext(UsersContext);
   const { toast } = useToast();
   const mockTeachers = useMemo(() => users.filter(u => u.role === 'teacher') as WithId<Teacher>[], [users]);
   
-  const [assignments, setAssignments] = useState(initialAssignments);
+  const [assignments, setAssignments] = useState({
+    'T1': ['Cuarto Grado', 'Quinto Grado'],
+    'T2': ['Sexto Grado'],
+    'T3': ['Primer Grado', 'Segundo Grado', 'Tercer Grado'],
+  });
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<WithId<Teacher> | null>(null);
 
@@ -61,6 +66,7 @@ export default function DirectorTeachersPage() {
   };
 
   const handleUpdateAssignments = (teacherId: string, gradeNames: string[]) => {
+    // In a real app, this would update a 'teachers' or 'assignments' collection in Firestore
     try {
       setAssignments(prev => ({
         ...prev,
@@ -100,7 +106,7 @@ export default function DirectorTeachersPage() {
                 <TableRow key={teacher.id}>
                   <TableCell className="font-medium">{teacher.name}</TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{(assignments[teacher.id] || []).length} grados</Badge>
+                    <Badge variant="secondary">{(assignments[teacher.id as keyof typeof assignments] || []).length} grados</Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm" onClick={() => openAssignmentForm(teacher)}>
@@ -120,7 +126,7 @@ export default function DirectorTeachersPage() {
           isOpen={isFormOpen}
           onClose={closeAssignmentForm}
           teacher={selectedTeacher}
-          assignments={assignments[selectedTeacher.id] || []}
+          assignments={assignments[selectedTeacher.id as keyof typeof assignments] || []}
           allAssignments={assignments}
           onSave={handleUpdateAssignments}
         />
@@ -236,3 +242,4 @@ function AssignmentForm({
     </Dialog>
   );
 }
+    

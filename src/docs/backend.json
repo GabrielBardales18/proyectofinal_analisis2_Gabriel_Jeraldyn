@@ -235,6 +235,62 @@
         }
       },
       "required": ["id", "title", "date", "category"]
+    },
+    "Conversation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Conversation",
+      "type": "object",
+      "description": "Represents a chat conversation between users.",
+      "properties": {
+        "participants": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "An array of user IDs participating in the conversation."
+        },
+        "messages": {
+          "type": "array",
+          "items": { "$ref": "#/entities/Message" },
+          "description": "An array of messages within the conversation."
+        }
+      },
+      "required": ["participants", "messages"]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a single message in a conversation.",
+      "properties": {
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "object" }
+      },
+      "required": ["senderId", "text", "timestamp"]
+    },
+    "DailyAttendance": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Daily Attendance",
+      "type": "object",
+      "description": "Represents the attendance for a specific course on a specific day.",
+      "properties": {
+        "courseId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "records": {
+          "type": "array",
+          "items": { "$ref": "#/entities/AttendanceRecord" }
+        }
+      },
+      "required": ["courseId", "date", "records"]
+    },
+    "AttendanceRecord": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Attendance Record",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["studentId", "status"]
     }
   },
   "auth": {
@@ -261,6 +317,14 @@
           "$ref": "#/entities/CalendarEvent"
         },
         "description": "Stores school calendar events."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Stores chat conversations between users."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/DailyAttendance" },
+      "description": "Stores daily attendance records for courses."
     },
     "structure": [
       {
@@ -383,5 +447,4 @@
     "reasoning": "The Firestore structure is designed to manage data for the Arrozales Academic Observer system, focusing on role-based access and efficient data retrieval. The structure leverages path-based ownership for private user data and membership maps for collaborative data. Denormalization is employed to achieve authorization independence, eliminating the need for `get()` calls in security rules and enabling atomic operations.\n\nUsers are stored in a top-level `/users` collection, and other entities are stored under user subcollections to enable secure `list` operations. The system's design supports role-based access, data segregation, and denormalization for authorization independence.\n\nSpecifically:\n\n*   **Users**: Stored in `/users/{userId}`. This structure provides path-based ownership for user-related data, allowing simple rules to restrict access to a specific user's information. The `role` attribute within each user document facilitates role-based access control.\n*   **Courses**: Stored in `/courses/{courseId}`. Each course document stores the `teacherId` to indicate the teacher assigned to the course. Teachers can modify grades only for courses where their user ID matches the course's `teacherId`. The collection-level read operation is permitted, as there are no differences in access requirements.\n*   **Students**: Stored in `/students/{studentId}`. This structure allows simple rules to restrict access to a specific student's information. The `courseIds` field stores the courses each student is enrolled in.\n*   **Grades**: Stored in `/grades/{gradeId}`. This structure allows grades to be accessed without needing to reference the student, course, or teacher.\n*   **Reports**: Stored in `/reports/{reportId}`. Reports contain `studentId` and `courseId`.\n*   **Notifications**: Stored in `/users/{userId}/notifications/{notificationId}`. This structure enables secure listing of notifications because each user can only access their own notifications."
   }
 }
-
     

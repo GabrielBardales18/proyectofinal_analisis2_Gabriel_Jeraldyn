@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useContext } from 'react';
@@ -19,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { allGrades, gradeCourseAssignments as initialAssignments } from '@/lib/mock-data';
+import { allGrades } from '@/lib/mock-data';
 import { PenSquare } from 'lucide-react';
 import {
   Dialog,
@@ -34,8 +33,17 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { CoursesContext } from '@/context/CoursesContext';
 
+// NOTE: This component is now partially hardcoded as grade-course assignments
+// are not stored in Firestore in this version.
 export default function DirectorGradesPage() {
-  const [assignments, setAssignments] = useState(initialAssignments);
+  const [assignments, setAssignments] = useState<Record<string, string[]>>({
+    'Primer Grado': ['C1', 'C4', 'C5', 'C6'],
+    'Segundo Grado': ['C1', 'C4', 'C5', 'C6'],
+    'Tercer Grado': ['C1', 'C2', 'C4', 'C5'],
+    'Cuarto Grado': ['C1', 'C2', 'C3', 'C4'],
+    'Quinto Grado': ['C1', 'C2', 'C3', 'C4'],
+    'Sexto Grado': ['C1', 'C2', 'C3', 'C4'],
+  });
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedGrade, setSelectedGrade] = useState<string | null>(null);
   const { toast } = useToast();
@@ -51,6 +59,7 @@ export default function DirectorGradesPage() {
   };
 
   const handleUpdateAssignments = (gradeName: string, courseIds: string[]) => {
+    // In a real app, this would update a 'grades' collection in Firestore
     try {
       setAssignments(prev => ({
         ...prev,
@@ -191,3 +200,4 @@ function AssignmentForm({
     </Dialog>
   );
 }
+    

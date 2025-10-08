@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import React, { useState, useMemo, useContext, useEffect } from 'react';
@@ -7,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { mockUsers, User, mockTeachers, mockDirector } from '@/lib/mock-data';
+import { User } from '@/lib/mock-data';
 import { SendHorizonal, PlusCircle, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -18,31 +16,38 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { ConversationsContext } from '@/context/ConversationsContext';
 import { useToast } from '@/hooks/use-toast';
-
-const currentUserId = '1'; // Ana Martinez
+import { useUser } from '@/firebase';
+import { UsersContext } from '@/context/UsersContext';
 
 export default function StudentMessagesPage() {
+    const { user } = useUser();
     const { conversations, handleSendMessage, handleStartNewConversation } = useContext(ConversationsContext);
+    const { users } = useContext(UsersContext);
     const { toast } = useToast();
 
-    const studentConversations = useMemo(() => conversations.filter(c => c.participants.includes(currentUserId)), [conversations]);
-
-    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(studentConversations[0]?.id || null);
+    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     
-    const selectedConversation = studentConversations.find(c => c.id === selectedConversationId);
+    // Set initial selected conversation
+    useEffect(() => {
+        if (conversations.length > 0 && !selectedConversationId) {
+            setSelectedConversationId(conversations[0].id);
+        }
+    }, [conversations, selectedConversationId]);
+
+    const selectedConversation = conversations.find(c => c.id === selectedConversationId);
 
     const onSendMessage = (text: string) => {
-        if (!selectedConversationId || !text.trim()) return;
-        handleSendMessage(text, selectedConversationId, currentUserId);
+        if (!selectedConversationId || !text.trim() || !user) return;
+        handleSendMessage(text, selectedConversationId, user.uid);
     };
 
-    const onStartNewConversation = (recipientId: string, text: string) => {
-        if(!recipientId || !text.trim()) return;
+    const onStartNewConversation = async (recipientId: string, text: string) => {
+        if(!recipientId || !text.trim() || !user) return;
         
         try {
-            const newConversationId = handleStartNewConversation(recipientId, text, currentUserId);
+            const newConversationId = await handleStartNewConversation(recipientId, text, user.uid);
             if (newConversationId) {
                 setSelectedConversationId(newConversationId);
             }
@@ -60,24 +65,17 @@ export default function StudentMessagesPage() {
     }
     
     const getOtherParticipant = (participants: string[]): User | undefined => {
-        const otherId = participants.find(p => p !== currentUserId);
-        return mockUsers.find(u => u.id === otherId);
+        const otherId = participants.find(p => p !== user?.uid);
+        return users.find(u => u.id === otherId);
     }
 
     const filteredConversations = useMemo(() => {
-        if (!searchTerm) return studentConversations;
-        return studentConversations.filter(conv => {
+        if (!searchTerm) return conversations;
+        return conversations.filter(conv => {
             const otherUser = getOtherParticipant(conv.participants);
             return otherUser?.name.toLowerCase().includes(searchTerm.toLowerCase());
         });
-    }, [studentConversations, searchTerm]);
-
-    // Effect to select a conversation if none is selected and new ones arrive
-    useEffect(() => {
-        if (!selectedConversationId && studentConversations.length > 0) {
-            setSelectedConversationId(studentConversations[0].id);
-        }
-    }, [studentConversations, selectedConversationId]);
+    }, [conversations, searchTerm]);
 
 
   return (
@@ -140,7 +138,7 @@ export default function StudentMessagesPage() {
         </div>
 
         <div className="flex flex-col h-full bg-muted/20">
-          {selectedConversation ? (
+          {selectedConversation && user ? (
             <>
                 <div className="p-4 border-b flex items-center gap-4 bg-card">
                      <Avatar className="h-10 w-10 border">
@@ -154,15 +152,15 @@ export default function StudentMessagesPage() {
                 </div>
                 <ScrollArea className="flex-1 p-4">
                     <div className="space-y-6">
-                        {selectedConversation.messages.map(msg => (
+                        {selectedConversation.messages.map((msg, index) => (
                             <div
-                                key={msg.id}
+                                key={index}
                                 className={cn(
                                     "flex items-end gap-3",
-                                    msg.senderId === currentUserId ? "justify-end" : "justify-start"
+                                    msg.senderId === user.uid ? "justify-end" : "justify-start"
                                 )}
                             >
-                                {msg.senderId !== currentUserId && (
+                                {msg.senderId !== user.uid && (
                                     <Avatar className="h-9 w-9 border">
                                          <AvatarImage src={'https://placehold.co/100x100.png'} data-ai-hint="user avatar" />
                                         <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
@@ -171,11 +169,11 @@ export default function StudentMessagesPage() {
                                <div className="flex flex-col gap-1">
                                     <Card className={cn(
                                         "max-w-md w-fit rounded-xl px-4 py-3",
-                                        msg.senderId === currentUserId ? "bg-primary text-primary-foreground rounded-br-none" : "bg-card rounded-bl-none"
+                                        msg.senderId === user.uid ? "bg-primary text-primary-foreground rounded-br-none" : "bg-card rounded-bl-none"
                                     )}>
                                         <p className="text-sm">{msg.text}</p>
                                     </Card>
-                                    <span className={cn("text-xs text-muted-foreground", msg.senderId === currentUserId ? "text-right" : "text-left")}>{msg.timestamp}</span>
+                                    <span className={cn("text-xs text-muted-foreground", msg.senderId === user.uid ? "text-right" : "text-left")}>{msg.timestamp}</span>
                                 </div>
                             </div>
                         ))}
@@ -225,14 +223,15 @@ export default function StudentMessagesPage() {
 
 function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean, onClose: () => void, onSendMessage: (recipientId: string, message: string) => void }) {
     
-    const staff = [...mockTeachers, mockDirector];
+    const { users } = useContext(UsersContext);
+    const staff = users.filter(u => u.role === 'teacher' || u.role === 'director');
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
         const recipientId = formData.get('recipient') as string;
         const message = formData.get('message') as string;
-        onSendMessage(recipientId, message);
+        await onSendMessage(recipientId, message);
     }
     
     return (
@@ -277,7 +276,4 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
     )
 
 }
-
-    
-
     

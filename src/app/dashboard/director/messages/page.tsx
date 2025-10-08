@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, useContext } from 'react';
@@ -6,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { mockUsers, User, Conversation, mockTeachers, mockStudents } from '@/lib/mock-data';
+import { User } from '@/lib/mock-data';
 import { SendHorizonal, Search, PlusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -17,31 +16,40 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { ConversationsContext } from '@/context/ConversationsContext';
-
-const currentUserId = 'D1'; // Director
+import { useUser } from '@/firebase';
+import { UsersContext } from '@/context/UsersContext';
+import { StudentsContext } from '@/context/StudentsContext';
 
 export default function DirectorMessagesPage() {
+    const { user } = useUser();
     const { conversations, handleSendMessage, handleStartNewConversation } = useContext(ConversationsContext);
+    const { users } = useContext(UsersContext);
+    const { students } = useContext(StudentsContext);
     
-    const directorConversations = useMemo(() => conversations.filter(c => c.participants.includes(currentUserId)), [conversations]);
-    
-    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(directorConversations[0]?.id || null);
+    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(conversations[0]?.id || null);
     const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const { toast } = useToast();
+
+    // Set initial selected conversation
+    useState(() => {
+        if (conversations.length > 0 && !selectedConversationId) {
+            setSelectedConversationId(conversations[0].id);
+        }
+    })
     
-    const selectedConversation = directorConversations.find(c => c.id === selectedConversationId);
+    const selectedConversation = conversations.find(c => c.id === selectedConversationId);
 
     const onSendMessage = (text: string) => {
-        if (!selectedConversationId || !text.trim()) return;
-        handleSendMessage(text, selectedConversationId, currentUserId);
+        if (!selectedConversationId || !text.trim() || !user) return;
+        handleSendMessage(text, selectedConversationId, user.uid);
     };
 
-    const onStartNewConversation = (recipientId: string, text: string) => {
-        if(!recipientId || !text.trim()) return;
+    const onStartNewConversation = async (recipientId: string, text: string) => {
+        if(!recipientId || !text.trim() || !user) return;
         
         try {
-            const newConversationId = handleStartNewConversation(recipientId, text, currentUserId);
+            const newConversationId = await handleStartNewConversation(recipientId, text, user.uid);
             if (newConversationId) {
                 setSelectedConversationId(newConversationId);
             }
@@ -59,24 +67,25 @@ export default function DirectorMessagesPage() {
     }
     
     const getOtherParticipant = (participants: string[]): User | undefined => {
-        const otherId = participants.find(p => p !== currentUserId);
-        return mockUsers.find(u => u.id === otherId);
+        const otherId = participants.find(p => p !== user?.uid);
+        // Search in both users (teachers, directors) and students
+        return users.find(u => u.id === otherId) || students.find(s => s.id === otherId);
     }
 
     const filteredConversations = useMemo(() => {
-        if (!searchTerm) return directorConversations;
-        return directorConversations.filter(conv => {
+        if (!searchTerm) return conversations;
+        return conversations.filter(conv => {
             const otherUser = getOtherParticipant(conv.participants);
             return otherUser?.name.toLowerCase().includes(searchTerm.toLowerCase());
         });
-    }, [directorConversations, searchTerm]);
+    }, [conversations, searchTerm]);
 
     // Effect to select a conversation if none is selected and new ones arrive
     React.useEffect(() => {
-        if (!selectedConversationId && directorConversations.length > 0) {
-            setSelectedConversationId(directorConversations[0].id);
+        if (!selectedConversationId && conversations.length > 0) {
+            setSelectedConversationId(conversations[0].id);
         }
-    }, [directorConversations, selectedConversationId]);
+    }, [conversations, selectedConversationId]);
 
   return (
     <>
@@ -138,7 +147,7 @@ export default function DirectorMessagesPage() {
         </div>
 
         <div className="flex flex-col h-full bg-muted/20">
-          {selectedConversation ? (
+          {selectedConversation && user ? (
             <>
                 <div className="p-4 border-b flex items-center gap-4 bg-card">
                      <Avatar className="h-10 w-10 border">
@@ -152,15 +161,15 @@ export default function DirectorMessagesPage() {
                 </div>
                 <ScrollArea className="flex-1 p-4">
                     <div className="space-y-6">
-                        {selectedConversation.messages.map(msg => (
+                        {selectedConversation.messages.map((msg, index) => (
                             <div
-                                key={msg.id}
+                                key={index} // Using index as key because message doesn't have a stable ID in UI type
                                 className={cn(
                                     "flex items-end gap-3",
-                                    msg.senderId === currentUserId ? "justify-end" : "justify-start"
+                                    msg.senderId === user.uid ? "justify-end" : "justify-start"
                                 )}
                             >
-                                {msg.senderId !== currentUserId && (
+                                {msg.senderId !== user.uid && (
                                     <Avatar className="h-9 w-9 border">
                                          <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
                                         <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
@@ -169,11 +178,11 @@ export default function DirectorMessagesPage() {
                                 <div className="flex flex-col gap-1">
                                     <Card className={cn(
                                         "max-w-md w-fit rounded-xl px-4 py-3",
-                                        msg.senderId === currentUserId ? "bg-primary text-primary-foreground rounded-br-none" : "bg-card rounded-bl-none"
+                                        msg.senderId === user.uid ? "bg-primary text-primary-foreground rounded-br-none" : "bg-card rounded-bl-none"
                                     )}>
                                         <p className="text-sm">{msg.text}</p>
                                     </Card>
-                                    <span className={cn("text-xs text-muted-foreground", msg.senderId === currentUserId ? "text-right" : "text-left")}>{msg.timestamp}</span>
+                                    <span className={cn("text-xs text-muted-foreground", msg.senderId === user.uid ? "text-right" : "text-left")}>{msg.timestamp}</span>
                                 </div>
                             </div>
                         ))}
@@ -223,7 +232,9 @@ export default function DirectorMessagesPage() {
 
 function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean, onClose: () => void, onSendMessage: (recipientId: string, message: string) => void }) {
     
-    const staff = [...mockTeachers, ...mockStudents];
+    const { users } = useContext(UsersContext);
+    const { students } = useContext(StudentsContext);
+    const staff = [...users.filter(u => u.role !== 'admin' && u.role !== 'student'), ...students];
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();

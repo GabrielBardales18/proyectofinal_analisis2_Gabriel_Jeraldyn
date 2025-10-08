@@ -1,7 +1,6 @@
-
 'use client'
 
-import { useMemo } from 'react';
+import { useMemo, useContext } from 'react';
 import { BookOpen } from 'lucide-react';
 import {
   Card,
@@ -10,35 +9,46 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { mockCourses, mockStudents, mockGrades, teacherGradeAssignments, gradeCourseAssignments, mockTeachers } from '@/lib/mock-data';
+import { gradeCourseAssignments, teacherGradeAssignments } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-
-const currentTeacherId = 'T1';
+import { useUser } from '@/firebase';
+import { CoursesContext } from '@/context/CoursesContext';
+import { GradesContext } from '@/context/GradesContext';
+import { StudentsContext } from '@/context/StudentsContext';
+import { UsersContext } from '@/context/UsersContext';
 
 export default function CoursesPage() {
+  const { user } = useUser();
+  const { users } = useContext(UsersContext);
+  const { students } = useContext(StudentsContext);
+  const { courses } = useContext(CoursesContext);
+  const { grades } = useContext(GradesContext);
 
-  const teacher = mockTeachers.find(t => t.id === currentTeacherId);
+  const teacher = useMemo(() => users.find(u => u.id === user?.uid), [users, user]);
 
   const teacherCourses = useMemo(() => {
-    const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
+    if (!user) return [];
+    // This is still using mock data for assignments. In a real app, this should come from Firestore.
+    const teacherId = user.uid as keyof typeof teacherGradeAssignments;
+    const assignedGrades = teacherGradeAssignments[teacherId] || [];
     const courseIds = new Set<string>();
     assignedGrades.forEach(grade => {
         const coursesForGrade = gradeCourseAssignments[grade] || [];
         coursesForGrade.forEach(courseId => courseIds.add(courseId));
     });
-    return mockCourses.filter(course => courseIds.has(course.id));
-  }, []);
+    return courses.filter(course => courseIds.has(course.id));
+  }, [user, courses]);
 
-  const coursesWithStudentCount = teacherCourses.map(course => {
-    const studentIds = new Set(mockGrades.filter(g => g.courseId === course.id).map(g => g.studentId));
+  const coursesWithStudentCount = useMemo(() => teacherCourses.map(course => {
+    const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));
     return {
       ...course,
       studentCount: studentIds.size,
     }
-  });
+  }), [teacherCourses, grades]);
 
   return (
     <div className="grid gap-6">
@@ -64,7 +74,7 @@ export default function CoursesPage() {
                 <CardContent>
                   <div className="flex justify-between items-center">
                     <div className="flex -space-x-2 overflow-hidden">
-                       {mockStudents.slice(0, 3).map(student => (
+                       {students.slice(0, 3).map(student => (
                           <Avatar key={student.id} className="h-8 w-8 border-2 border-background">
                             <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="student avatar" />
                             <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
@@ -86,3 +96,4 @@ export default function CoursesPage() {
     </div>
   );
 }
+    

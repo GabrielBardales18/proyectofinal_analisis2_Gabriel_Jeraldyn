@@ -1,5 +1,3 @@
-
-
 'use client'
 
 import { useContext, useState, useMemo } from 'react';
@@ -20,7 +18,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockCourses, mockStudents, getAverage, Grade, BimesterGrade, calculateBimesterScore, mockTeachers } from '@/lib/mock-data';
+import { Grade, BimesterGrade, calculateBimesterScore } from '@/lib/mock-data';
 import { ArrowLeft, ClipboardCheck, PenSquare } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
@@ -38,19 +36,25 @@ import { Input } from '@/components/ui/input';
 import { GradesContext } from '@/context/GradesContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
+import { useUser, WithId } from '@/firebase';
+import { CoursesContext } from '@/context/CoursesContext';
+import { StudentsContext } from '@/context/StudentsContext';
+import { UsersContext } from '@/context/UsersContext';
 
-type GradeWithStudentInfo = Grade & {
+type GradeWithStudentInfo = WithId<Grade> & {
     studentName?: string;
     average: number;
 }
 
-const currentTeacherId = 'T1';
-
 export default function CourseDetailPage() {
   const params = useParams();
   const courseId = params.courseId as string;
-  const course = mockCourses.find(c => c.id === courseId);
-  const teacher = useMemo(() => mockTeachers.find(t => t.id === currentTeacherId), []);
+  const { courses } = useContext(CoursesContext);
+  const { students } = useContext(StudentsContext);
+  const { users } = useContext(UsersContext);
+  const { user } = useUser();
+  const course = courses.find(c => c.id === courseId);
+  const teacher = users.find(u => u.id === user?.uid);
 
 
   const { grades, updateGrade } = useContext(GradesContext);
@@ -58,13 +62,23 @@ export default function CourseDetailPage() {
   const [editingGrade, setEditingGrade] = useState<GradeWithStudentInfo | null>(null);
   const { toast } = useToast();
 
+  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
+    const bimester1Score = calculateBimesterScore(grade.bimestre1);
+    const bimester2Score = calculateBimesterScore(grade.bimestre2);
+    const bimester3Score = calculateBimesterScore(grade.bimestre3);
+    const bimester4Score = calculateBimesterScore(grade.bimestre4);
+    
+    const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
+    return Math.round(sum / 4) || 0;
+  }
+
   if (!course) {
     notFound();
   }
   
   const courseGrades = grades.filter(g => g.courseId === course.id);
   const combinedData: GradeWithStudentInfo[] = courseGrades.map((grade) => {
-    const student = mockStudents.find((s) => s.id === grade.studentId);
+    const student = students.find((s) => s.id === grade.studentId);
     const average = getAverage(grade);
     return { ...grade, studentName: student?.name, average };
   });
@@ -79,7 +93,7 @@ export default function CourseDetailPage() {
     setEditingGrade(null);
   }
 
-  const handleUpdateGrade = (updatedGrade: Grade) => {
+  const handleUpdateGrade = (updatedGrade: WithId<Grade>) => {
     try {
         updateGrade(updatedGrade);
         handleCloseForm();
@@ -178,7 +192,7 @@ export default function CourseDetailPage() {
 }
 
 
-function GradeFormDialog({ onClose, onSubmit, grade }: { onClose: () => void, onSubmit: (grade: Grade) => void, grade: GradeWithStudentInfo }) {
+function GradeFormDialog({ onClose, onSubmit, grade }: { onClose: () => void, onSubmit: (grade: WithId<Grade>) => void, grade: GradeWithStudentInfo }) {
     
     const [bimestre1, setBimestre1] = useState(grade.bimestre1);
     const [bimestre2, setBimestre2] = useState(grade.bimestre2);
@@ -188,7 +202,8 @@ function GradeFormDialog({ onClose, onSubmit, grade }: { onClose: () => void, on
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         
-        const updatedGrade: Grade = {
+        const updatedGrade: WithId<Grade> = {
+            id: grade.id,
             studentId: grade.studentId,
             courseId: grade.courseId,
             bimestre1,
@@ -255,3 +270,4 @@ function BimesterFormTab({ value, bimesterGrade, setBimesterGrade }: { value: st
         </TabsContent>
     )
 }
+    

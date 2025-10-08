@@ -1,43 +1,69 @@
-
 'use client'
 
-import React, { createContext, useState, ReactNode } from 'react';
-import { mockAttendance, DailyAttendance } from '@/lib/mock-data';
+import React, { createContext, ReactNode, useContext } from 'react';
+import {
+  collection,
+  addDoc,
+  updateDoc,
+  query,
+  where,
+  getDocs,
+} from 'firebase/firestore';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
+import { DailyAttendance } from '@/lib/mock-data';
 
 interface AttendanceContextType {
-    dailyAttendances: DailyAttendance[];
+    dailyAttendances: WithId<DailyAttendance>[];
     saveAttendance: (newAttendance: DailyAttendance) => void;
+    loading: boolean;
+    error: Error | null;
 }
 
 export const AttendanceContext = createContext<AttendanceContextType>({
     dailyAttendances: [],
     saveAttendance: () => {},
+    loading: true,
+    error: null,
 });
 
 export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
-    const [dailyAttendances, setDailyAttendances] = useState<DailyAttendance[]>(mockAttendance);
+    const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
 
-    const saveAttendance = (newAttendance: DailyAttendance) => {
-        setDailyAttendances(prev => {
-            const existingIndex = prev.findIndex(
-                att => att.courseId === newAttendance.courseId && att.date === newAttendance.date
+    const attendanceCollection = useMemoFirebase(() => user ? collection(firestore, 'attendance') : null, [firestore, user]);
+    const { data: attendanceData, isLoading: loading, error } = useCollection<DailyAttendance>(attendanceCollection);
+
+    const dailyAttendances = attendanceData || [];
+
+    const saveAttendance = async (newAttendance: DailyAttendance) => {
+        if (!attendanceCollection) return;
+        try {
+            const q = query(
+                attendanceCollection,
+                where('courseId', '==', newAttendance.courseId),
+                where('date', '==', newAttendance.date)
             );
 
-            if (existingIndex !== -1) {
+            const querySnapshot = await getDocs(q);
+
+            if (!querySnapshot.empty) {
                 // Update existing record
-                const updatedAttendances = [...prev];
-                updatedAttendances[existingIndex] = newAttendance;
-                return updatedAttendances;
+                const docRef = querySnapshot.docs[0].ref;
+                await updateDoc(docRef, newAttendance);
             } else {
                 // Add new record
-                return [...prev, newAttendance];
+                await addDoc(attendanceCollection, newAttendance);
             }
-        });
+        } catch (e) {
+            console.error("Error saving attendance: ", e);
+            throw e;
+        }
     };
 
     return (
-        <AttendanceContext.Provider value={{ dailyAttendances, saveAttendance }}>
+        <AttendanceContext.Provider value={{ dailyAttendances, saveAttendance, loading: loading || isUserLoading, error }}>
             {children}
         </AttendanceContext.Provider>
     );
 };
+    

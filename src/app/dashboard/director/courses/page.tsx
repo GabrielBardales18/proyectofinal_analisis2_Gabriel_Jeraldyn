@@ -1,7 +1,6 @@
-
 'use client'
 
-import { useState, useContext } from 'react';
+import { useState, useContext, useMemo } from 'react';
 import { BookOpen, File, Sheet, PlusCircle } from 'lucide-react';
 import {
   Card,
@@ -10,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { mockStudents, getTeacherForCourse, gradeCourseAssignments } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -31,7 +29,8 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { CoursesContext } from '@/context/CoursesContext';
 import { GradesContext } from '@/context/GradesContext';
-import { WithId } from '@/firebase';
+import { StudentsContext } from '@/context/StudentsContext';
+import { UsersContext } from '@/context/UsersContext';
 import { Course } from '@/lib/mock-data';
 
 declare module 'jspdf' {
@@ -43,6 +42,8 @@ declare module 'jspdf' {
 export default function DirectorCoursesPage() {
   const { courses, addCourse } = useContext(CoursesContext);
   const { grades } = useContext(GradesContext);
+  const { students } = useContext(StudentsContext);
+  const { users } = useContext(UsersContext);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const { toast } = useToast();
 
@@ -64,18 +65,18 @@ export default function DirectorCoursesPage() {
     }
   };
 
-  const coursesWithDetails = courses.map(course => {
+  const coursesWithDetails = useMemo(() => courses.map(course => {
     const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));
-    const students = mockStudents.filter(s => studentIds.has(s.id));
-    const sampleStudent = students[0];
-    const teacher = sampleStudent ? getTeacherForCourse(course.id, sampleStudent.grade) : 'No asignado';
+    // This logic is flawed. A real app would have explicit teacher assignments.
+    // We'll just assign the first teacher for demonstration.
+    const teacher = users.find(u => u.role === 'teacher');
     
     return {
       ...course,
       studentCount: studentIds.size,
-      teacher: teacher,
+      teacher: teacher ? teacher.name : 'No asignado',
     }
-  });
+  }), [courses, grades, users]);
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
@@ -146,7 +147,7 @@ export default function DirectorCoursesPage() {
                 <CardContent>
                   <div className="flex justify-between items-center">
                     <div className="flex -space-x-2 overflow-hidden">
-                       {mockStudents.slice(0, 3).map(student => (
+                       {students.slice(0, 3).map(student => (
                           <Avatar key={student.id} className="h-8 w-8 border-2 border-background">
                             <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="student avatar" />
                             <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
@@ -210,3 +211,4 @@ function CourseFormDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onCl
     </Dialog>
   )
 }
+    

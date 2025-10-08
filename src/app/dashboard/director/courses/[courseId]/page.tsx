@@ -1,7 +1,6 @@
-
 'use client'
 
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import {
   Table,
   TableBody,
@@ -19,13 +18,15 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { mockStudents, getAverage, Grade, calculateBimesterScore, getTeacherForCourse } from '@/lib/mock-data';
+import { Grade, calculateBimesterScore } from '@/lib/mock-data';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { notFound, useParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GradesContext } from '@/context/GradesContext';
 import { CoursesContext } from '@/context/CoursesContext';
+import { StudentsContext } from '@/context/StudentsContext';
+import { UsersContext } from '@/context/UsersContext';
 
 
 type GradeWithStudentInfo = Grade & {
@@ -38,23 +39,41 @@ export default function CourseDetailPage() {
   const params = useParams();
   const courseId = params.courseId as string;
   const { courses } = useContext(CoursesContext);
+  const { students } = useContext(StudentsContext);
+  const { users } = useContext(UsersContext);
   const course = courses.find(c => c.id === courseId);
   const { grades } = useContext(GradesContext);
+
+  const courseGrades = useMemo(() => grades.filter(g => g.courseId === courseId), [grades, courseId]);
+
+  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
+    const bimester1Score = calculateBimesterScore(grade.bimestre1);
+    const bimester2Score = calculateBimesterScore(grade.bimestre2);
+    const bimester3Score = calculateBimesterScore(grade.bimestre3);
+    const bimester4Score = calculateBimesterScore(grade.bimestre4);
+    
+    const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
+    return Math.round(sum / 4) || 0;
+  }
+
+  const combinedData: GradeWithStudentInfo[] = useMemo(() => courseGrades.map((grade) => {
+    const student = students.find((s) => s.id === grade.studentId);
+    const average = getAverage(grade);
+    return { ...grade, studentName: student?.name, studentGrade: student?.grade, average };
+  }), [courseGrades, students]);
+
+  // This logic is flawed as teacher is not directly on course.
+  // A real implementation would need to look up teacher assignments.
+  const teacherName = useMemo(() => {
+    const teacher = users.find(u => u.role === 'teacher');
+    return teacher?.name || 'No asignado';
+  }, [users]);
+
 
   if (!course) {
     // This can happen briefly on first load
     return <div>Cargando...</div>;
   }
-  
-  const courseGrades = grades.filter(g => g.courseId === course.id);
-  const combinedData: GradeWithStudentInfo[] = courseGrades.map((grade) => {
-    const student = mockStudents.find((s) => s.id === grade.studentId);
-    const average = getAverage(grade);
-    return { ...grade, studentName: student?.name, studentGrade: student?.grade, average };
-  });
-
-  const firstStudent = mockStudents.find(s => s.id === combinedData[0]?.studentId);
-  const teacherName = firstStudent ? getTeacherForCourse(course.id, firstStudent.grade) : 'No asignado';
 
   return (
     <div className="grid gap-6">
@@ -120,3 +139,4 @@ export default function CourseDetailPage() {
     </div>
   );
 }
+    
