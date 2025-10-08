@@ -42,44 +42,6 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     const studentsCollection = useMemoFirebase(() => user ? collection(firestore, 'students') : null, [firestore, user]);
     const { data: studentsData, isLoading: loading, error } = useCollection<Student>(studentsCollection);
 
-    useEffect(() => {
-        const createAdminUser = async () => {
-            if (!firestore || !auth) return;
-
-            const adminEmail = "rox17jacome@gmail.com";
-            const adminPassword = "221234";
-            const adminName = "admin";
-
-            try {
-                // This is a simplified check. A more robust system would use a server-side flag.
-                // We attempt to create the user. If it fails because the email is already in use, we assume the admin exists.
-                const userCredential = await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
-                const adminUser = userCredential.user;
-
-                // If creation is successful, create the Firestore document.
-                const adminDocRef = doc(firestore, "users", adminUser.uid);
-                await setDoc(adminDocRef, {
-                    name: adminName,
-                    email: adminEmail,
-                    role: "admin",
-                    status: "active",
-                    createdAt: serverTimestamp(),
-                });
-                console.log("Admin user created successfully.");
-
-            } catch (error: any) {
-                if (error.code === 'auth/email-already-in-use') {
-                    console.log("Admin user already exists.");
-                } else {
-                    console.error("Error creating admin user:", error);
-                }
-            }
-        };
-
-        createAdminUser();
-    }, [firestore, auth]);
-    
-
     const students = studentsData || [];
 
     const addStudent = async (newStudentData: NewStudentData) => {
