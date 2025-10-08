@@ -138,7 +138,7 @@ export default function AdminUsersPage() {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'No se pudo eliminar el usuario. Es posible que deba ser eliminado manualmente desde la consola de Firebase.',
+        description: 'No se pudo eliminar el usuario. Es posible que deba ser eliminado manually desde la consola de Firebase.',
       });
     }
   }
