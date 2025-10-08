@@ -1,7 +1,8 @@
 
+
 'use client';
 
-import { useMemo, useContext, useState } from 'react';
+import { useMemo, useContext, useState, useEffect } from 'react';
 import { Bell } from 'lucide-react';
 import {
   Card,
@@ -21,15 +22,18 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { UsersContext } from '@/context/UsersContext';
 import { CoursesContext } from '@/context/CoursesContext';
+import { collection, getDocs, query, or, where } from 'firebase/firestore';
 
 export default function NotificationsPage() {
-    const { notifications, addNotification } = useContext(NotificationsContext);
+    const { addNotification } = useContext(NotificationsContext);
     const { users } = useContext(UsersContext);
     const { courses } = useContext(CoursesContext);
     const { user } = useUser();
+    const firestore = useFirestore();
+    const [relevantNotifications, setRelevantNotifications] = useState<any[]>([]);
     
     const [courseId, setCourseId] = useState('');
     const [title, setTitle] = useState('');
@@ -38,8 +42,8 @@ export default function NotificationsPage() {
 
     const teacherCourses = useMemo(() => {
         if (!user) return [];
-        // This is still using mock data for assignments. In a real app, this should come from Firestore.
-        const assignedGrades = teacherGradeAssignments[user.uid] || [];
+        const teacherId = user.uid as keyof typeof teacherGradeAssignments;
+        const assignedGrades = teacherGradeAssignments[teacherId] || [];
         const courseIds = new Set<string>();
         assignedGrades.forEach(grade => {
             const coursesForGrade = gradeCourseAssignments[grade] || [];
@@ -48,15 +52,30 @@ export default function NotificationsPage() {
         return courses.filter(course => courseIds.has(course.id));
     }, [user, courses]);
 
-    const relevantNotifications = useMemo(() => {
-      if (!user) return [];
-      const teacherCourseIds = teacherCourses.map(c => c.id);
-      return notifications.filter(n => 
-        n.recipient.type === 'all' || 
-        (n.recipient.type === 'teacher' && n.recipient.id === user.uid) ||
-        (n.recipient.type === 'course' && teacherCourseIds.includes(n.recipient.id))
-      );
-    }, [notifications, teacherCourses, user]);
+    useEffect(() => {
+      const fetchNotifications = async () => {
+        if (!user || !firestore) return;
+        const teacherCourseIds = teacherCourses.map(c => c.id);
+        const notificationsRef = collection(firestore, 'notifications');
+        
+        const q = query(notificationsRef, 
+          or(
+            where('recipient.type', '==', 'all'),
+            where('recipient.id', '==', user.uid),
+            ...(teacherCourseIds.length > 0 ? [where('recipient.id', 'in', teacherCourseIds)] : [])
+          )
+        );
+
+        const querySnapshot = await getDocs(q);
+        const fetched: any[] = [];
+        querySnapshot.forEach((doc) => {
+          fetched.push({ id: doc.id, ...doc.data() });
+        });
+        setRelevantNotifications(fetched.sort((a,b) => b.createdAt.toDate() - a.createdAt.toDate()));
+      }
+
+      fetchNotifications();
+    }, [user, firestore, teacherCourses, addNotification]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -182,5 +201,3 @@ export default function NotificationsPage() {
     </div>
   );
 }
-
-    

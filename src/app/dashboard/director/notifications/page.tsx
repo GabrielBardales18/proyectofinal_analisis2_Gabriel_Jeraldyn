@@ -23,12 +23,16 @@ import { useToast } from '@/hooks/use-toast';
 import { UsersContext } from '@/context/UsersContext';
 import { CoursesContext } from '@/context/CoursesContext';
 import { useUser } from '@/firebase';
+import { collection, getDocs, where, query } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 export default function DirectorNotificationsPage() {
   const { notifications, addNotification } = useContext(NotificationsContext);
   const { users } = useContext(UsersContext);
   const { courses } = useContext(CoursesContext);
   const { user } = useUser();
+  const firestore = useFirestore();
+  const [sentNotifications, setSentNotifications] = useState<any[]>([]);
   const [recipientType, setRecipientType] = useState<'all' | 'course' | 'teacher'>('all');
   const [recipientId, setRecipientId] = useState('all');
   const [title, setTitle] = useState('');
@@ -36,6 +40,24 @@ export default function DirectorNotificationsPage() {
   const { toast } = useToast();
 
   const mockTeachers = useMemo(() => users.filter(u => u.role === 'teacher'), [users]);
+
+    // Effect to fetch sent notifications
+  React.useEffect(() => {
+    const fetchSentNotifications = async () => {
+      if (!firestore) return;
+      // This is a simplified fetch. In a real app, you might want pagination.
+      const q = query(collection(firestore, 'notifications'));
+      const querySnapshot = await getDocs(q);
+      const fetched: any[] = [];
+      querySnapshot.forEach((doc) => {
+        fetched.push({ id: doc.id, ...doc.data() });
+      });
+      setSentNotifications(fetched.sort((a,b) => b.createdAt.toDate() - a.createdAt.toDate()));
+    };
+
+    fetchSentNotifications();
+  }, [firestore, addNotification]); // Refetch when a new notification is added.
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,7 +115,7 @@ export default function DirectorNotificationsPage() {
         </CardHeader>
         <CardContent>
           <ul className="space-y-4">
-            {notifications.map((notification) => (
+            {sentNotifications.map((notification) => (
               <li key={notification.id} className="flex items-start gap-4 rounded-lg border bg-card p-4 text-card-foreground shadow-sm">
                 <div className="mt-1 rounded-full bg-primary p-2 text-primary-foreground">
                   <Bell className="h-5 w-5" />
@@ -197,5 +219,3 @@ export default function DirectorNotificationsPage() {
     </div>
   );
 }
-
-    

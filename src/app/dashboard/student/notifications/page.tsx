@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useContext, useMemo } from 'react';
+import { useContext, useMemo, useEffect, useState } from 'react';
 import { Bell } from 'lucide-react';
 import {
   Card,
@@ -12,28 +12,44 @@ import {
 } from '@/components/ui/card';
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { GradesContext } from '@/context/GradesContext';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { collection, query, where, getDocs, or } from 'firebase/firestore';
 
 export default function StudentNotificationsPage() {
-  const { notifications } = useContext(NotificationsContext);
-  const { grades } = useContext(GradesContext);
   const { user } = useUser();
+  const firestore = useFirestore();
+  const { grades } = useContext(GradesContext);
+  const [relevantNotifications, setRelevantNotifications] = useState<any[]>([]);
 
-  // Filter notifications: show 'all' notifications and those for courses the student is in.
-  const relevantNotifications = useMemo(() => {
-    if (!user) return [];
-    
-    return notifications.filter(n => {
-        if (n.recipient.type === 'all') return true;
-        if (n.recipient.type === 'course') {
-          const studentCourses = grades.filter(g => g.studentId === user.uid).map(g => g.courseId);
-          return studentCourses.includes(n.recipient.id);
-        }
-        return false;
-    });
-  }, [notifications, grades, user]);
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      if (!user || !firestore) return;
+
+      const studentCourseIds = grades.filter(g => g.studentId === user.uid).map(g => g.courseId);
+      const notificationsRef = collection(firestore, 'notifications');
+      
+      // Create a query with multiple 'where' conditions using 'or'
+      const q = query(notificationsRef, 
+        or(
+          where('recipient.type', '==', 'all'),
+          where('recipient.id', '==', user.uid),
+          ...(studentCourseIds.length > 0 ? [where('recipient.id', 'in', studentCourseIds)] : [])
+        )
+      );
+
+      const querySnapshot = await getDocs(q);
+      const fetched: any[] = [];
+      querySnapshot.forEach((doc) => {
+        fetched.push({ id: doc.id, ...doc.data() });
+      });
+
+      setRelevantNotifications(fetched.sort((a,b) => b.createdAt.toDate() - a.createdAt.toDate()));
+    };
+
+    fetchNotifications();
+  }, [user, firestore, grades]);
 
 
   return (
@@ -69,5 +85,3 @@ export default function StudentNotificationsPage() {
     </div>
   );
 }
-
-    

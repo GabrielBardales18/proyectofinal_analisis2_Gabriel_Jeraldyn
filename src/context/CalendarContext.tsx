@@ -72,7 +72,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         try {
             await addDoc(collection(firestore, 'events'), newEventForFirestore);
             
-            // Automatically create a notification
+            // The notification is for "all", so it goes to the root 'notifications' collection.
             addNotification({
                 title: `Nuevo Evento: ${newEventData.title}`,
                 description: `Se ha agregado un nuevo evento para el ${format(newEventData.date, "PPP", { locale: es })}.`,

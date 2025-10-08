@@ -1,2 +1,135 @@
 
+
+export type User = {
+    id: string;
+    name: string;
+    email: string;
+    password?: string;
+    role: 'admin' | 'director' | 'teacher' | 'student' | 'parent';
+    status: 'active' | 'inactive';
+    createdAt?: any;
+};
+
+export type Student = User & {
+    role: 'student';
+    grade: string;
+    parentName?: string;
+    birthCertificate?: string;
+    enrollmentYear?: number;
+};
+
+export type Teacher = User & {
+    role: 'teacher';
+};
+
+export type Course = {
+    id: string;
+    name: string;
+};
+
+export type BimesterGrade = {
+    actividades: number;
+    parcial: number;
+    examen: number;
+}
+
+export type Grade = {
+    id: string;
+    studentId: string;
+    courseId: string;
+    bimestre1: BimesterGrade;
+    bimestre2: BimesterGrade;
+    bimestre3: BimesterGrade;
+    bimestre4: BimesterGrade;
+};
+
+export type Recipient = {
+    type: 'all' | 'course' | 'teacher' | 'user';
+    id: string;
+}
+
+export type Notification = {
+    id: string;
+    title: string;
+    description: string;
+    senderId: string;
+    recipient: Recipient;
+    date: string;
+    createdAt?: any;
+};
+
+
+export type CalendarEvent = {
+    id: string;
+    title: string;
+    date: Date;
+    description?: string;
+    category: 'reunion' | 'academico' | 'feriado' | 'actividad';
+};
+
+export type Message = {
+    senderId: string;
+    text: string;
+    timestamp: any;
+};
+
+export type Conversation = {
+    participants: string[];
+    messages: Message[];
+};
+
+
+export type AttendanceStatus = 'presente' | 'ausente' | 'tardanza_justificada' | 'tardanza_no_justificada';
+
+export type AttendanceRecord = {
+    studentId: string;
+    status: AttendanceStatus;
+}
+
+export type DailyAttendance = {
+    courseId: string;
+    date: string; // YYYY-MM-DD
+    records: AttendanceRecord[];
+}
+
+export const allGrades = [
+    'Primer Grado',
+    'Segundo Grado',
+    'Tercer Grado',
+    'Cuarto Grado',
+    'Quinto Grado',
+    'Sexto Grado',
+];
+
+export const teacherGradeAssignments: { [key: string]: string[] } = {
+  'T1': ['Cuarto Grado', 'Quinto Grado'],
+  'T2': ['Sexto Grado'],
+  'T3': ['Primer Grado', 'Segundo Grado', 'Tercer Grado'],
+};
+
+export const gradeCourseAssignments: { [key: string]: string[] } = {
+  'Primer Grado': ['C1', 'C4', 'C5', 'C6'],
+  'Segundo Grado': ['C1', 'C4', 'C5', 'C6'],
+  'Tercer Grado': ['C1', 'C2', 'C4', 'C5'],
+  'Cuarto Grado': ['C1', 'C2', 'C3', 'C4'],
+  'Quinto Grado': ['C1', 'C2', 'C3', 'C4'],
+  'Sexto Grado': ['C1', 'C2', 'C3', 'C4'],
+};
+
+// Helper function
+export const calculateBimesterScore = (bimester: BimesterGrade | undefined): number => {
+    if (!bimester) return 0;
+    const score = (bimester.actividades || 0) + (bimester.parcial || 0) + (bimester.examen || 0);
+    return Math.round(score);
+};
+
+export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) => {
+    const bimester1Score = calculateBimesterScore(grade.bimestre1);
+    const bimester2Score = calculateBimesterScore(grade.bimestre2);
+    const bimester3Score = calculateBimesterScore(grade.bimestre3);
+    const bimester4Score = calculateBimesterScore(grade.bimestre4);
+    
+    const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
+    return Math.round(sum / 4) || 0;
+}
     
