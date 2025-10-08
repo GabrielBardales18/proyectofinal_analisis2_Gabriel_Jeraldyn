@@ -11,6 +11,7 @@ import {
   User,
   Users,
   ShieldCheck,
+  ShieldQuestion,
 } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -48,6 +49,7 @@ export default function AdminLayout({
   const menuItems = [
     { href: '/dashboard/admin/users', icon: <Users />, label: 'Gestionar Usuarios', tooltip: 'Gestionar Usuarios' },
     { href: '/dashboard/admin/students', icon: <ShieldCheck />, label: 'Activar Estudiantes', tooltip: 'Activar Estudiantes' },
+    { href: '/dashboard/admin/verify-users', icon: <ShieldQuestion />, label: 'Verificar Usuarios', tooltip: 'Verificar Usuarios' },
   ]
 
   return (
