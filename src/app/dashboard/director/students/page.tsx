@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState, useMemo, useContext } from 'react';
+import React, { useState, useMemo, useContext, useEffect } from 'react';
 import { File, PenSquare, Search, Sheet } from 'lucide-react';
 import {
   Table,
@@ -269,11 +269,11 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
     const [dateOfBirth, setDateOfBirth] = useState<Date | undefined>(student?.dateOfBirth);
     const [age, setAge] = useState<number | null>(null);
 
-    React.useEffect(() => {
+    useEffect(() => {
         setDateOfBirth(student?.dateOfBirth);
     }, [student]);
 
-    React.useEffect(() => {
+    useEffect(() => {
       if (dateOfBirth) {
         setAge(differenceInYears(new Date(), dateOfBirth));
       } else {
