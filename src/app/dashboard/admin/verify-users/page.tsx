@@ -121,10 +121,10 @@ export default function VerifyUsersPage() {
                     ) : 'N/A'}
                   </TableCell>
                    <TableCell className="font-mono">
-                    {user.id === user.id_in_field ? (
+                    {user.id_in_document === user.id ? (
                         <span className='text-green-600'>Coincide</span>
                     ) : (
-                        <span className='text-red-600'>{user.id_in_field || 'No existe'}</span>
+                        <span className='text-red-600'>{user.id_in_document || 'No existe'}</span>
                     )}
                   </TableCell>
                 </TableRow>

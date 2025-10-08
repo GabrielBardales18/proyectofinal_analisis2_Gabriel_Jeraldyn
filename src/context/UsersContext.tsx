@@ -64,7 +64,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         
         // Ensure the ID from Auth is used as the document ID in Firestore
         await setDoc(doc(firestore, 'users', authUser.uid), {
-          id: authUser.uid,
+          id_in_document: authUser.uid, // Storing the UID inside the document
           ...userDataForFirestore,
           status: 'active',
           createdAt: serverTimestamp(),
