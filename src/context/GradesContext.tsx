@@ -25,8 +25,11 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
     
-    const gradesCollection = useMemoFirebase(() => user ? collection(firestore, 'grades') : null, [firestore, user]);
-    const { data: gradesData, isLoading: loading, error } = useCollection<Grade>(gradesCollection);
+    const gradesCollection = useMemoFirebase(() => (user && firestore) ? collection(firestore, 'grades') : null, [firestore, user]);
+    const { data: gradesData, isLoading: loading, error } = useCollection<Grade>(
+      gradesCollection,
+      { enabled: !!user && !isUserLoading && !!gradesCollection }
+    );
 
     const grades = gradesData || [];
 

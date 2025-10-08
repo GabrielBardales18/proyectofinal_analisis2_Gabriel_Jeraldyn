@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { createContext, ReactNode, useContext } from 'react';
+import React, { createContext, ReactNode } from 'react';
 import {
   collection,
   doc,
@@ -50,7 +50,10 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     const eventsCollection = useMemoFirebase(() => user && firestore ? collection(firestore, 'events') : null, [firestore, user]);
     
     // Fetch data from Firestore. It will be of type FirestoreCalendarEvent
-    const { data: firestoreEvents, isLoading: loading, error } = useCollection<FirestoreCalendarEvent>(eventsCollection);
+    const { data: firestoreEvents, isLoading: loading, error } = useCollection<FirestoreCalendarEvent>(
+      eventsCollection,
+      { enabled: !!user && !isUserLoading && !!eventsCollection }
+    );
 
     // Convert Firestore Timestamps to JS Date objects for the UI
     const events: WithId<UICalendarEvent>[] = (firestoreEvents || []).map(event => ({
@@ -60,7 +63,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
 
 
     const addEvent = async (newEventData: Omit<CalendarEvent, 'id'>, senderId: string) => {
-        if (!firestore) return;
+        if (!firestore || !user) return;
         const { date, ...restOfData } = newEventData;
         const newEventForFirestore: Omit<FirestoreCalendarEvent, 'id'> = {
             ...restOfData,

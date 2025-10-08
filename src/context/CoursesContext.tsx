@@ -27,8 +27,11 @@ export const CoursesProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
     
-    const coursesCollection = useMemoFirebase(() => user ? collection(firestore, 'courses') : null, [firestore, user]);
-    const { data: coursesData, isLoading: loading, error } = useCollection<Course>(coursesCollection);
+    const coursesCollection = useMemoFirebase(() => (user && firestore) ? collection(firestore, 'courses') : null, [firestore, user]);
+    const { data: coursesData, isLoading: loading, error } = useCollection<Course>(
+      coursesCollection,
+      { enabled: !!user && !isUserLoading && !!coursesCollection }
+    );
 
     const courses = coursesData || [];
 

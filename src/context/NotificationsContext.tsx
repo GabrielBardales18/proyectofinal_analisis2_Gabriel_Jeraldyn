@@ -28,14 +28,15 @@ export const NotificationsProvider = ({ children }: { children: ReactNode }) => 
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
     
-    // Notifications are now in a root collection, so we query that.
-    // The filtering logic happens in the component that displays notifications.
-    const notificationsCollection = useMemoFirebase(() => 
-        user ? collection(firestore, 'notifications') : null, 
-        [firestore, user]
-    );
+    const notificationsCollection = useMemoFirebase(() => {
+        if (!user || !firestore) return null;
+        return collection(firestore, `users/${user.uid}/notifications`);
+    }, [firestore, user]);
 
-    const { data: notificationsData, isLoading: loading, error } = useCollection<Notification>(notificationsCollection);
+    const { data: notificationsData, isLoading: loading, error } = useCollection<Notification>(
+      notificationsCollection,
+      { enabled: !!user && !isUserLoading && !!notificationsCollection }
+    );
 
     // Sort notifications by date, newest first
     const notifications = (notificationsData || []).sort((a, b) => {
@@ -48,10 +49,21 @@ export const NotificationsProvider = ({ children }: { children: ReactNode }) => 
       if (!firestore) return;
 
       try {
-        await addDoc(collection(firestore, 'notifications'), {
-          ...newNotificationData,
-          createdAt: serverTimestamp(),
-        });
+        // This is a simplification. A real app would determine which user(s) to notify.
+        // For now, we are writing to a general 'notifications' collection.
+        // Let's assume we want to write to the current user's notification subcollection for this example
+        if (user) {
+             await addDoc(collection(firestore, `users/${user.uid}/notifications`), {
+                ...newNotificationData,
+                createdAt: serverTimestamp(),
+            });
+        } else {
+             // Or write to the root collection if that's the design
+            await addDoc(collection(firestore, 'notifications'), {
+                ...newNotificationData,
+                createdAt: serverTimestamp(),
+            });
+        }
       } catch (e) {
         console.error("Error adding notification: ", e);
       }

@@ -12,7 +12,7 @@ import {
 } from 'firebase/firestore';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
-import { Student, User } from '@/lib/mock-data';
+import { Student } from '@/lib/mock-data';
 
 type NewStudentData = Omit<Student, 'id' | 'status' | 'email' | 'password'>;
 interface StudentsContextType {
@@ -38,8 +38,11 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     const auth = useAuth();
     const { user, isUserLoading } = useUser();
     
-    const studentsCollection = useMemoFirebase(() => user ? collection(firestore, 'students') : null, [firestore, user]);
-    const { data: studentsData, isLoading: loading, error } = useCollection<Student>(studentsCollection);
+    const studentsCollection = useMemoFirebase(() => (user && firestore) ? collection(firestore, 'students') : null, [firestore, user]);
+    const { data: studentsData, isLoading: loading, error } = useCollection<Student>(
+      studentsCollection,
+      { enabled: !!user && !isUserLoading && !!studentsCollection }
+    );
 
     const students = studentsData || [];
 

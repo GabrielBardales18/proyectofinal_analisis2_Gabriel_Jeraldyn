@@ -1,7 +1,7 @@
 
 'use client'
 
-import React, { createContext, ReactNode, useContext } from 'react';
+import React, { createContext, ReactNode } from 'react';
 import {
   collection,
   addDoc,
@@ -34,12 +34,13 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
 
     const attendanceCollection = useMemoFirebase(() => {
       if (!user || !firestore) return null;
-      // In a real app with roles, you might filter this query.
-      // For now, admins/directors fetch all. Teachers might fetch for their courses.
       return collection(firestore, 'attendance');
     }, [firestore, user]);
     
-    const { data: attendanceData, isLoading: loading, error } = useCollection<DailyAttendance>(attendanceCollection);
+    const { data: attendanceData, isLoading: loading, error } = useCollection<DailyAttendance>(
+      attendanceCollection,
+      { enabled: !!user && !isUserLoading && !!attendanceCollection }
+    );
 
     const dailyAttendances = attendanceData || [];
 

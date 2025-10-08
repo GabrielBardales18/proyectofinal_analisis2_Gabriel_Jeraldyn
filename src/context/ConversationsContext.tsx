@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { createContext, ReactNode, useContext } from 'react';
+import React, { createContext, ReactNode } from 'react';
 import {
   collection,
   doc,
@@ -67,7 +67,10 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         return query(collection(firestore, 'conversations'), where('participants', 'array-contains', user.uid));
     }, [firestore, user]);
 
-    const { data: conversationsData, isLoading: loading, error } = useCollection<Conversation>(conversationsCollection);
+    const { data: conversationsData, isLoading: loading, error } = useCollection<Conversation>(
+      conversationsCollection,
+      { enabled: !!user && !isUserLoading && !!conversationsCollection }
+    );
 
     const conversations: WithId<UIConversation>[] = (conversationsData || []).map(conv => ({
         ...conv,
