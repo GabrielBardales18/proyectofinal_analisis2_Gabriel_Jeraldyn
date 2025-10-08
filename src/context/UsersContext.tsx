@@ -10,7 +10,8 @@ import {
   updateDoc,
   serverTimestamp,
 } from 'firebase/firestore';
-import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
+import { createUserWithEmailAndPassword }from 'firebase/auth';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
 import { User } from '@/lib/mock-data';
 
 interface UsersContextType {
@@ -33,23 +34,34 @@ export const UsersContext = createContext<UsersContextType>({
 
 export const UsersProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
-    const { user, isUserLoading } = useUser();
+    const auth = useAuth();
+    const { user: currentUser, isUserLoading } = useUser();
     
-    const usersCollection = useMemoFirebase(() => user ? collection(firestore, 'users') : null, [firestore, user]);
+    const usersCollection = useMemoFirebase(() => currentUser ? collection(firestore, 'users') : null, [firestore, currentUser]);
     const { data: usersData, isLoading, error } = useCollection<User>(usersCollection);
 
     const users = usersData || [];
 
     const addUser = async (userData: Omit<User, 'id' | 'status'>) => {
-      if (!firestore) return;
+      if (!firestore || !auth || !userData.password) return;
       try {
-        await addDoc(collection(firestore, 'users'), {
-          ...userData,
+        // 1. Create user in Firebase Auth
+        const userCredential = await createUserWithEmailAndPassword(auth, userData.email, userData.password);
+        const authUser = userCredential.user;
+
+        // 2. Create user document in Firestore with the UID from Auth
+        // Remove password from the object being saved to Firestore
+        const { password, ...userDataForFirestore } = userData;
+        
+        await updateDoc(doc(firestore, 'users', authUser.uid), {
+          ...userDataForFirestore,
           status: 'active',
           createdAt: serverTimestamp(),
         });
+
       } catch (e) {
         console.error("Error adding user: ", e);
+        throw e;
       }
     };
 
@@ -61,6 +73,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         await updateDoc(userRef, dataToUpdate);
       } catch (e) {
         console.error("Error updating user: ", e);
+        throw e;
       }
     };
     
@@ -71,6 +84,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
             await updateDoc(userRef, { status });
         } catch (e) {
             console.error("Error updating user status: ", e);
+            throw e;
         }
     }
 
