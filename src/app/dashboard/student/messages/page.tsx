@@ -145,7 +145,7 @@ export default function StudentMessagesPage() {
                                     )}
                                 >
                                     <Avatar className="h-10 w-10 border">
-                                        <AvatarImage src={'https://placehold.co/100x100.png'} data-ai-hint="user avatar" />
+                                        <AvatarImage src="" data-ai-hint="user avatar" />
                                         <AvatarFallback>{otherUser?.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1 overflow-hidden">
@@ -178,7 +178,7 @@ export default function StudentMessagesPage() {
             <>
                 <div className="p-4 border-b flex items-center gap-4 bg-card">
                      <Avatar className="h-10 w-10 border">
-                        <AvatarImage src={'https://placehold.co/100x100.png'} data-ai-hint="user avatar" />
+                        <AvatarImage src="" data-ai-hint="user avatar" />
                         <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div>
@@ -198,7 +198,7 @@ export default function StudentMessagesPage() {
                             >
                                 {msg.senderId !== user.uid && (
                                     <Avatar className="h-9 w-9 border">
-                                         <AvatarImage src={'https://placehold.co/100x100.png'} data-ai-hint="user avatar" />
+                                         <AvatarImage src="" data-ai-hint="user avatar" />
                                         <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                 )}

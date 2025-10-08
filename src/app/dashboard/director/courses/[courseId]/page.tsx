@@ -115,7 +115,7 @@ export default function CourseDetailPage() {
                 <TableRow key={data.studentId}>
                     <TableCell className="font-medium flex items-center gap-3">
                         <Avatar className="h-8 w-8 border-2 border-background">
-                            <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="student avatar" />
+                            <AvatarImage src="" data-ai-hint="student avatar" />
                             <AvatarFallback>{data.studentName?.charAt(0)}</AvatarFallback>
                         </Avatar>
                         {data.studentName}

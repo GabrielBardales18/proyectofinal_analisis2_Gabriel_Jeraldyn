@@ -77,7 +77,7 @@ export default function CoursesPage() {
                     <div className="flex -space-x-2 overflow-hidden">
                        {students.slice(0, 3).map(student => (
                           <Avatar key={student.id} className="h-8 w-8 border-2 border-background">
-                            <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="student avatar" />
+                            <AvatarImage src="" data-ai-hint="student avatar" />
                             <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
                           </Avatar>
                        ))}

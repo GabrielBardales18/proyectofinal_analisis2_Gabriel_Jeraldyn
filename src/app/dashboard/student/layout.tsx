@@ -95,7 +95,7 @@ export default function StudentLayout({
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                     <Avatar className="h-9 w-9">
-                        <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={student?.name || 'Estudiante'} data-ai-hint="user avatar" />
+                        <AvatarImage src="" alt={student?.name || 'Estudiante'} data-ai-hint="user avatar" />
                         <AvatarFallback>{student?.name.charAt(0) || 'E'}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start text-left">
