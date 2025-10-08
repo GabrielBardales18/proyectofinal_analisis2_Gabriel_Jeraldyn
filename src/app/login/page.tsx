@@ -50,7 +50,7 @@ export default function LoginPage() {
       const userDocRef = doc(firestore, 'users', user.uid);
       const userDoc = await getDoc(userDocRef);
 
-      let userRole = 'student'; // Default role
+      let userRole = 'estudiante'; // Default role
       if (userDoc.exists()) {
           const userData = userDoc.data() as User;
           userRole = userData.role;
@@ -74,9 +74,9 @@ export default function LoginPage() {
       let destination = `/dashboard/student`; // Default fallback
       if (userRole === 'director') {
         destination = '/dashboard/director';
-      } else if (userRole === 'teacher') {
+      } else if (userRole === 'profesor') {
         destination = '/dashboard/teacher';
-      } else if (userRole === 'admin') {
+      } else if (userRole === 'administrador') {
         destination = '/dashboard/admin/users';
       }
       

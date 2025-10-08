@@ -46,7 +46,7 @@ import { WithId } from '@/firebase';
 export default function DirectorTeachersPage() {
   const { users } = useContext(UsersContext);
   const { toast } = useToast();
-  const mockTeachers = useMemo(() => users.filter(u => u.role === 'teacher') as WithId<Teacher>[], [users]);
+  const mockTeachers = useMemo(() => users.filter(u => u.role === 'profesor') as WithId<Teacher>[], [users]);
   
   const [assignments, setAssignments] = useState({
     'T1': ['Cuarto Grado', 'Quinto Grado'],

@@ -225,7 +225,7 @@ export default function StudentMessagesPage() {
 function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean, onClose: () => void, onSendMessage: (recipientId: string, message: string) => void }) {
     
     const { users } = useContext(UsersContext);
-    const staff = users.filter(u => u.role === 'teacher' || u.role === 'director');
+    const staff = users.filter(u => u.role === 'profesor' || u.role === 'director');
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();

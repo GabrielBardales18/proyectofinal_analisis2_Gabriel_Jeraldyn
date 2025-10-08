@@ -49,7 +49,7 @@ export default function AdminUsersPage() {
   const { toast } = useToast();
 
   const displayedUsers = useMemo(() => {
-    return users.filter(u => u.role === 'teacher' || u.role === 'director');
+    return users.filter(u => u.role === 'profesor' || u.role === 'director');
   }, [users]);
 
   const handleAddUser = async (user: Omit<User, 'id' | 'status'>) => {
@@ -215,7 +215,7 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
-    const role = formData.get('role') as 'director' | 'teacher';
+    const role = formData.get('role') as 'director' | 'profesor';
     
     if (user) {
         // Editing existing user
@@ -280,7 +280,7 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="director">Director</SelectItem>
-                  <SelectItem value="teacher">Profesor</SelectItem>
+                  <SelectItem value="profesor">Profesor</SelectItem>
                 </SelectContent>
               </Select>
             </div>

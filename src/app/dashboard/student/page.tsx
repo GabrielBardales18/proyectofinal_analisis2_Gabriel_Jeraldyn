@@ -78,7 +78,7 @@ export default function StudentDashboard() {
   const combinedData: GradeWithCourseInfo[] = useMemo(() => studentGrades.map(grade => {
       const course = courses.find(c => c.id === grade.courseId);
       // This is a simplification. In a real app, teacher assignment would be more complex.
-      const teacher = users.find(u => u.role === 'teacher');
+      const teacher = users.find(u => u.role === 'profesor');
       const average = getAverage(grade);
       return {
           ...grade,
@@ -198,7 +198,7 @@ export default function StudentDashboard() {
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleExportExcel}>
                   <Sheet className="mr-2 h-4 w-4" />
-                  Exportar a Excel
+                  Exportar a excel
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

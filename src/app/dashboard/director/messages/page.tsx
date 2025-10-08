@@ -235,7 +235,7 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
     
     const { users } = useContext(UsersContext);
     const { students } = useContext(StudentsContext);
-    const staff = [...users.filter(u => u.role !== 'admin' && u.role !== 'student'), ...students];
+    const staff = [...users.filter(u => u.role !== 'administrador' && u.role !== 'estudiante'), ...students];
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();

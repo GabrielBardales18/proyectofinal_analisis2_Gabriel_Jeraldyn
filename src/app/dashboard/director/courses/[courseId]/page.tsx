@@ -66,7 +66,7 @@ export default function CourseDetailPage() {
   // This logic is flawed as teacher is not directly on course.
   // A real implementation would need to look up teacher assignments.
   const teacherName = useMemo(() => {
-    const teacher = users.find(u => u.role === 'teacher');
+    const teacher = users.find(u => u.role === 'profesor');
     return teacher?.name || 'No asignado';
   }, [users]);
 

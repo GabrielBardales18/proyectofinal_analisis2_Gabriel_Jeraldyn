@@ -5,13 +5,13 @@ export type User = {
     name: string;
     email: string;
     password?: string;
-    role: 'admin' | 'director' | 'teacher' | 'student' | 'parent';
+    role: 'administrador' | 'director' | 'profesor' | 'estudiante' | 'padre';
     status: 'active' | 'inactive';
     createdAt?: any;
 };
 
 export type Student = User & {
-    role: 'student';
+    role: 'estudiante';
     grade: string;
     parentName?: string;
     birthCertificate?: string;
@@ -21,7 +21,7 @@ export type Student = User & {
 };
 
 export type Teacher = User & {
-    role: 'teacher';
+    role: 'profesor';
 };
 
 export type Course = {
@@ -134,6 +134,3 @@ export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) 
     const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
     return Math.round(sum / 4) || 0;
 }
-    
-
-    

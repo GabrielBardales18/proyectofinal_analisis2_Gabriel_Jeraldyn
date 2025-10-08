@@ -39,7 +39,7 @@ export default function DirectorNotificationsPage() {
   const [description, setDescription] = useState('');
   const { toast } = useToast();
 
-  const mockTeachers = useMemo(() => users.filter(u => u.role === 'teacher'), [users]);
+  const mockTeachers = useMemo(() => users.filter(u => u.role === 'profesor'), [users]);
 
     // Effect to fetch sent notifications
   React.useEffect(() => {

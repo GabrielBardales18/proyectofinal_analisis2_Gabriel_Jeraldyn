@@ -101,7 +101,7 @@ export default function AdminLayout({
             <div className="rounded-lg bg-destructive p-2 text-destructive-foreground">
               <GraduationCap className="h-7 w-7" />
             </div>
-            <span className="text-lg font-semibold">Portal del admin</span>
+            <span className="text-lg font-semibold">Portal del administrador</span>
           </Link>
         </SidebarHeader>
         <SidebarContent>

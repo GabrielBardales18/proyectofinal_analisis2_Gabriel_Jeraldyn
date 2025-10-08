@@ -43,7 +43,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
       if (!currentUser || !firestore) return null;
       return query(
         collection(firestore, 'users'), 
-        where('role', 'in', ['director', 'teacher', 'admin'])
+        where('role', 'in', ['director', 'profesor', 'administrador'])
       );
     }, [firestore, currentUser]);
     

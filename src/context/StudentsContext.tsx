@@ -67,7 +67,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         
         const newStudent: Omit<Student, 'id'> = {
             ...newStudentData,
-            role: 'student',
+            role: 'estudiante',
             status: 'inactive',
             email: email,
             password: 'password123', // Default password
@@ -169,5 +169,3 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         </StudentsContext.Provider>
     );
 };
-
-    

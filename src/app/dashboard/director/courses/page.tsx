@@ -70,7 +70,7 @@ export default function DirectorCoursesPage() {
     const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));
     // This logic is flawed. A real app would have explicit teacher assignments.
     // We'll just assign the first teacher for demonstration.
-    const teacher = users.find(u => u.role === 'teacher');
+    const teacher = users.find(u => u.role === 'profesor');
     
     return {
       ...course,
@@ -127,7 +127,7 @@ export default function DirectorCoursesPage() {
                 </Button>
                 <Button variant="outline" onClick={handleExportExcel}>
                   <Sheet className="mr-2 h-4 w-4" />
-                  Exportar a Excel
+                  Exportar a excel
                 </Button>
             </div>
         </CardHeader>
