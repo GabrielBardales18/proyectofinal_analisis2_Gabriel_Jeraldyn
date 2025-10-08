@@ -44,7 +44,7 @@ declare module 'jspdf' {
 export default function EnrollPage() {
   const { students, addStudent } = useContext(StudentsContext);
   const { toast } = useToast();
-  const [yearFilter, setYearFilter] = useState(new Date().getFullYear().toString());
+  const [yearFilter, setYearFilter] = useState('2025');
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -60,7 +60,7 @@ export default function EnrollPage() {
         addStudent({ name, grade, parentName, birthCertificate, enrollmentYear });
         toast({
           title: 'Éxito',
-          description: 'Alumno inscrito exitosamente! Ahora puede ser activado en el portal de Administrador.',
+          description: 'Alumno inscrito exitosamente! ahora puede ser activado en el portal de administrador.',
         });
         (e.target as HTMLFormElement).reset();
       } catch (error) {
@@ -163,14 +163,14 @@ export default function EnrollPage() {
               <Label htmlFor="enrollmentYear">Año de inscripción</Label>
                <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Select name="enrollmentYear" defaultValue={new Date().getFullYear().toString()} required>
+                <Select name="enrollmentYear" defaultValue="2025" required>
                     <SelectTrigger id="enrollmentYear" className="pl-10">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
+                        <SelectItem value="2025">2025</SelectItem>
                         <SelectItem value="2024">2024</SelectItem>
                         <SelectItem value="2023">2023</SelectItem>
-                        <SelectItem value="2022">2022</SelectItem>
                     </SelectContent>
                 </Select>
               </div>
@@ -198,9 +198,9 @@ export default function EnrollPage() {
                             <SelectValue placeholder="Año" />
                         </SelectTrigger>
                         <SelectContent>
+                            <SelectItem value="2025">2025</SelectItem>
                             <SelectItem value="2024">2024</SelectItem>
                             <SelectItem value="2023">2023</SelectItem>
-                            <SelectItem value="2022">2022</SelectItem>
                         </SelectContent>
                     </Select>
                     <Button variant="outline" onClick={handleExportPDF}>
