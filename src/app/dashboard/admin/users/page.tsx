@@ -69,7 +69,7 @@ export default function AdminUsersPage() {
     }
   };
 
-  const handleUpdateUser = (updatedUser: WithId<User>) => {
+  const handleUpdateUser = (updatedUser: Partial<User> & { id: string }) => {
     try {
       updateUser(updatedUser);
       toast({
@@ -214,7 +214,7 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
         };
 
         if (password) {
-            (updatedUser as any).password = password;
+            updatedUser.password = password;
         }
         
         onSubmit(updatedUser);
