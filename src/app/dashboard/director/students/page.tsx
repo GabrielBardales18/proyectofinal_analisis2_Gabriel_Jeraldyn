@@ -52,6 +52,7 @@ import { Calendar } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, differenceInYears } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -307,87 +308,89 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
             Realice cambios en el perfil del estudiante aquí.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit}>
-            <div className="grid gap-4 py-4">
-                <div className="space-y-2">
-                    <Label htmlFor="name">Nombre</Label>
-                    <Input id="name" name="name" defaultValue={student?.name} required />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="grade">Grado</Label>
-                    <Select name="grade" defaultValue={student?.grade} required>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Seleccione un grado" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="Primer Grado">Primer Grado</SelectItem>
-                            <SelectItem value="Segundo Grado">Segundo Grado</SelectItem>
-                            <SelectItem value="Tercer Grado">Tercer Grado</SelectItem>
-                            <SelectItem value="Cuarto Grado">Cuarto Grado</SelectItem>
-                            <SelectItem value="Quinto Grado">Quinto Grado</SelectItem>
-                            <SelectItem value="Sexto Grado">Sexto Grado</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="parentName">Padre o encargado</Label>
-                    <Input id="parentName" name="parentName" defaultValue={student?.parentName} />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="birthCertificate">CUI</Label>
-                    <Input id="birthCertificate" name="birthCertificate" defaultValue={student?.birthCertificate} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="gender">Sexo</Label>
-                    <Select name="gender" defaultValue={student?.gender} required>
-                        <SelectTrigger id="gender">
-                            <SelectValue placeholder="Seleccione el sexo" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="masculino">Masculino</SelectItem>
-                            <SelectItem value="femenino">Femenino</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="dateOfBirth">Fecha de nacimiento</Label>
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <Button
-                            variant={"outline"}
-                            className={cn(
-                                "w-full justify-start text-left font-normal",
-                                !dateOfBirth && "text-muted-foreground"
-                            )}
-                            >
-                            <Calendar className="mr-2 h-4 w-4" />
-                            {dateOfBirth ? format(dateOfBirth, "PPP", { locale: es }) : <span>Seleccione una fecha</span>}
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0">
-                            <CalendarUI
-                            mode="single"
-                            selected={dateOfBirth}
-                            onSelect={setDateOfBirth}
-                            initialFocus
-                            locale={es}
-                            captionLayout="dropdown-buttons"
-                            fromYear={1990}
-                            toYear={new Date().getFullYear()}
-                            />
-                        </PopoverContent>
-                    </Popover>
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="age">Edad</Label>
-                    <Input id="age" value={age !== null ? `${age} años` : ''} readOnly disabled />
-                </div>
-            </div>
-            <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit">Guardar cambios</Button>
-            </DialogFooter>
-        </form>
+        <ScrollArea className="max-h-[70vh]">
+          <form onSubmit={handleSubmit} className="pr-6">
+              <div className="grid gap-4 py-4">
+                  <div className="space-y-2">
+                      <Label htmlFor="name">Nombre</Label>
+                      <Input id="name" name="name" defaultValue={student?.name} required />
+                  </div>
+                  <div className="space-y-2">
+                      <Label htmlFor="grade">Grado</Label>
+                      <Select name="grade" defaultValue={student?.grade} required>
+                          <SelectTrigger>
+                              <SelectValue placeholder="Seleccione un grado" />
+                          </SelectTrigger>
+                          <SelectContent>
+                              <SelectItem value="Primer Grado">Primer Grado</SelectItem>
+                              <SelectItem value="Segundo Grado">Segundo Grado</SelectItem>
+                              <SelectItem value="Tercer Grado">Tercer Grado</SelectItem>
+                              <SelectItem value="Cuarto Grado">Cuarto Grado</SelectItem>
+                              <SelectItem value="Quinto Grado">Quinto Grado</SelectItem>
+                              <SelectItem value="Sexto Grado">Sexto Grado</SelectItem>
+                          </SelectContent>
+                      </Select>
+                  </div>
+                   <div className="space-y-2">
+                      <Label htmlFor="parentName">Padre o encargado</Label>
+                      <Input id="parentName" name="parentName" defaultValue={student?.parentName} />
+                  </div>
+                   <div className="space-y-2">
+                      <Label htmlFor="birthCertificate">CUI</Label>
+                      <Input id="birthCertificate" name="birthCertificate" defaultValue={student?.birthCertificate} />
+                  </div>
+                  <div className="space-y-2">
+                      <Label htmlFor="gender">Sexo</Label>
+                      <Select name="gender" defaultValue={student?.gender} required>
+                          <SelectTrigger id="gender">
+                              <SelectValue placeholder="Seleccione el sexo" />
+                          </SelectTrigger>
+                          <SelectContent>
+                              <SelectItem value="masculino">Masculino</SelectItem>
+                              <SelectItem value="femenino">Femenino</SelectItem>
+                          </SelectContent>
+                      </Select>
+                  </div>
+                  <div className="space-y-2">
+                      <Label htmlFor="dateOfBirth">Fecha de nacimiento</Label>
+                      <Popover>
+                          <PopoverTrigger asChild>
+                              <Button
+                              variant={"outline"}
+                              className={cn(
+                                  "w-full justify-start text-left font-normal",
+                                  !dateOfBirth && "text-muted-foreground"
+                              )}
+                              >
+                              <Calendar className="mr-2 h-4 w-4" />
+                              {dateOfBirth ? format(dateOfBirth, "PPP", { locale: es }) : <span>Seleccione una fecha</span>}
+                              </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0">
+                              <CalendarUI
+                              mode="single"
+                              selected={dateOfBirth}
+                              onSelect={setDateOfBirth}
+                              initialFocus
+                              locale={es}
+                              captionLayout="dropdown-buttons"
+                              fromYear={1990}
+                              toYear={new Date().getFullYear()}
+                              />
+                          </PopoverContent>
+                      </Popover>
+                  </div>
+                   <div className="space-y-2">
+                      <Label htmlFor="age">Edad</Label>
+                      <Input id="age" value={age !== null ? `${age} años` : ''} readOnly disabled />
+                  </div>
+              </div>
+              <DialogFooter className="mt-4 pr-0">
+                <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+                <Button type="submit">Guardar cambios</Button>
+              </DialogFooter>
+          </form>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   )
