@@ -62,7 +62,11 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
     
-    const conversationsCollection = useMemoFirebase(() => user ? query(collection(firestore, 'conversations'), where('participants', 'array-contains', user.uid)) : null, [firestore, user]);
+    const conversationsCollection = useMemoFirebase(() => {
+        if (!user || !firestore) return null;
+        return query(collection(firestore, 'conversations'), where('participants', 'array-contains', user.uid));
+    }, [firestore, user]);
+
     const { data: conversationsData, isLoading: loading, error } = useCollection<Conversation>(conversationsCollection);
 
     const conversations: WithId<UIConversation>[] = (conversationsData || []).map(conv => ({

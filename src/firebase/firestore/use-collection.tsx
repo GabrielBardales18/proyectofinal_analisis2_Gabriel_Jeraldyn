@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -66,7 +67,7 @@ export function useCollection<T = any>(
       setIsLoading(false); // Not loading if there's no query
       setData(null);
       setError(null);
-      return;
+      return () => {}; // Return an empty unsubscribe function
     }
 
     setIsLoading(true);
