@@ -45,7 +45,7 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const { user, isUserLoading } = useUser();
-  const { users } = useContext(UsersContext);
+  const { users, loading: usersLoading } = useContext(UsersContext);
   const adminUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
   const menuItems = [
@@ -54,7 +54,7 @@ export default function AdminLayout({
   ]
 
   const UserProfile = () => {
-    if (isUserLoading || !adminUser) {
+    if (isUserLoading || usersLoading || !adminUser) {
       return (
         <div className="flex items-center gap-3 p-2">
           <div className="h-9 w-9 rounded-full bg-muted animate-pulse"></div>

@@ -50,7 +50,7 @@ export default function DirectorLayout({
 }) {
   const pathname = usePathname();
   const { user, isUserLoading } = useUser();
-  const { users } = useContext(UsersContext);
+  const { users, loading: usersLoading } = useContext(UsersContext);
 
   const directorUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
@@ -67,7 +67,7 @@ export default function DirectorLayout({
   ]
 
   const UserProfile = () => {
-    if (isUserLoading || !directorUser) {
+    if (isUserLoading || usersLoading || !directorUser) {
         return (
             <div className="flex items-center gap-3 p-2">
                 <div className="h-9 w-9 rounded-full bg-muted animate-pulse"></div>

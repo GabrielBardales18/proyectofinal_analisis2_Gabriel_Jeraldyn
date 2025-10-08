@@ -50,8 +50,8 @@ export default function StudentLayout({
 }) {
   const pathname = usePathname();
   const { notifications } = useContext(NotificationsContext);
-  const { students } = useContext(StudentsContext);
-  const { user } = useUser();
+  const { students, loading: studentsLoading } = useContext(StudentsContext);
+  const { user, isUserLoading } = useUser();
 
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
   const student = useMemo(() => students.find(s => s.id === user?.uid), [students, user]);
@@ -69,6 +69,46 @@ export default function StudentLayout({
     { href: '/dashboard/student/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
     { href: '/dashboard/student/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ];
+
+  const UserProfile = () => {
+    if (isUserLoading || studentsLoading || !student) {
+        return (
+            <div className="flex items-center gap-3 p-2">
+                <div className="h-9 w-9 rounded-full bg-muted animate-pulse"></div>
+                <div className="flex flex-col gap-1">
+                    <div className="h-4 w-20 rounded-md bg-muted animate-pulse"></div>
+                    <div className="h-3 w-28 rounded-md bg-muted animate-pulse"></div>
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
+                    <Avatar className="h-9 w-9">
+                        <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={student?.name || 'Estudiante'} data-ai-hint="user avatar" />
+                        <AvatarFallback>{student?.name.charAt(0) || 'E'}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col items-start text-left">
+                        <p className="font-medium">{student?.name || 'Estudiante'}</p>
+                        <p className="text-xs text-muted-foreground">{student?.email || 'estudiante@email.com'}</p>
+                    </div>
+                    <ChevronDown className="ml-auto h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56 mb-2" align="end">
+                <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <Link href="/login">Cerrar sesión</Link>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    )
+  }
 
   return (
       <SidebarProvider>
@@ -94,29 +134,7 @@ export default function StudentLayout({
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter className="p-4">
-             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
-                       <Avatar className="h-9 w-9">
-                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={student?.name || 'Estudiante'} data-ai-hint="user avatar" />
-                          <AvatarFallback>{student?.name.charAt(0) || 'E'}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col items-start text-left">
-                          <p className="font-medium">{student?.name || 'Estudiante'}</p>
-                          <p className="text-xs text-muted-foreground">{student?.email || 'estudiante@email.com'}</p>
-                      </div>
-                      <ChevronDown className="ml-auto h-4 w-4" />
-                  </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56 mb-2" align="end">
-                  <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                      <LogOut className="mr-2 h-4 w-4" />
-                      <Link href="/login">Cerrar sesión</Link>
-                  </DropdownMenuItem>
-              </DropdownMenuContent>
-             </DropdownMenu>
+             <UserProfile />
           </SidebarFooter>
         </Sidebar>
         <SidebarInset className="flex flex-col">
