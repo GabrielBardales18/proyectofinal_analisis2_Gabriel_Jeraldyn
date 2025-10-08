@@ -37,8 +37,9 @@ function Calendar({
         row: "flex w-full mt-2",
         cell: "h-full w-full text-center text-sm p-0 relative focus-within:relative focus-within:z-20",
         day: cn(
-          "h-full w-full p-0 font-normal aspect-square aria-selected:opacity-100 hover:bg-accent rounded-full",
+          "h-full w-full p-0 font-normal aspect-square aria-selected:opacity-100 hover:bg-accent rounded-full flex items-center justify-center",
         ),
+        day_event: "ring-1 ring-primary",
         day_range_end: "day-range-end",
         day_selected:
           "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",

@@ -53,7 +53,7 @@ export default function StudentCalendarPage() {
                 <CardTitle>Calendario escolar</CardTitle>
                 <CardDescription>Consulta las fechas y eventos importantes del ciclo escolar.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="w-full">
                 <Calendar
                     mode="single"
                     selected={selectedDate}
@@ -63,24 +63,8 @@ export default function StudentCalendarPage() {
                     modifiers={{
                         event: events.map(e => e.date)
                     }}
-                    modifiersStyles={{
-                        event: { 
-                            position: 'relative',
-                            display: 'flex',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                         }
-                    }}
-                    components={{
-                        DayContent: (dayProps) => {
-                            const isEvent = events.some(e => format(e.date, 'yyyy-MM-dd') === format(dayProps.date, 'yyyy-MM-dd'));
-                            return (
-                                <div className="relative h-full w-full flex items-center justify-center">
-                                    {dayProps.date.getDate()}
-                                    {isEvent && <div className="absolute bottom-1 w-1 h-1 rounded-full bg-primary" />}
-                                </div>
-                            )
-                        }
+                    modifiersClassNames={{
+                        event: 'day_event'
                     }}
                 />
             </CardContent>
