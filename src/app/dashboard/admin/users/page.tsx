@@ -65,7 +65,7 @@ export default function AdminUsersPage() {
     return users.filter(u => u.role === 'teacher' || u.role === 'director');
   }, [users]);
 
-  const handleAddUser = (user: Omit<User, 'id' | 'status'>) => {
+  const handleAddUser = async (user: Omit<User, 'id' | 'status'>) => {
     if(!user.password) {
         toast({
             variant: 'destructive',
@@ -75,16 +75,21 @@ export default function AdminUsersPage() {
         return;
     }
     try {
-      addUser({ name: user.name, email: user.email, password: user.password, role: user.role });
+      await addUser({ name: user.name, email: user.email, password: user.password, role: user.role });
       toast({
         title: 'Éxito',
         description: 'Usuario creado exitosamente.',
       });
-    } catch (error) {
+      closeForm();
+    } catch (error: any) {
+      let description = 'No se pudo crear el usuario.';
+      if (error.code === 'auth/email-already-in-use') {
+        description = 'Ya existe un usuario con este correo electrónico.';
+      }
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: 'No se pudo crear el usuario.',
+        title: 'Error al crear usuario',
+        description: description,
       });
     }
   };
@@ -96,6 +101,7 @@ export default function AdminUsersPage() {
         title: 'Éxito',
         description: 'Usuario actualizado exitosamente.',
       });
+      closeForm();
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -284,7 +290,6 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
           onSubmit({ name, email, password, role });
         }
     }
-    onClose();
   };
 
   if (!isOpen) return null;

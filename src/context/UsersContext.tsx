@@ -19,7 +19,7 @@ import { User } from '@/lib/mock-data';
 
 interface UsersContextType {
     users: WithId<User>[];
-    addUser: (newUser: Omit<User, 'id' | 'status'>) => void;
+    addUser: (newUser: Omit<User, 'id' | 'status'>) => Promise<void>;
     updateUser: (updatedUser: Partial<User> & { id: string }) => void;
     updateUserStatus: (userId: string, status: 'active' | 'inactive') => void;
     deleteUser: (userId: string) => void;
@@ -29,7 +29,7 @@ interface UsersContextType {
 
 export const UsersContext = createContext<UsersContextType>({
     users: [],
-    addUser: () => {},
+    addUser: async () => {},
     updateUser: () => {},
     updateUserStatus: () => {},
     deleteUser: () => {},
@@ -58,7 +58,9 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
     const users = usersData || [];
 
     const addUser = async (userData: Omit<User, 'id' | 'status'>) => {
-      if (!firestore || !auth || !userData.password) return;
+      if (!firestore || !auth || !userData.password) {
+        throw new Error("Missing required data for user creation.");
+      }
       try {
         const userCredential = await createUserWithEmailAndPassword(auth, userData.email, userData.password);
         const authUser = userCredential.user;
@@ -74,6 +76,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
 
       } catch (e) {
         console.error("Error adding user: ", e);
+        // Re-throw the error so the component can catch it
         throw e;
       }
     };
@@ -84,12 +87,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         const userRef = doc(firestore, 'users', updatedUserData.id);
         const { id, password, ...dataToUpdate } = updatedUserData;
         
-        // Password update is handled separately in a real app,
-        // here we only update it if provided.
-        // For now, we assume password updates are not part of this flow unless explicitly passed.
         if (password) {
-          // In a real app, you would call a cloud function to update the auth user's password.
-          // Directly updating it here is not secure or practical.
           console.warn("Password update from admin panel is not implemented for security reasons.");
         }
         
@@ -117,9 +115,6 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         try {
             const userRef = doc(firestore, 'users', userId);
             await deleteDoc(userRef);
-            // NOTE: This does NOT delete the user from Firebase Authentication.
-            // That requires admin privileges and should be done via a Cloud Function
-            // or manually in the Firebase Console for security reasons.
         } catch (e) {
             console.error("Error deleting user document: ", e);
             throw e;
