@@ -2,7 +2,7 @@
 'use client'
 
 import { useState, useContext, useMemo } from 'react';
-import { BookOpen, File, Sheet, PlusCircle } from 'lucide-react';
+import { BookOpen, File, Sheet, PlusCircle, MoreVertical, PenSquare, Trash2 } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -25,6 +25,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -33,6 +39,8 @@ import { GradesContext } from '@/context/GradesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { UsersContext } from '@/context/UsersContext';
 import { Course } from '@/lib/mock-data';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { WithId } from '@/firebase';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -41,18 +49,20 @@ declare module 'jspdf' {
 }
 
 export default function DirectorCoursesPage() {
-  const { courses, addCourse } = useContext(CoursesContext);
+  const { courses, addCourse, updateCourse, deleteCourse } = useContext(CoursesContext);
   const { grades } = useContext(GradesContext);
   const { students } = useContext(StudentsContext);
   const { users } = useContext(UsersContext);
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<WithId<Course> | null>(null);
+  const [deletingCourse, setDeletingCourse] = useState<WithId<Course> | null>(null);
   const { toast } = useToast();
 
   const handleAddCourse = (courseName: string) => {
     if (courseName.trim() === '') return;
     try {
         addCourse({ name: courseName });
-        setIsCreateDialogOpen(false);
+        setIsFormOpen(false);
         toast({
             title: 'Éxito',
             description: 'Curso creado exitosamente.',
@@ -65,6 +75,52 @@ export default function DirectorCoursesPage() {
         });
     }
   };
+
+  const handleUpdateCourse = (courseId: string, courseName: string) => {
+    if (courseName.trim() === '') return;
+    try {
+        updateCourse({ id: courseId, name: courseName });
+        setIsFormOpen(false);
+        setEditingCourse(null);
+        toast({
+            title: 'Éxito',
+            description: 'Curso actualizado exitosamente.',
+        });
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'No se pudo actualizar el curso.',
+        });
+    }
+  };
+
+  const handleDeleteCourse = (courseId: string) => {
+    try {
+        deleteCourse(courseId);
+        setDeletingCourse(null);
+        toast({
+            title: 'Éxito',
+            description: 'Curso eliminado exitosamente.',
+        });
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'No se pudo eliminar el curso.',
+        });
+    }
+  }
+
+  const openForm = (course: WithId<Course> | null = null) => {
+    setEditingCourse(course);
+    setIsFormOpen(true);
+  }
+
+  const closeForm = () => {
+    setEditingCourse(null);
+    setIsFormOpen(false);
+  }
 
   const coursesWithDetails = useMemo(() => courses.map(course => {
     const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));
@@ -114,10 +170,10 @@ export default function DirectorCoursesPage() {
         <CardHeader className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
             <div>
                 <CardTitle>Cursos</CardTitle>
-                <CardDescription>Explore los cursos y los estudiantes matriculados en cada uno.</CardDescription>
+                <CardDescription>Explore, cree, edite y elimine los cursos de la escuela.</CardDescription>
             </div>
              <div className="flex gap-2 flex-wrap">
-                <Button onClick={() => setIsCreateDialogOpen(true)}>
+                <Button onClick={() => openForm()}>
                   <PlusCircle className="mr-2 h-4 w-4" />
                   Crear curso
                 </Button>
@@ -135,14 +191,33 @@ export default function DirectorCoursesPage() {
           {coursesWithDetails.map(course => (
               <Card key={course.id}>
                 <CardHeader>
-                    <div className="flex items-center gap-4">
-                        <div className="rounded-lg bg-primary p-3 text-primary-foreground">
-                            <BookOpen className="h-6 w-6" />
+                    <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-4">
+                            <div className="rounded-lg bg-primary p-3 text-primary-foreground">
+                                <BookOpen className="h-6 w-6" />
+                            </div>
+                            <div>
+                                <CardTitle>{course.name}</CardTitle>
+                                <CardDescription>{course.teacher}</CardDescription>
+                            </div>
                         </div>
-                        <div>
-                            <CardTitle>{course.name}</CardTitle>
-                            <CardDescription>{course.teacher}</CardDescription>
-                        </div>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <MoreVertical className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => openForm(course)}>
+                                    <PenSquare className="mr-2 h-4 w-4" />
+                                    <span>Editar</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setDeletingCourse(course)} className="text-destructive focus:text-destructive">
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    <span>Eliminar</span>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 </CardHeader>
                 <CardContent>
@@ -168,15 +243,22 @@ export default function DirectorCoursesPage() {
         </CardContent>
       </Card>
       <CourseFormDialog 
-        isOpen={isCreateDialogOpen}
-        onClose={() => setIsCreateDialogOpen(false)}
-        onSubmit={handleAddCourse}
+        isOpen={isFormOpen}
+        onClose={closeForm}
+        onSubmit={editingCourse ? (name) => handleUpdateCourse(editingCourse.id, name) : handleAddCourse}
+        course={editingCourse}
+      />
+      <DeleteConfirmationDialog
+        isOpen={!!deletingCourse}
+        onClose={() => setDeletingCourse(null)}
+        onConfirm={() => deletingCourse && handleDeleteCourse(deletingCourse.id)}
+        courseName={deletingCourse?.name}
       />
     </div>
   );
 }
 
-function CourseFormDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onClose: () => void, onSubmit: (name: string) => void }) {
+function CourseFormDialog({ isOpen, onClose, onSubmit, course }: { isOpen: boolean, onClose: () => void, onSubmit: (name: string) => void, course?: WithId<Course> | null }) {
     
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
@@ -191,24 +273,47 @@ function CourseFormDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onCl
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Crear nuevo curso</DialogTitle>
+          <DialogTitle>{course ? 'Editar curso' : 'Crear nuevo curso'}</DialogTitle>
           <DialogDescription>
-            Complete los detalles para agregar un nuevo curso a la escuela.
+            {course ? 'Modifique el nombre del curso.' : 'Complete los detalles para agregar un nuevo curso a la escuela.'}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="name" className="text-right">Nombre</Label>
-                  <Input id="name" name="name" placeholder="Ej: Programación" className="col-span-3" required />
+                  <Input id="name" name="name" defaultValue={course?.name} placeholder="Ej: Programación" className="col-span-3" required />
               </div>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-              <Button type="submit">Crear curso</Button>
+              <Button type="submit">Guardar cambios</Button>
             </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   )
+}
+
+function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, courseName }: { isOpen: boolean, onClose: () => void, onConfirm: () => void, courseName?: string }) {
+    if (!isOpen) return null;
+
+    return (
+        <AlertDialog open={isOpen} onOpenChange={onClose}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>¿Está seguro?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Esta acción no se puede deshacer. Esto eliminará permanentemente el curso <span className='font-bold'>{courseName}</span> y todos sus datos asociados, como las calificaciones.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel onClick={onClose}>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={onConfirm} className="bg-destructive hover:bg-destructive/90">
+                        Sí, eliminar curso
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
 }
