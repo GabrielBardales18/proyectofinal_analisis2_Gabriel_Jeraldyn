@@ -33,6 +33,14 @@ export default function LoginPage() {
   const firestore = useFirestore();
 
   const handleLogin = async () => {
+    if (!auth || !firestore) {
+        toast({
+            variant: "destructive",
+            title: "Error de inicialización",
+            description: "Los servicios de Firebase no están disponibles. Inténtalo de nuevo más tarde.",
+        });
+        return;
+    }
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
@@ -46,9 +54,15 @@ export default function LoginPage() {
           const userData = userDoc.data() as User;
           userRole = userData.role;
       } else {
-          // This might happen for students who are authenticated but whose profile is not in the /users collection
-          // Or if the user document is in another collection. We'll default to student.
-          console.warn(`No user document found for UID ${user.uid} in /users collection. Defaulting to 'student' role.`);
+          // It might be a student, whose data is in the 'students' collection
+          const studentDocRef = doc(firestore, 'students', user.uid);
+          const studentDoc = await getDoc(studentDocRef);
+          if (studentDoc.exists()) {
+              const studentData = studentDoc.data() as User;
+              userRole = studentData.role; // Should be 'student'
+          } else {
+            console.warn(`No user document found for UID ${user.uid} in /users or /students. Defaulting to 'student' role.`);
+          }
       }
       
       toast({
