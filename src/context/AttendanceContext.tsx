@@ -31,7 +31,11 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
 
-    const attendanceCollection = useMemoFirebase(() => user ? collection(firestore, 'attendance') : null, [firestore, user]);
+    const attendanceCollection = useMemoFirebase(() => {
+      if (!user || !firestore) return null;
+      return collection(firestore, 'attendance');
+    }, [firestore, user]);
+    
     const { data: attendanceData, isLoading: loading, error } = useCollection<DailyAttendance>(attendanceCollection);
 
     const dailyAttendances = attendanceData || [];
