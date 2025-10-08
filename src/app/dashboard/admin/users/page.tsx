@@ -27,6 +27,18 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -37,14 +49,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { User } from '@/lib/mock-data';
-import { PlusCircle, PenSquare, Eye, EyeOff } from 'lucide-react';
+import { PlusCircle, PenSquare, Eye, EyeOff, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { UsersContext } from '@/context/UsersContext';
 import { useToast } from '@/hooks/use-toast';
 import { WithId } from '@/firebase';
 
 export default function AdminUsersPage() {
-  const { users, addUser, updateUser, updateUserStatus } = useContext(UsersContext);
+  const { users, addUser, updateUser, updateUserStatus, deleteUser } = useContext(UsersContext);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<WithId<User> | null>(null);
   const { toast } = useToast();
@@ -54,8 +66,16 @@ export default function AdminUsersPage() {
   }, [users]);
 
   const handleAddUser = (user: Omit<User, 'id' | 'status'>) => {
+    if(!user.password) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'La contraseña es obligatoria para crear un usuario.',
+        });
+        return;
+    }
     try {
-      addUser(user);
+      addUser({ name: user.name, email: user.email, password: user.password, role: user.role });
       toast({
         title: 'Éxito',
         description: 'Usuario creado exitosamente.',
@@ -101,6 +121,22 @@ export default function AdminUsersPage() {
     }
   };
   
+  const handleDeleteUser = (userId: string) => {
+    try {
+      deleteUser(userId);
+      toast({
+        title: 'Éxito',
+        description: 'Usuario eliminado exitosamente.',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo eliminar el usuario. Es posible que deba ser eliminado manualmente desde la consola de Firebase.',
+      });
+    }
+  }
+
   const openEditForm = (user: WithId<User>) => {
     setEditingUser(user);
     setIsFormOpen(true);
@@ -175,6 +211,29 @@ export default function AdminUsersPage() {
                               <SelectItem value="inactive">Inactivo</SelectItem>
                           </SelectContent>
                       </Select>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="destructive" size="icon">
+                              <Trash2 className="h-4 w-4" />
+                              <span className="sr-only">Eliminar</span>
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>¿Está seguro?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Esta acción no se puede deshacer. Esto eliminará permanentemente la
+                              cuenta del usuario de la base de datos de la aplicación. La cuenta de autenticación de Firebase deberá ser eliminada manualmente.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteUser(user.id)}>
+                              Eliminar
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -209,10 +268,10 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
         const updatedUser: Partial<User> & { id: string } = {
             id: user.id,
             name: name || user.name,
-            email: email || user.email,
             role: role || user.role,
         };
 
+        // Only include the password if a new one was entered
         if (password) {
             updatedUser.password = password;
         }
@@ -247,7 +306,8 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Correo Electrónico</Label>
-              <Input id="email" name="email" type="email" defaultValue={user?.email} required />
+              <Input id="email" name="email" type="email" defaultValue={user?.email} required disabled={!!user} />
+               {user && <p className="text-xs text-muted-foreground">El correo electrónico no se puede cambiar.</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Contraseña</Label>

@@ -11,6 +11,7 @@ import {
   query,
   where,
   updateDoc,
+  deleteDoc,
 } from 'firebase/firestore';
 import { createUserWithEmailAndPassword }from 'firebase/auth';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
@@ -21,6 +22,7 @@ interface UsersContextType {
     addUser: (newUser: Omit<User, 'id' | 'status'>) => void;
     updateUser: (updatedUser: Partial<User> & { id: string }) => void;
     updateUserStatus: (userId: string, status: 'active' | 'inactive') => void;
+    deleteUser: (userId: string) => void;
     loading: boolean;
     error: Error | null;
 }
@@ -30,6 +32,7 @@ export const UsersContext = createContext<UsersContextType>({
     addUser: () => {},
     updateUser: () => {},
     updateUserStatus: () => {},
+    deleteUser: () => {},
     loading: true,
     error: null,
 });
@@ -62,10 +65,9 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
 
         const { password, ...userDataForFirestore } = userData;
         
-        // Ensure the ID from Auth is used as the document ID in Firestore
         await setDoc(doc(firestore, 'users', authUser.uid), {
-          id_in_document: authUser.uid, // Storing the UID inside the document
           ...userDataForFirestore,
+          id: authUser.uid,
           status: 'active',
           createdAt: serverTimestamp(),
         });
@@ -82,8 +84,15 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         const userRef = doc(firestore, 'users', updatedUserData.id);
         const { id, password, ...dataToUpdate } = updatedUserData;
         
-        // We don't update the password here. That should be a separate "change password" function in a user profile page.
-        // For editing from the admin panel, we just update Firestore data.
+        // Password update is handled separately in a real app,
+        // here we only update it if provided.
+        // For now, we assume password updates are not part of this flow unless explicitly passed.
+        if (password) {
+          // In a real app, you would call a cloud function to update the auth user's password.
+          // Directly updating it here is not secure or practical.
+          console.warn("Password update from admin panel is not implemented for security reasons.");
+        }
+        
         await updateDoc(userRef, dataToUpdate);
 
       } catch (e) {
@@ -103,8 +112,22 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         }
     }
 
+    const deleteUser = async (userId: string) => {
+        if (!firestore) return;
+        try {
+            const userRef = doc(firestore, 'users', userId);
+            await deleteDoc(userRef);
+            // NOTE: This does NOT delete the user from Firebase Authentication.
+            // That requires admin privileges and should be done via a Cloud Function
+            // or manually in the Firebase Console for security reasons.
+        } catch (e) {
+            console.error("Error deleting user document: ", e);
+            throw e;
+        }
+    };
+
     return (
-        <UsersContext.Provider value={{ users, addUser, updateUser, updateUserStatus, loading: isLoading || isUserLoading, error }}>
+        <UsersContext.Provider value={{ users, addUser, updateUser, updateUserStatus, deleteUser, loading: isLoading || isUserLoading, error }}>
             {children}
         </UsersContext.Provider>
     );
