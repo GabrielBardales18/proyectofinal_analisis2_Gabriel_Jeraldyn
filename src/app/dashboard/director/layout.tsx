@@ -11,7 +11,6 @@ import {
   Home,
   LogOut,
   MessageCircle,
-  Settings,
   User,
   UserPlus,
   Users,
@@ -48,7 +47,7 @@ export default function DirectorLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
 
   const menuItems = [
     { href: '/dashboard/director', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
@@ -61,6 +60,46 @@ export default function DirectorLayout({
     { href: '/dashboard/director/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
     { href: '/dashboard/director/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ]
+
+  const UserProfile = () => {
+    if (isUserLoading) {
+        return (
+            <div className="flex items-center gap-3 p-2">
+                <div className="h-9 w-9 rounded-full bg-muted animate-pulse"></div>
+                <div className="flex flex-col gap-1">
+                    <div className="h-4 w-20 rounded-md bg-muted animate-pulse"></div>
+                    <div className="h-3 w-28 rounded-md bg-muted animate-pulse"></div>
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
+                    <Avatar className="h-9 w-9">
+                        <AvatarImage src={user?.photoURL || ""} alt={user?.displayName || ''} data-ai-hint="user avatar" />
+                        <AvatarFallback>{user?.displayName?.charAt(0) || 'D'}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col items-start text-left">
+                        <p className="font-medium">{user?.displayName}</p>
+                        <p className="text-xs text-muted-foreground">{user?.email}</p>
+                    </div>
+                    <ChevronDown className="ml-auto h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56 mb-2" align="end">
+                <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <Link href="/login">Cerrar sesión</Link>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    )
+  }
 
   return (
       <SidebarProvider>
@@ -86,29 +125,7 @@ export default function DirectorLayout({
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter className="p-4">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
-                      <Avatar className="h-9 w-9">
-                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={user?.displayName || 'Director'} data-ai-hint="user avatar" />
-                          <AvatarFallback>{user?.displayName?.charAt(0) || 'D'}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col items-start text-left">
-                          <p className="font-medium">{user?.displayName || 'Director'}</p>
-                          <p className="text-xs text-muted-foreground">{user?.email || 'director@email.com'}</p>
-                      </div>
-                      <ChevronDown className="ml-auto h-4 w-4" />
-                  </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56 mb-2" align="end">
-                  <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                      <LogOut className="mr-2 h-4 w-4" />
-                      <Link href="/login">Cerrar sesión</Link>
-                  </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <UserProfile />
           </SidebarFooter>
         </Sidebar>
         <SidebarInset className="flex flex-col">
