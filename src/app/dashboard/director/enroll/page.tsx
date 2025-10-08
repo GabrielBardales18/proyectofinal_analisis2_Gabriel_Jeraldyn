@@ -193,9 +193,9 @@ export default function EnrollPage() {
                         Así se verán los datos al exportar el reporte para el año seleccionado.
                     </CardDescription>
                 </div>
-                <div className="flex gap-2 items-center">
+                <div className="flex gap-2 items-center flex-wrap">
                     <Select value={yearFilter} onValueChange={setYearFilter}>
-                        <SelectTrigger className="w-[120px]">
+                        <SelectTrigger className="w-full sm:w-[120px]">
                             <SelectValue placeholder="Año" />
                         </SelectTrigger>
                         <SelectContent>
@@ -216,30 +216,32 @@ export default function EnrollPage() {
             </div>
           </CardHeader>
           <CardContent>
-            {filteredStudents.length > 0 ? (
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Nombre del Alumno</TableHead>
-                            <TableHead>Grado</TableHead>
-                            <TableHead>Padre o Encargado</TableHead>
-                            <TableHead>CUI</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {filteredStudents.map(student => (
-                            <TableRow key={student.id}>
-                                <TableCell className="font-medium">{student.name}</TableCell>
-                                <TableCell>{student.grade}</TableCell>
-                                <TableCell>{student.parentName || 'N/A'}</TableCell>
-                                <TableCell>{student.birthCertificate || 'N/A'}</TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            ) : (
-                <p className="text-muted-foreground text-sm text-center py-4">No hay estudiantes inscritos para el año {yearFilter}.</p>
-            )}
+            <div className="overflow-x-auto">
+              {filteredStudents.length > 0 ? (
+                  <Table>
+                      <TableHeader>
+                          <TableRow>
+                              <TableHead>Nombre del Alumno</TableHead>
+                              <TableHead>Grado</TableHead>
+                              <TableHead>Padre o Encargado</TableHead>
+                              <TableHead>CUI</TableHead>
+                          </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                          {filteredStudents.map(student => (
+                              <TableRow key={student.id}>
+                                  <TableCell className="font-medium">{student.name}</TableCell>
+                                  <TableCell>{student.grade}</TableCell>
+                                  <TableCell>{student.parentName || 'N/A'}</TableCell>
+                                  <TableCell>{student.birthCertificate || 'N/A'}</TableCell>
+                              </TableRow>
+                          ))}
+                      </TableBody>
+                  </Table>
+              ) : (
+                  <p className="text-muted-foreground text-sm text-center py-4">No hay estudiantes inscritos para el año {yearFilter}.</p>
+              )}
+            </div>
           </CardContent>
       </Card>
     </div>

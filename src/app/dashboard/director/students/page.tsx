@@ -156,12 +156,12 @@ export default function DirectorStudentsPage() {
     <div className="grid gap-6">
         <Card>
           <CardHeader>
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
                     <CardTitle>Estudiantes</CardTitle>
                     <CardDescription>Editar o cambiar el estado de los registros de estudiantes inscritos.</CardDescription>
                 </div>
-                 <div className='flex gap-2'>
+                 <div className='flex gap-2 flex-wrap'>
                     <Button variant="outline" onClick={handleExportPDF}>
                         <File className="mr-2 h-4 w-4" />
                         Exportar a PDF
@@ -174,8 +174,8 @@ export default function DirectorStudentsPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="mb-4 flex items-center gap-4">
-                <div className="relative w-full max-w-sm">
+            <div className="mb-4 flex flex-col sm:flex-row items-center gap-4">
+                <div className="relative w-full sm:max-w-sm">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input
                         placeholder="Filtrar por nombre..."
@@ -185,7 +185,7 @@ export default function DirectorStudentsPage() {
                     />
                 </div>
                 <Select value={courseFilter} onValueChange={setCourseFilter}>
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-full sm:w-[180px]">
                         <SelectValue placeholder="Filtrar por curso" />
                     </SelectTrigger>
                     <SelectContent>
@@ -196,52 +196,54 @@ export default function DirectorStudentsPage() {
                     </SelectContent>
                 </Select>
             </div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>ID</TableHead>
-                  <TableHead>Nombre</TableHead>
-                  <TableHead>Grado</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredStudents.map((student) => (
-                  <TableRow key={student.id}>
-                    <TableCell className="font-medium">{student.id}</TableCell>
-                    <TableCell>{student.name}</TableCell>
-                    <TableCell>{student.grade}</TableCell>
-                    <TableCell>
-                        <Badge variant={student.status === 'active' ? 'default' : 'destructive'} 
-                               className={student.status === 'active' ? 'bg-green-500' : ''}>
-                            {student.status === 'active' ? 'Activo' : 'Inactivo'}
-                        </Badge>
-                    </TableCell>
-                    <TableCell className="text-right space-x-2">
-                        <div className="flex items-center justify-end gap-2">
-                            <Button variant="ghost" size="icon" onClick={() => openEditForm(student)}>
-                                <PenSquare className="h-4 w-4" />
-                                <span className="sr-only">Editar</span>
-                            </Button>
-                            <Select
-                                value={student.status}
-                                onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(student.id, newStatus)}
-                            >
-                                <SelectTrigger className="w-[120px]">
-                                    <SelectValue placeholder="Cambiar estado" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="active">Activo</SelectItem>
-                                    <SelectItem value="inactive">Inactivo</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </TableCell>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>ID</TableHead>
+                    <TableHead>Nombre</TableHead>
+                    <TableHead>Grado</TableHead>
+                    <TableHead>Estado</TableHead>
+                    <TableHead className="text-right">Acciones</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filteredStudents.map((student) => (
+                    <TableRow key={student.id}>
+                      <TableCell className="font-medium truncate max-w-20">{student.id}</TableCell>
+                      <TableCell>{student.name}</TableCell>
+                      <TableCell>{student.grade}</TableCell>
+                      <TableCell>
+                          <Badge variant={student.status === 'active' ? 'default' : 'destructive'} 
+                                 className={student.status === 'active' ? 'bg-green-500' : ''}>
+                              {student.status === 'active' ? 'Activo' : 'Inactivo'}
+                          </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                              <Button variant="ghost" size="icon" onClick={() => openEditForm(student)}>
+                                  <PenSquare className="h-4 w-4" />
+                                  <span className="sr-only">Editar</span>
+                              </Button>
+                              <Select
+                                  value={student.status}
+                                  onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(student.id, newStatus)}
+                              >
+                                  <SelectTrigger className="w-[120px]">
+                                      <SelectValue placeholder="Cambiar estado" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                      <SelectItem value="active">Activo</SelectItem>
+                                      <SelectItem value="inactive">Inactivo</SelectItem>
+                                  </SelectContent>
+                              </Select>
+                          </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
         <StudentFormDialog 

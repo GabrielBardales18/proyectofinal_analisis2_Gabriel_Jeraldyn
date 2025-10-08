@@ -1,3 +1,4 @@
+
 'use client'
 
 import { Bell, BookOpen, UserCheck, Users, CheckCircle, XCircle, FileDown, Clock, AlertCircle } from 'lucide-react';
@@ -178,7 +179,7 @@ export default function TeacherDashboard() {
                 <CardTitle>Rendimiento Reciente de Estudiantes</CardTitle>
                 <CardDescription>Un vistazo al rendimiento de los estudiantes en sus cursos.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="overflow-x-auto">
                  <Table>
                   <TableHeader>
                     <TableRow>

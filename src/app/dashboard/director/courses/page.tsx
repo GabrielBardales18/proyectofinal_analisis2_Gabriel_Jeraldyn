@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useState, useContext, useMemo } from 'react';
@@ -110,12 +111,12 @@ export default function DirectorCoursesPage() {
   return (
     <div className="grid gap-6">
       <Card>
-        <CardHeader className="flex flex-row justify-between items-center">
+        <CardHeader className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
             <div>
                 <CardTitle>Cursos</CardTitle>
                 <CardDescription>Explore los cursos y los estudiantes matriculados en cada uno.</CardDescription>
             </div>
-             <div className="flex gap-2">
+             <div className="flex gap-2 flex-wrap">
                 <Button onClick={() => setIsCreateDialogOpen(true)}>
                   <PlusCircle className="mr-2 h-4 w-4" />
                   Crear Curso

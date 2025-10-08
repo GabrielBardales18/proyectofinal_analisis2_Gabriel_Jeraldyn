@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useContext } from 'react';
@@ -153,7 +154,7 @@ export default function StudentDashboard() {
           <h2 className='text-2xl font-bold'>Mis Calificaciones</h2>
           <p className='text-muted-foreground'>Viendo calificaciones para {student?.name}</p>
         </div>
-        <div className='flex flex-col sm:flex-row gap-2'>
+        <div className='flex flex-col sm:flex-row gap-2 w-full sm:w-auto'>
            <Select value={selectedYear} onValueChange={setSelectedYear}>
               <SelectTrigger className="w-full sm:w-[120px]">
                 <SelectValue placeholder="Año" />
@@ -188,7 +189,7 @@ export default function StudentDashboard() {
             </Select>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline">Descargar Reporte</Button>
+                <Button variant="outline" className="w-full sm:w-auto">Descargar Reporte</Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuItem onClick={handleExportPDF}>
@@ -209,6 +210,7 @@ export default function StudentDashboard() {
             <CardDescription>{getCardDescription()}</CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="overflow-x-auto">
             <Table>
                 <TableHeader>
                    {selectedBimester === 'all' ? (
@@ -273,6 +275,7 @@ export default function StudentDashboard() {
                     })}
                 </TableBody>
             </Table>
+          </div>
         </CardContent>
         </Card>
     </div>

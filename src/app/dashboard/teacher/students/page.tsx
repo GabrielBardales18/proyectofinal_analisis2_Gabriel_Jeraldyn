@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useState, useMemo, useEffect, useContext } from 'react';
@@ -205,21 +206,21 @@ export default function TeacherStudentsPage() {
     return (
         <div className="grid gap-6">
             <Card>
-                <CardHeader className="flex flex-row justify-between items-center">
+                <CardHeader className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                     <div>
                         <CardTitle>Estudiantes y Asistencia</CardTitle>
                         <CardDescription>
                             Selecciona un curso y una fecha para registrar o consultar la asistencia.
                         </CardDescription>
                     </div>
-                     <div className="flex gap-2">
+                     <div className="flex gap-2 flex-wrap">
                         <Button variant="outline" onClick={handleExportPDF} disabled={studentsInCourse.length === 0}>
                             <File className="mr-2 h-4 w-4" />
-                            Exportar a PDF
+                            PDF
                         </Button>
                         <Button variant="outline" onClick={handleExportExcel} disabled={studentsInCourse.length === 0}>
                             <Sheet className="mr-2 h-4 w-4" />
-                            Exportar a Excel
+                            Excel
                         </Button>
                     </div>
                 </CardHeader>
@@ -270,39 +271,41 @@ export default function TeacherStudentsPage() {
                                     Marcar todos como presentes
                                 </Button>
                             </div>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Estudiante</TableHead>
-                                        <TableHead>Grado</TableHead>
-                                        <TableHead className="w-[250px] text-right">Estado de Asistencia</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {studentsInCourse.map(student => (
-                                        <TableRow key={student.id}>
-                                            <TableCell className="font-medium">{student.name}</TableCell>
-                                            <TableCell>{student.grade}</TableCell>
-                                            <TableCell className="text-right">
-                                                <Select 
-                                                    value={currentAttendance.find(a => a.studentId === student.id)?.status || 'presente'}
-                                                    onValueChange={(status) => handleStatusChange(student.id, status as AttendanceStatus)}
-                                                >
-                                                    <SelectTrigger>
-                                                        <SelectValue />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="presente">Presente</SelectItem>
-                                                        <SelectItem value="ausente">Ausente</SelectItem>
-                                                        <SelectItem value="tardanza_justificada">Tardanza justificada</SelectItem>
-                                                        <SelectItem value="tardanza_no_justificada">Tardanza no justificada</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
+                            <div className="overflow-x-auto">
+                              <Table>
+                                  <TableHeader>
+                                      <TableRow>
+                                          <TableHead>Estudiante</TableHead>
+                                          <TableHead>Grado</TableHead>
+                                          <TableHead className="w-full sm:w-[250px] text-right">Estado de Asistencia</TableHead>
+                                      </TableRow>
+                                  </TableHeader>
+                                  <TableBody>
+                                      {studentsInCourse.map(student => (
+                                          <TableRow key={student.id}>
+                                              <TableCell className="font-medium">{student.name}</TableCell>
+                                              <TableCell>{student.grade}</TableCell>
+                                              <TableCell className="text-right">
+                                                  <Select 
+                                                      value={currentAttendance.find(a => a.studentId === student.id)?.status || 'presente'}
+                                                      onValueChange={(status) => handleStatusChange(student.id, status as AttendanceStatus)}
+                                                  >
+                                                      <SelectTrigger className="ml-auto w-full sm:w-[200px]">
+                                                          <SelectValue />
+                                                      </SelectTrigger>
+                                                      <SelectContent>
+                                                          <SelectItem value="presente">Presente</SelectItem>
+                                                          <SelectItem value="ausente">Ausente</SelectItem>
+                                                          <SelectItem value="tardanza_justificada">Tardanza justificada</SelectItem>
+                                                          <SelectItem value="tardanza_no_justificada">Tardanza no justificada</SelectItem>
+                                                      </SelectContent>
+                                                  </Select>
+                                              </TableCell>
+                                          </TableRow>
+                                      ))}
+                                  </TableBody>
+                              </Table>
+                            </div>
                             <div className="mt-6 flex justify-end">
                                 <Button onClick={handleSaveAttendance} disabled={studentsInCourse.length === 0}>
                                     <Save className="mr-2 h-4 w-4" />

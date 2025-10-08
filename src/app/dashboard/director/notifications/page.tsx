@@ -45,7 +45,7 @@ export default function DirectorNotificationsPage() {
   React.useEffect(() => {
     const fetchSentNotifications = async () => {
       if (!firestore) return;
-      // This is a simplified fetch. In a real app, you might want pagination.
+      // This is a simplified fetch. In a real app, you might want to pagination.
       const q = query(collection(firestore, 'notifications'));
       const querySnapshot = await getDocs(q);
       const fetched: any[] = [];
@@ -146,7 +146,7 @@ export default function DirectorNotificationsPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
              <div className="space-y-2">
               <Label>Destinatario</Label>
-              <RadioGroup value={recipientType} onValueChange={handleRecipientTypeChange} className="flex space-x-4">
+              <RadioGroup value={recipientType} onValueChange={handleRecipientTypeChange} className="flex space-x-2 sm:space-x-4 flex-wrap">
                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="all" id="all" />
                     <Label htmlFor="all" className="font-normal">Todos</Label>
