@@ -88,8 +88,8 @@ export default function DirectorLayout({
                         <AvatarFallback>{directorUser?.name?.charAt(0) || 'D'}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start text-left">
-                        <p className="font-medium">{directorUser.name}</p>
-                        <p className="text-xs text-muted-foreground">{directorUser.password || '••••••••'}</p>
+                        <p className="font-medium capitalize">{directorUser.role}</p>
+                        <p className="text-xs text-muted-foreground">{directorUser.email}</p>
                     </div>
                     <ChevronDown className="ml-auto h-4 w-4" />
                 </Button>

@@ -75,8 +75,8 @@ export default function AdminLayout({
               <AvatarFallback>{adminUser.name?.charAt(0) || 'A'}</AvatarFallback>
             </Avatar>
             <div className="flex flex-col items-start text-left">
-              <p className="font-medium">{adminUser.name}</p>
-              <p className="text-xs text-muted-foreground">{adminUser.password || '••••••••'}</p>
+              <p className="font-medium capitalize">{adminUser.role}</p>
+              <p className="text-xs text-muted-foreground">{adminUser.email}</p>
             </div>
             <ChevronDown className="ml-auto h-4 w-4" />
           </Button>

@@ -132,8 +132,8 @@ export default function TeacherLayout({
                           <AvatarFallback>{teacherUser?.name?.charAt(0) || 'P'}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start text-left">
-                          <p className="font-medium">{teacherUser?.name || 'Profesor'}</p>
-                          <p className="text-xs text-muted-foreground">{teacherUser?.password || '••••••••'}</p>
+                          <p className="font-medium capitalize">{teacherUser?.role}</p>
+                          <p className="text-xs text-muted-foreground">{teacherUser?.email}</p>
                       </div>
                       <ChevronDown className="ml-auto h-4 w-4" />
                   </Button>
