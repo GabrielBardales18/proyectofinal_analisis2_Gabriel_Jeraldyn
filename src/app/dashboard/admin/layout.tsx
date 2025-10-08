@@ -44,7 +44,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const { users } = useContext(UsersContext);
   const adminUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
@@ -52,6 +52,46 @@ export default function AdminLayout({
     { href: '/dashboard/admin/users', icon: <Users />, label: 'Gestionar Usuarios', tooltip: 'Gestionar Usuarios' },
     { href: '/dashboard/admin/students', icon: <ShieldCheck />, label: 'Activar Estudiantes', tooltip: 'Activar Estudiantes' },
   ]
+
+  const UserProfile = () => {
+    if (isUserLoading || !adminUser) {
+      return (
+        <div className="flex items-center gap-3 p-2">
+          <div className="h-9 w-9 rounded-full bg-muted animate-pulse"></div>
+          <div className="flex flex-col gap-1">
+            <div className="h-4 w-24 rounded-md bg-muted animate-pulse"></div>
+            <div className="h-3 w-20 rounded-md bg-muted animate-pulse"></div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
+            <Avatar className="h-9 w-9">
+              <AvatarImage src={user?.photoURL || ""} alt={adminUser.name} data-ai-hint="user avatar" />
+              <AvatarFallback>{adminUser.name?.charAt(0) || 'A'}</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col items-start text-left">
+              <p className="font-medium">{adminUser.name}</p>
+              <p className="text-xs text-muted-foreground">{adminUser.password || '••••••••'}</p>
+            </div>
+            <ChevronDown className="ml-auto h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-56 mb-2" align="end">
+          <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem>
+            <LogOut className="mr-2 h-4 w-4" />
+            <Link href="/login">Cerrar sesión</Link>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
 
   return (
     <SidebarProvider>
@@ -77,29 +117,7 @@ export default function AdminLayout({
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="p-4">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
-                    <Avatar className="h-9 w-9">
-                        <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={adminUser?.name || 'Admin'} data-ai-hint="user avatar" />
-                        <AvatarFallback>{adminUser?.name?.charAt(0) || 'A'}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex flex-col items-start text-left">
-                        <p className="font-medium">{adminUser?.name || 'Admin'}</p>
-                        <p className="text-xs text-muted-foreground">{adminUser?.password || '••••••••'}</p>
-                    </div>
-                    <ChevronDown className="ml-auto h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56 mb-2" align="end">
-                <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <Link href="/login">Cerrar sesión</Link>
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <UserProfile />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="flex flex-col">
