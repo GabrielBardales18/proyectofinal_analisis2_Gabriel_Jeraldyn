@@ -40,7 +40,7 @@ function Calendar({
           "h-9 w-9 p-0 font-normal aria-selected:opacity-100 hover:bg-accent rounded-full flex items-center justify-center",
         ),
         day_selected:
-          "bg-primary/90 text-primary-foreground rounded-full ring-2 ring-primary ring-offset-2",
+          "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
         day_today: "bg-accent text-accent-foreground",
         day_outside:
           "day-outside text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground",
@@ -48,7 +48,7 @@ function Calendar({
         day_range_middle:
           "aria-selected:bg-accent aria-selected:text-accent-foreground",
         day_hidden: "invisible",
-        day_event: "ring-1 ring-primary",
+        day_event: "bg-primary/20 text-primary-foreground rounded-full",
         ...classNames,
       }}
       components={{
