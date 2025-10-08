@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   ChevronDown,
   GraduationCap,
@@ -34,7 +34,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { useUser, WithId } from '@/firebase';
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import { UsersContext } from '@/context/UsersContext';
 import { User } from '@/lib/mock-data';
 
@@ -44,9 +44,16 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, isUserLoading } = useUser();
   const { users, loading: usersLoading } = useContext(UsersContext);
   const adminUser = users.find((u: WithId<User>) => u.id === user?.uid);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
 
   const menuItems = [
     { href: '/dashboard/admin/users', icon: <Users />, label: 'Gestionar usuarios', tooltip: 'Gestionar usuarios' },
@@ -92,6 +99,15 @@ export default function AdminLayout({
       </DropdownMenu>
     );
   }
+  
+  if (isUserLoading || usersLoading) {
+      return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <GraduationCap className="h-12 w-12 animate-pulse text-primary" />
+        </div>
+    );
+  }
+
 
   return (
     <SidebarProvider>

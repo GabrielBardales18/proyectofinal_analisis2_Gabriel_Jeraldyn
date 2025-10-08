@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   BookOpen,
@@ -40,7 +40,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { useUser, WithId } from '@/firebase';
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import { UsersContext } from '@/context/UsersContext';
 
 export default function DirectorLayout({
@@ -49,8 +49,15 @@ export default function DirectorLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, isUserLoading } = useUser();
   const { users, loading: usersLoading } = useContext(UsersContext);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
 
   const directorUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
@@ -104,6 +111,14 @@ export default function DirectorLayout({
             </DropdownMenuContent>
         </DropdownMenu>
     )
+  }
+  
+  if (isUserLoading || usersLoading) {
+      return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <GraduationCap className="h-12 w-12 animate-pulse text-primary" />
+        </div>
+    );
   }
 
   return (

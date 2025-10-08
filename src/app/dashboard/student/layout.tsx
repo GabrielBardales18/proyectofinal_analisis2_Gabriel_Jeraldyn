@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   ChevronDown,
@@ -49,9 +49,16 @@ export default function StudentLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { notifications } = useContext(NotificationsContext);
   const { students, loading: studentsLoading } = useContext(StudentsContext);
   const { user, isUserLoading } = useUser();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
 
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
   const student = useMemo(() => students.find(s => s.id === user?.uid), [students, user]);
@@ -108,6 +115,14 @@ export default function StudentLayout({
             </DropdownMenuContent>
         </DropdownMenu>
     )
+  }
+  
+  if (isUserLoading || studentsLoading) {
+      return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <GraduationCap className="h-12 w-12 animate-pulse text-primary" />
+        </div>
+    );
   }
 
   return (

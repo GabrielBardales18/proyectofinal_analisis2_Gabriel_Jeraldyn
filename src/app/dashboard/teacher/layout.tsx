@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   BookOpen,
@@ -52,12 +52,19 @@ export default function TeacherLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { notifications } = useContext(NotificationsContext);
   const { courses } = useContext(CoursesContext);
   const { user, isUserLoading } = useUser();
   const { users, loading: usersLoading } = useContext(UsersContext);
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
   
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
   const teacherUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
   const teacherCourses = useMemo(() => {
@@ -137,6 +144,14 @@ export default function TeacherLayout({
         </DropdownMenuContent>
       </DropdownMenu>
     )
+  }
+  
+  if (isUserLoading || usersLoading) {
+      return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <GraduationCap className="h-12 w-12 animate-pulse text-primary" />
+        </div>
+    );
   }
 
   return (
