@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useContext, useState, useMemo } from 'react';
@@ -169,13 +170,13 @@ export default function CourseDetailPage() {
         <Button asChild>
             <Link href={`/dashboard/teacher/students?courseId=${course.id}`}>
                 <ClipboardCheck className="mr-2 h-4 w-4" />
-                Tomar Asistencia
+                Tomar asistencia
             </Link>
         </Button>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Estudiantes Matriculados</CardTitle>
+          <CardTitle>Estudiantes matriculados</CardTitle>
           <CardDescription>Ver y editar el rendimiento de los estudiantes en este curso. Utilice la IA para generar resúmenes.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -269,7 +270,7 @@ function GradeFormDialog({ onClose, onSubmit, grade }: { onClose: () => void, on
     return (
     <DialogContent className="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Editar Calificaciones</DialogTitle>
+        <DialogTitle>Editar calificaciones</DialogTitle>
         <DialogDescription>
           Modificar las notas para el estudiante <span className="font-semibold">{grade.studentName}</span>.
         </DialogDescription>
@@ -289,7 +290,7 @@ function GradeFormDialog({ onClose, onSubmit, grade }: { onClose: () => void, on
           </Tabs>
           <DialogFooter className="mt-4">
             <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit">Guardar Cambios</Button>
+            <Button type="submit">Guardar cambios</Button>
           </DialogFooter>
       </form>
     </DialogContent>
@@ -332,7 +333,7 @@ function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { i
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Wand />
-            Resumen de Rendimiento de {studentName}
+            Resumen de rendimiento de {studentName}
           </DialogTitle>
           <DialogDescription>
             Este resumen fue generado por IA. Úsalo como una guía y no como una evaluación definitiva.
@@ -352,17 +353,17 @@ function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { i
           ) : summary ? (
             <>
               <div>
-                <h3 className="font-semibold mb-2">Resumen General</h3>
+                <h3 className="font-semibold mb-2">Resumen general</h3>
                 <p className="text-sm text-muted-foreground">{summary.summary}</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">Puntos Fuertes</h3>
+                <h3 className="font-semibold mb-2">Puntos fuertes</h3>
                 <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                   {summary.strengths.map((item, i) => <li key={i}>{item}</li>)}
                 </ul>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">Áreas de Mejora</h3>
+                <h3 className="font-semibold mb-2">Áreas de mejora</h3>
                 <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                   {summary.areasForImprovement.map((item, i) => <li key={i}>{item}</li>)}
                 </ul>
@@ -379,4 +380,3 @@ function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { i
     </Dialog>
   )
 }
-    

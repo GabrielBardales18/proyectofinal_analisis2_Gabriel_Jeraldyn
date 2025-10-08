@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useContext, useMemo } from 'react';
@@ -93,7 +94,7 @@ export default function CourseDetailPage() {
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Estudiantes Matriculados</CardTitle>
+          <CardTitle>Estudiantes matriculados</CardTitle>
           <CardDescription>Rendimiento de los estudiantes en este curso.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -139,4 +140,3 @@ export default function CourseDetailPage() {
     </div>
   );
 }
-    

@@ -108,7 +108,7 @@ export default function DirectorNotificationsPage() {
     <div className="grid gap-6 lg:grid-cols-5">
       <Card className="lg:col-span-3">
         <CardHeader>
-          <CardTitle>Historial de Notificaciones</CardTitle>
+          <CardTitle>Historial de notificaciones</CardTitle>
           <CardDescription>
             Revisa todos los mensajes que se han enviado a los estudiantes y padres.
           </CardDescription>
@@ -137,7 +137,7 @@ export default function DirectorNotificationsPage() {
 
       <Card className="lg:col-span-2 h-fit">
         <CardHeader>
-          <CardTitle>Enviar Notificación</CardTitle>
+          <CardTitle>Enviar notificación</CardTitle>
           <CardDescription>
             Transmitir un mensaje a estudiantes, padres o profesores.
           </CardDescription>
@@ -211,7 +211,7 @@ export default function DirectorNotificationsPage() {
             </div>
             <Button type="submit" className="w-full">
               <Bell className="mr-2 h-4 w-4" />
-              Enviar Notificación
+              Enviar notificación
             </Button>
           </form>
         </CardContent>

@@ -43,7 +43,7 @@ export default function StudentCalendarPage() {
         <div className="md:col-span-2 grid gap-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Calendario Escolar</CardTitle>
+                    <CardTitle>Calendario escolar</CardTitle>
                     <CardDescription>Consulta las fechas y eventos importantes del ciclo escolar.</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -95,5 +95,3 @@ export default function StudentCalendarPage() {
     </div>
   );
 }
-
-    

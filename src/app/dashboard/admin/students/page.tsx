@@ -87,7 +87,7 @@ export default function AdminStudentsPage() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Activar y Gestionar Estudiantes</CardTitle>
+          <CardTitle>Activar y gestionar estudiantes</CardTitle>
           <CardDescription>
             Active, desactive y edite la información de la cuenta de los estudiantes inscritos.
           </CardDescription>
@@ -96,9 +96,9 @@ export default function AdminStudentsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Nombre del Estudiante</TableHead>
+                <TableHead>Nombre del estudiante</TableHead>
                 <TableHead>Grado</TableHead>
-                <TableHead>Correo Generado</TableHead>
+                <TableHead>Correo generado</TableHead>
                 <TableHead>Contraseña</TableHead>
                 <TableHead className="text-center">Estado</TableHead>
                 <TableHead className="text-right w-[280px]">Acciones</TableHead>
@@ -183,7 +183,7 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Editar Estudiante</DialogTitle>
+          <DialogTitle>Editar estudiante</DialogTitle>
           <DialogDescription>
             Realice cambios en la información de la cuenta del estudiante <span className="font-semibold">{student.name}</span>.
           </DialogDescription>
@@ -191,15 +191,15 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
         <form onSubmit={handleSubmit}>
             <div className="grid gap-4 py-4">
                 <div className="space-y-2">
-                    <Label htmlFor="name">Nombre Completo</Label>
+                    <Label htmlFor="name">Nombre completo</Label>
                     <Input id="name" name="name" defaultValue={student.name} required />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="email">Correo Electrónico</Label>
+                    <Label htmlFor="email">Correo electrónico</Label>
                     <Input id="email" name="email" type="email" defaultValue={student.email} required />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="password">Nueva Contraseña</Label>
+                    <Label htmlFor="password">Nueva contraseña</Label>
                     <Input id="password" name="password" type="password" placeholder="Dejar en blanco para no cambiar" />
                 </div>
                 <div className="space-y-2">
@@ -209,7 +209,7 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
             </div>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-                <Button type="submit">Guardar Cambios</Button>
+                <Button type="submit">Guardar cambios</Button>
             </DialogFooter>
         </form>
       </DialogContent>

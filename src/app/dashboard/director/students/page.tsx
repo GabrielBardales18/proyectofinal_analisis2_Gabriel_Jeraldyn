@@ -127,7 +127,7 @@ export default function DirectorStudentsPage() {
 
     const handleExportPDF = () => {
         const doc = new jsPDF();
-        doc.text("Reporte de Estudiantes", 14, 16);
+        doc.text("Reporte de estudiantes", 14, 16);
         doc.autoTable({
         startY: 20,
         head: [['ID', 'Nombre', 'Grado', 'Estado']],
@@ -278,7 +278,7 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Editar Estudiante</DialogTitle>
+          <DialogTitle>Editar estudiante</DialogTitle>
           <DialogDescription>
             Realice cambios en el perfil del estudiante aquí.
           </DialogDescription>
@@ -306,7 +306,7 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
                     </Select>
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="parentName">Padre o Encargado</Label>
+                    <Label htmlFor="parentName">Padre o encargado</Label>
                     <Input id="parentName" name="parentName" defaultValue={student?.parentName} />
                 </div>
                  <div className="space-y-2">

@@ -110,10 +110,10 @@ export default function StudentDashboard() {
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
-    doc.text(`Reporte de Calificaciones - ${student?.name || ''}`, 14, 16);
+    doc.text(`Reporte de calificaciones - ${student?.name || ''}`, 14, 16);
     doc.autoTable({
       startY: 20,
-      head: [['Curso', 'Profesor', 'Bim. 1', 'Bim. 2', 'Bim. 3', 'Bim. 4', 'Prom. Final']],
+      head: [['Curso', 'Profesor', 'Bim. 1', 'Bim. 2', 'Bim. 3', 'Bim. 4', 'Prom. final']],
       body: filteredData.map(d => [
         d.courseName,
         d.teacher,
@@ -135,7 +135,7 @@ export default function StudentDashboard() {
       'Bimestre 2': calculateBimesterScore(d.bimestre2),
       'Bimestre 3': calculateBimesterScore(d.bimestre3),
       'Bimestre 4': calculateBimesterScore(d.bimestre4),
-      'Promedio Final': d.average,
+      'Promedio final': d.average,
     }));
     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = XLSX.utils.book_new();
@@ -151,7 +151,7 @@ export default function StudentDashboard() {
     <div className="grid gap-6">
        <div className='mb-2 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4'>
         <div>
-          <h2 className='text-2xl font-bold'>Mis Calificaciones</h2>
+          <h2 className='text-2xl font-bold'>Mis calificaciones</h2>
           <p className='text-muted-foreground'>Viendo calificaciones para {student?.name}</p>
         </div>
         <div className='flex flex-col sm:flex-row gap-2 w-full sm:w-auto'>
@@ -189,7 +189,7 @@ export default function StudentDashboard() {
             </Select>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="w-full sm:w-auto">Descargar Reporte</Button>
+                <Button variant="outline" className="w-full sm:w-auto">Descargar reporte</Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuItem onClick={handleExportPDF}>
@@ -206,7 +206,7 @@ export default function StudentDashboard() {
       </div>
       <Card>
         <CardHeader>
-            <CardTitle>Resumen de Calificaciones</CardTitle>
+            <CardTitle>Resumen de calificaciones</CardTitle>
             <CardDescription>{getCardDescription()}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -220,7 +220,7 @@ export default function StudentDashboard() {
                             <TableHead className="text-center">Bim. 2</TableHead>
                             <TableHead className="text-center">Bim. 3</TableHead>
                             <TableHead className="text-center">Bim. 4</TableHead>
-                            <TableHead className="text-center">Prom. Final</TableHead>
+                            <TableHead className="text-center">Prom. final</TableHead>
                         </TableRow>
                    ) : (
                         <TableRow>
@@ -228,7 +228,7 @@ export default function StudentDashboard() {
                             <TableHead className="text-center">Actividades (70pts)</TableHead>
                             <TableHead className="text-center">Parcial (10pts)</TableHead>
                             <TableHead className="text-center">Examen (20pts)</TableHead>
-                            <TableHead className="text-center">Nota Final Bimestre</TableHead>
+                            <TableHead className="text-center">Nota final bimestre</TableHead>
                         </TableRow>
                    )}
                 </TableHeader>
@@ -281,4 +281,3 @@ export default function StudentDashboard() {
     </div>
   );
 }
-    

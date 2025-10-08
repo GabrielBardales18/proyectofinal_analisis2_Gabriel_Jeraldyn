@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useContext } from 'react';
@@ -82,7 +83,7 @@ export default function DirectorGradesPage() {
     <div className="grid gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Gestionar Grados</CardTitle>
+          <CardTitle>Gestionar grados</CardTitle>
           <CardDescription>Asigna cursos a cada grado académico.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -90,7 +91,7 @@ export default function DirectorGradesPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Grado</TableHead>
-                <TableHead>Cursos Asignados</TableHead>
+                <TableHead>Cursos asignados</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
@@ -104,7 +105,7 @@ export default function DirectorGradesPage() {
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm" onClick={() => openAssignmentForm(grade)}>
                       <PenSquare className="mr-2 h-4 w-4" />
-                      Gestionar Cursos
+                      Gestionar cursos
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -160,14 +161,14 @@ function AssignmentForm({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Asignar Cursos a {grade}</DialogTitle>
+          <DialogTitle>Asignar cursos a {grade}</DialogTitle>
           <DialogDescription>
             Seleccione los cursos que se impartirán en este grado.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="space-y-3">
-            <Label>Cursos Disponibles</Label>
+            <Label>Cursos disponibles</Label>
             <div className="space-y-2 rounded-md border p-4">
                 {mockCourses.length > 0 ? (
                     mockCourses.map(course => (
@@ -193,11 +194,10 @@ function AssignmentForm({
             Cancelar
           </Button>
           <Button type="button" onClick={handleSaveChanges}>
-            Guardar Cambios
+            Guardar cambios
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
-    

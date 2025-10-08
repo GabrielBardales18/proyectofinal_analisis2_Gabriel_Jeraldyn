@@ -49,8 +49,8 @@ export default function AdminLayout({
   const adminUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
   const menuItems = [
-    { href: '/dashboard/admin/users', icon: <Users />, label: 'Gestionar Usuarios', tooltip: 'Gestionar Usuarios' },
-    { href: '/dashboard/admin/students', icon: <ShieldCheck />, label: 'Activar Estudiantes', tooltip: 'Activar Estudiantes' },
+    { href: '/dashboard/admin/users', icon: <Users />, label: 'Gestionar usuarios', tooltip: 'Gestionar usuarios' },
+    { href: '/dashboard/admin/students', icon: <ShieldCheck />, label: 'Activar estudiantes', tooltip: 'Activar estudiantes' },
   ]
 
   const UserProfile = () => {
@@ -101,7 +101,7 @@ export default function AdminLayout({
             <div className="rounded-lg bg-destructive p-2 text-destructive-foreground">
               <GraduationCap className="h-7 w-7" />
             </div>
-            <span className="text-lg font-semibold">Portal del Admin</span>
+            <span className="text-lg font-semibold">Portal del admin</span>
           </Link>
         </SidebarHeader>
         <SidebarContent>
@@ -124,7 +124,7 @@ export default function AdminLayout({
         <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
           <div className="flex items-center gap-4">
             <SidebarTrigger className="md:hidden" />
-            <h1 className="text-xl font-semibold">Panel de Administrador</h1>
+            <h1 className="text-xl font-semibold">Panel de administrador</h1>
           </div>
         </header>
         <main className="flex-1 overflow-auto p-4 sm:p-6">{children}</main>

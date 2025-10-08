@@ -111,7 +111,7 @@ export default function TeacherDashboard() {
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Presentes (Hoy)</CardTitle>
+            <CardTitle className="text-sm font-medium">Presentes (hoy)</CardTitle>
             <CheckCircle className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
@@ -121,7 +121,7 @@ export default function TeacherDashboard() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Ausentes (Hoy)</CardTitle>
+            <CardTitle className="text-sm font-medium">Ausentes (hoy)</CardTitle>
             <XCircle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
@@ -131,7 +131,7 @@ export default function TeacherDashboard() {
         </Card>
          <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Tardanzas (Hoy)</CardTitle>
+            <CardTitle className="text-sm font-medium">Tardanzas (hoy)</CardTitle>
             <Clock className="h-4 w-4 text-yellow-500" />
           </CardHeader>
           <CardContent>
@@ -141,7 +141,7 @@ export default function TeacherDashboard() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total de Cursos</CardTitle>
+            <CardTitle className="text-sm font-medium">Total de cursos</CardTitle>
             <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -154,7 +154,7 @@ export default function TeacherDashboard() {
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
            <CardHeader>
-            <CardTitle>Rendimiento General por Curso</CardTitle>
+            <CardTitle>Rendimiento general por curso</CardTitle>
             <CardDescription>Promedio de calificaciones en sus cursos.</CardDescription>
            </Header>
           <CardContent>
@@ -176,7 +176,7 @@ export default function TeacherDashboard() {
 
         <Card className="lg:col-span-2">
             <CardHeader>
-                <CardTitle>Rendimiento Reciente de Estudiantes</CardTitle>
+                <CardTitle>Rendimiento reciente de estudiantes</CardTitle>
                 <CardDescription>Un vistazo al rendimiento de los estudiantes en sus cursos.</CardDescription>
             </CardHeader>
             <CardContent className="overflow-x-auto">
@@ -209,4 +209,3 @@ export default function TeacherDashboard() {
     </div>
   );
 }
-    

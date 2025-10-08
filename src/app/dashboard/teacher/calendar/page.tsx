@@ -131,12 +131,12 @@ export default function TeacherCalendarPage() {
             <Card>
                 <CardHeader className="flex flex-row justify-between items-center">
                     <div>
-                        <CardTitle>Calendario Escolar</CardTitle>
+                        <CardTitle>Calendario escolar</CardTitle>
                         <CardDescription>Gestionar y visualizar los eventos importantes del ciclo escolar.</CardDescription>
                     </div>
                     <Button onClick={openCreateForm}>
                         <PlusCircle className="mr-2 h-4 w-4" />
-                        Crear Evento
+                        Crear evento
                     </Button>
                 </CardHeader>
                 <CardContent>
@@ -245,7 +245,7 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
         <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="sm:max-w-md">
             <DialogHeader>
-                <DialogTitle>{event ? 'Editar Evento' : 'Crear Nuevo Evento'}</DialogTitle>
+                <DialogTitle>{event ? 'Editar evento' : 'Crear nuevo evento'}</DialogTitle>
                 <DialogDescription>
                     {event ? 'Realice cambios en el evento aquí.' : 'Complete los detalles para crear un nuevo evento.'}
                 </DialogDescription>
@@ -253,7 +253,7 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
             <form onSubmit={handleSubmit}>
             <div className="grid gap-4 py-4">
                 <div className="space-y-2">
-                    <Label htmlFor="title">Título del Evento</Label>
+                    <Label htmlFor="title">Título del evento</Label>
                     <Input id="title" name="title" defaultValue={event?.title} required />
                 </div>
                 <div className="space-y-2">
@@ -290,25 +290,23 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="reunion">Reunión</SelectItem>
-                            <SelectItem value="academico">Evento Académico</SelectItem>
+                            <SelectItem value="academico">Evento académico</SelectItem>
                             <SelectItem value="feriado">Feriado</SelectItem>
-                            <SelectItem value="actividad">Actividad Extracurricular</SelectItem>
+                            <SelectItem value="actividad">Actividad extracurricular</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="description">Descripción (Opcional)</Label>
+                    <Label htmlFor="description">Descripción (opcional)</Label>
                     <Textarea id="description" name="description" defaultValue={event?.description} />
                 </div>
             </div>
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-                <Button type="submit">Guardar Cambios</Button>
+                <Button type="submit">Guardar cambios</Button>
             </DialogFooter>
             </form>
         </DialogContent>
         </Dialog>
     );
 }
-
-    

@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useMemo, useContext } from 'react';
@@ -54,7 +55,7 @@ export default function CoursesPage() {
     <div className="grid gap-6">
       <Card>
         <CardHeader>
-            <CardTitle>Mis Cursos</CardTitle>
+            <CardTitle>Mis cursos</CardTitle>
             <CardDescription>Explore los cursos que imparte y los estudiantes matriculados en cada uno.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -96,4 +97,3 @@ export default function CoursesPage() {
     </div>
   );
 }
-    

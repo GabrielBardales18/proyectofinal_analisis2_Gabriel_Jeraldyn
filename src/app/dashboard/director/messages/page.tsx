@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useContext } from 'react';
@@ -92,7 +93,7 @@ export default function DirectorMessagesPage() {
     <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] h-[calc(100vh-10rem)]">
         <div className="border-r bg-card text-card-foreground flex flex-col">
            <div className="p-4 border-b">
-                <h2 className="text-xl font-semibold tracking-tight mb-4">Bandeja de Entrada</h2>
+                <h2 className="text-xl font-semibold tracking-tight mb-4">Bandeja de entrada</h2>
                  <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input 
@@ -106,7 +107,7 @@ export default function DirectorMessagesPage() {
             <div className="p-4">
                 <Button className="w-full" variant="outline" onClick={() => setIsNewMessageDialogOpen(true)}>
                     <PlusCircle className="mr-2 h-4 w-4"/>
-                    Nuevo Mensaje
+                    Nuevo mensaje
                 </Button>
             </div>
             <ScrollArea className="flex-1">
@@ -210,7 +211,7 @@ export default function DirectorMessagesPage() {
                     <p className="text-muted-foreground my-2">Seleccione una conversación para empezar a chatear o envíe un nuevo mensaje.</p>
                      <Button onClick={() => setIsNewMessageDialogOpen(true)} className="mt-4">
                         <PlusCircle className="mr-2 h-4 w-4" />
-                        Nuevo Mensaje
+                        Nuevo mensaje
                     </Button>
                 </div>
             </div>
@@ -248,7 +249,7 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-[480px]">
                 <DialogHeader>
-                    <DialogTitle>Nuevo Mensaje</DialogTitle>
+                    <DialogTitle>Nuevo mensaje</DialogTitle>
                     <DialogDescription>
                         Envía un mensaje a un profesor o a un estudiante.
                     </DialogDescription>
@@ -286,4 +287,3 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
     )
 
 }
-    

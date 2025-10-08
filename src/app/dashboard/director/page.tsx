@@ -88,7 +88,7 @@ export default function DirectorPage() {
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total de Estudiantes</CardTitle>
+            <CardTitle className="text-sm font-medium">Total de estudiantes</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -110,7 +110,7 @@ export default function DirectorPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total de Cursos</CardTitle>
+            <CardTitle className="text-sm font-medium">Total de cursos</CardTitle>
             <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -157,7 +157,7 @@ export default function DirectorPage() {
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
            <CardHeader>
-            <CardTitle>Rendimiento General por Curso</CardTitle>
+            <CardTitle>Rendimiento general por curso</CardTitle>
             <CardDescription>Promedio de calificaciones en todos los cursos.</CardDescription>
            </CardHeader>
           <CardContent>
@@ -179,7 +179,7 @@ export default function DirectorPage() {
 
         <Card className="lg:col-span-2">
             <CardHeader>
-                <CardTitle>Distribución de Estudiantes</CardTitle>
+                <CardTitle>Distribución de estudiantes</CardTitle>
                 <CardDescription>Cantidad de estudiantes por grado.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -201,5 +201,3 @@ export default function DirectorPage() {
     </div>
   );
 }
-
-    

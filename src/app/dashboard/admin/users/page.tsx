@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useContext, useMemo } from 'react';
@@ -137,12 +136,12 @@ export default function AdminUsersPage() {
         <CardHeader>
           <div className="flex justify-between items-center">
             <div>
-              <CardTitle>Gestionar Usuarios</CardTitle>
+              <CardTitle>Gestionar usuarios</CardTitle>
               <CardDescription>Crear, editar y cambiar el estado de cuentas para directores y profesores.</CardDescription>
             </div>
             <Button onClick={openCreateForm}>
               <PlusCircle className="mr-2 h-4 w-4" />
-              Crear Usuario
+              Crear usuario
             </Button>
           </div>
         </CardHeader>
@@ -151,7 +150,7 @@ export default function AdminUsersPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Nombre</TableHead>
-                <TableHead>Correo Electrónico</TableHead>
+                <TableHead>Correo electrónico</TableHead>
                 <TableHead>Rol</TableHead>
                 <TableHead>Estado</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
@@ -247,7 +246,7 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{user ? 'Editar Usuario' : 'Crear Nuevo Usuario'}</DialogTitle>
+          <DialogTitle>{user ? 'Editar usuario' : 'Crear nuevo usuario'}</DialogTitle>
           <DialogDescription>
             {user ? 'Realice cambios en la cuenta aquí.' : 'Complete los detalles para crear una nueva cuenta.'}
           </DialogDescription>
@@ -255,11 +254,11 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Nombre Completo</Label>
+              <Label htmlFor="name">Nombre completo</Label>
               <Input id="name" name="name" defaultValue={user?.name} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Correo Electrónico</Label>
+              <Label htmlFor="email">Correo electrónico</Label>
               <Input id="email" name="email" type="email" defaultValue={user?.email} required disabled={!!user} />
                {user && <p className="text-xs text-muted-foreground">El correo electrónico no se puede cambiar.</p>}
             </div>
@@ -288,7 +287,7 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit">Guardar Cambios</Button>
+            <Button type="submit">Guardar cambios</Button>
           </DialogFooter>
         </form>
       </DialogContent>

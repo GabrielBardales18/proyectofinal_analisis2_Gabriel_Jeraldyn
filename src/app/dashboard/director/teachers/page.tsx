@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useContext, useMemo } from 'react';
@@ -89,7 +90,7 @@ export default function DirectorTeachersPage() {
     <div className="grid gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Gestionar Profesores</CardTitle>
+          <CardTitle>Gestionar profesores</CardTitle>
           <CardDescription>Asigna grados a los profesores y gestiona sus responsabilidades.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -97,7 +98,7 @@ export default function DirectorTeachersPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Profesor</TableHead>
-                <TableHead>Grados Asignados</TableHead>
+                <TableHead>Grados asignados</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
@@ -111,7 +112,7 @@ export default function DirectorTeachersPage() {
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm" onClick={() => openAssignmentForm(teacher)}>
                       <PenSquare className="mr-2 h-4 w-4" />
-                      Gestionar Asignaciones
+                      Gestionar asignaciones
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -186,7 +187,7 @@ function AssignmentForm({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Asignar Grados</DialogTitle>
+          <DialogTitle>Asignar grados</DialogTitle>
           <DialogDescription>
             Gestionar los grados para el profesor <span className="font-semibold">{teacher.name}</span>.
           </DialogDescription>
@@ -235,11 +236,10 @@ function AssignmentForm({
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
           <Button type="button" onClick={handleSaveChanges}>
-            Guardar Cambios
+            Guardar cambios
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
-    

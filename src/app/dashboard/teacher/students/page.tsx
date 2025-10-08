@@ -163,7 +163,7 @@ export default function TeacherStudentsPage() {
         const doc = new jsPDF();
         const courseName = teacherCourses.find(c => c.id === selectedCourse)?.name;
 
-        doc.text(`Reporte de Asistencia`, 14, 16);
+        doc.text(`Reporte de asistencia`, 14, 16);
         doc.text(`Curso: ${courseName}`, 14, 22);
         doc.text(`Fecha: ${format(date, "PPP", { locale: es })}`, 14, 28);
         
@@ -208,7 +208,7 @@ export default function TeacherStudentsPage() {
             <Card>
                 <CardHeader className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                     <div>
-                        <CardTitle>Estudiantes y Asistencia</CardTitle>
+                        <CardTitle>Estudiantes y asistencia</CardTitle>
                         <CardDescription>
                             Selecciona un curso y una fecha para registrar o consultar la asistencia.
                         </CardDescription>
@@ -277,7 +277,7 @@ export default function TeacherStudentsPage() {
                                       <TableRow>
                                           <TableHead>Estudiante</TableHead>
                                           <TableHead>Grado</TableHead>
-                                          <TableHead className="w-full sm:w-[250px] text-right">Estado de Asistencia</TableHead>
+                                          <TableHead className="w-full sm:w-[250px] text-right">Estado de asistencia</TableHead>
                                       </TableRow>
                                   </TableHeader>
                                   <TableBody>
@@ -309,7 +309,7 @@ export default function TeacherStudentsPage() {
                             <div className="mt-6 flex justify-end">
                                 <Button onClick={handleSaveAttendance} disabled={studentsInCourse.length === 0}>
                                     <Save className="mr-2 h-4 w-4" />
-                                    Guardar Asistencia
+                                    Guardar asistencia
                                 </Button>
                             </div>
                         </>
@@ -319,4 +319,3 @@ export default function TeacherStudentsPage() {
         </div>
     );
 }
-    

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useMemo, useContext, useState, useEffect } from 'react';
@@ -122,7 +121,7 @@ export default function NotificationsPage() {
     <div className="grid gap-6 lg:grid-cols-5">
       <Card className="lg:col-span-3">
         <CardHeader>
-          <CardTitle>Historial de Notificaciones</CardTitle>
+          <CardTitle>Historial de notificaciones</CardTitle>
           <CardDescription>
             Revisa los mensajes que has enviado y los anuncios del director.
           </CardDescription>
@@ -156,7 +155,7 @@ export default function NotificationsPage() {
 
       <Card className="lg:col-span-2 h-fit">
         <CardHeader>
-          <CardTitle>Enviar Notificación</CardTitle>
+          <CardTitle>Enviar notificación</CardTitle>
           <CardDescription>
             Transmitir un mensaje a todos los estudiantes y padres de un curso.
           </CardDescription>
@@ -178,7 +177,7 @@ export default function NotificationsPage() {
               </div>
             <div className="space-y-2">
               <Label htmlFor="title">Título</Label>
-              <Input id="title" placeholder="Ej: Recordatorio de Examen" value={title} onChange={(e) => setTitle(e.target.value)} required />
+              <Input id="title" placeholder="Ej: Recordatorio de examen" value={title} onChange={(e) => setTitle(e.target.value)} required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="message">Mensaje</Label>
@@ -193,7 +192,7 @@ export default function NotificationsPage() {
             </div>
             <Button type="submit" className="w-full">
               <Bell className="mr-2 h-4 w-4" />
-              Enviar Notificación
+              Enviar notificación
             </Button>
           </form>
         </CardContent>

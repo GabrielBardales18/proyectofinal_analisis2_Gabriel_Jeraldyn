@@ -65,7 +65,7 @@ export default function StudentLayout({
   
   const menuItems = [
     { href: '/dashboard/student', icon: <Home />, label: 'Calificaciones', tooltip: 'Calificaciones', exact: true },
-    { href: '/dashboard/student/calendar', icon: <Calendar />, label: 'Calendario', tooltip: 'Calendario Escolar' },
+    { href: '/dashboard/student/calendar', icon: <Calendar />, label: 'Calendario', tooltip: 'Calendario escolar' },
     { href: '/dashboard/student/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
     { href: '/dashboard/student/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ];
@@ -123,7 +123,7 @@ export default function StudentLayout({
           <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
             <div className="flex items-center gap-4">
                <SidebarTrigger className="md:hidden" />
-               <h1 className="text-xl font-semibold">Portal del Estudiante</h1>
+               <h1 className="text-xl font-semibold">Portal del estudiante</h1>
             </div>
             <div className="flex items-center gap-4">
               <Link href="/dashboard/student/notifications" onClick={() => setHasNewNotifications(false)}>

@@ -93,9 +93,9 @@ export default function TeacherLayout({
   
   const menuItems = [
     { href: '/dashboard/teacher', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
-    { href: '/dashboard/teacher/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes y Asistencia' },
+    { href: '/dashboard/teacher/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes y asistencia' },
     { href: '/dashboard/teacher/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
-    { href: '/dashboard/teacher/calendar', icon: <Calendar />, label: 'Calendario Escolar', tooltip: 'Calendario Escolar' },
+    { href: '/dashboard/teacher/calendar', icon: <Calendar />, label: 'Calendario escolar', tooltip: 'Calendario escolar' },
     { href: '/dashboard/teacher/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
     { href: '/dashboard/teacher/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ]
@@ -153,7 +153,7 @@ export default function TeacherLayout({
           <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
             <div className="flex items-center gap-4">
               <SidebarTrigger className="md:hidden" />
-              <h1 className="text-xl font-semibold">Portal del Profesor</h1>
+              <h1 className="text-xl font-semibold">Portal del profesor</h1>
             </div>
             <div className="flex items-center gap-4">
               <Link href="/dashboard/teacher/notifications" onClick={() => setHasNewNotifications(false)}>

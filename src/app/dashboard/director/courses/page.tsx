@@ -81,10 +81,10 @@ export default function DirectorCoursesPage() {
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
-    doc.text("Reporte de Cursos", 14, 16);
+    doc.text("Reporte de cursos", 14, 16);
     doc.autoTable({
       startY: 20,
-      head: [['ID', 'Nombre del Curso', 'Profesor', 'Estudiantes Matriculados']],
+      head: [['ID', 'Nombre del curso', 'Profesor', 'Estudiantes matriculados']],
       body: coursesWithDetails.map(course => [
         course.id,
         course.name,
@@ -98,9 +98,9 @@ export default function DirectorCoursesPage() {
   const handleExportExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(coursesWithDetails.map(course => ({
       ID: course.id,
-      'Nombre del Curso': course.name,
+      'Nombre del curso': course.name,
       Profesor: course.teacher,
-      'Estudiantes Matriculados': course.studentCount,
+      'Estudiantes matriculados': course.studentCount,
     })));
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Cursos');
@@ -119,7 +119,7 @@ export default function DirectorCoursesPage() {
              <div className="flex gap-2 flex-wrap">
                 <Button onClick={() => setIsCreateDialogOpen(true)}>
                   <PlusCircle className="mr-2 h-4 w-4" />
-                  Crear Curso
+                  Crear curso
                 </Button>
                 <Button variant="outline" onClick={handleExportPDF}>
                   <File className="mr-2 h-4 w-4" />
@@ -191,7 +191,7 @@ function CourseFormDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onCl
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Crear Nuevo Curso</DialogTitle>
+          <DialogTitle>Crear nuevo curso</DialogTitle>
           <DialogDescription>
             Complete los detalles para agregar un nuevo curso a la escuela.
           </DialogDescription>
@@ -205,11 +205,10 @@ function CourseFormDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onCl
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-              <Button type="submit">Crear Curso</Button>
+              <Button type="submit">Crear curso</Button>
             </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   )
 }
-    

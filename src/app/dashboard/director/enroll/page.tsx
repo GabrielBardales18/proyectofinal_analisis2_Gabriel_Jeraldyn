@@ -1,5 +1,4 @@
 
-
 'use client'
 
 import { useContext, useState, useMemo } from 'react';
@@ -80,10 +79,10 @@ export default function EnrollPage() {
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
-    doc.text(`Reporte de Estudiantes Inscritos - ${yearFilter}`, 14, 16);
+    doc.text(`Reporte de estudiantes inscritos - ${yearFilter}`, 14, 16);
     doc.autoTable({
       startY: 20,
-      head: [['Nombre del Alumno', 'Grado', 'Nombre del Padre/Encargado', 'CUI']],
+      head: [['Nombre del alumno', 'Grado', 'Nombre del padre/encargado', 'CUI']],
       body: filteredStudents.map(student => [student.name, student.grade, student.parentName || '', student.birthCertificate || '']),
     });
     doc.save(`reporte_inscritos_${yearFilter}.pdf`);
@@ -91,9 +90,9 @@ export default function EnrollPage() {
 
   const handleExportExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(filteredStudents.map(student => ({
-      'Nombre del Alumno': student.name,
+      'Nombre del alumno': student.name,
       'Grado': student.grade,
-      'Nombre del Padre/Encargado': student.parentName || '',
+      'Nombre del padre/encargado': student.parentName || '',
       'CUI': student.birthCertificate || '',
     })));
     const workbook = XLSX.utils.book_new();
@@ -107,7 +106,7 @@ export default function EnrollPage() {
         <CardHeader>
           <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
               <div>
-                  <CardTitle>Inscribir Nuevo Alumno</CardTitle>
+                  <CardTitle>Inscribir nuevo alumno</CardTitle>
                   <CardDescription>
                     Complete el formulario para registrar a un nuevo alumno en la escuela.
                   </CardDescription>
@@ -153,7 +152,7 @@ export default function EnrollPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="birthCertificate">Código Único de Identificación (CUI)</Label>
+                  <Label htmlFor="birthCertificate">Código único de identificación (CUI)</Label>
                    <div className="relative">
                     <FileText className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input id="birthCertificate" name="birthCertificate" placeholder="Ej: 1234 56789 0101" required className="pl-10" />
@@ -161,7 +160,7 @@ export default function EnrollPage() {
                 </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="enrollmentYear">Año de Inscripción</Label>
+              <Label htmlFor="enrollmentYear">Año de inscripción</Label>
                <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Select name="enrollmentYear" defaultValue={new Date().getFullYear().toString()} required>
@@ -178,7 +177,7 @@ export default function EnrollPage() {
             </div>
             <Button type="submit" className="w-full">
               <UserPlus className="mr-2 h-4 w-4" />
-              Inscribir Alumno
+              Inscribir alumno
             </Button>
           </form>
         </CardContent>
@@ -188,7 +187,7 @@ export default function EnrollPage() {
           <CardHeader>
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
-                    <CardTitle>Vista Previa del Reporte de Inscritos</CardTitle>
+                    <CardTitle>Vista previa del reporte de inscritos</CardTitle>
                     <CardDescription>
                         Así se verán los datos al exportar el reporte para el año seleccionado.
                     </CardDescription>
@@ -221,9 +220,9 @@ export default function EnrollPage() {
                   <Table>
                       <TableHeader>
                           <TableRow>
-                              <TableHead>Nombre del Alumno</TableHead>
+                              <TableHead>Nombre del alumno</TableHead>
                               <TableHead>Grado</TableHead>
-                              <TableHead>Padre o Encargado</TableHead>
+                              <TableHead>Padre o encargado</TableHead>
                               <TableHead>CUI</TableHead>
                           </TableRow>
                       </TableHeader>

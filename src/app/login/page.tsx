@@ -102,7 +102,7 @@ export default function LoginPage() {
     // En una aplicación real, aquí se llamaría a `sendPasswordResetEmail` de Firebase.
     console.log(`Solicitud de recuperación para: ${recoveryEmail}`);
     toast({
-        title: 'Solicitud Enviada',
+        title: 'Solicitud enviada',
         description: 'Si el correo está registrado, recibirás un enlace para recuperar tu contraseña.',
     });
     setIsForgotPasswordOpen(false);
@@ -200,7 +200,7 @@ function ForgotPasswordDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, 
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Recuperar Contraseña</DialogTitle>
+                    <DialogTitle>Recuperar contraseña</DialogTitle>
                     <DialogDescription>
                         Ingrese su correo electrónico para recibir un enlace de recuperación.
                     </DialogDescription>
@@ -208,7 +208,7 @@ function ForgotPasswordDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, 
                  <form onSubmit={handleSubmit}>
                     <div className="grid gap-4 py-4">
                         <div className="space-y-2">
-                            <Label htmlFor="recovery-email">Correo Electrónico</Label>
+                            <Label htmlFor="recovery-email">Correo electrónico</Label>
                             <Input
                                 id="recovery-email"
                                 name="recovery-email"
@@ -220,7 +220,7 @@ function ForgotPasswordDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, 
                     </div>
                     <DialogFooter>
                         <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-                        <Button type="submit">Enviar enlace de recuperación</Button>
+                        <Button type="submit">Enviar enlace</Button>
                     </DialogFooter>
                 </form>
             </DialogContent>

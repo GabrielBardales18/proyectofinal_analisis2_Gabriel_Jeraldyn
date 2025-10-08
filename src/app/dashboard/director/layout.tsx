@@ -56,12 +56,12 @@ export default function DirectorLayout({
 
   const menuItems = [
     { href: '/dashboard/director', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
-    { href: '/dashboard/director/enroll', icon: <UserPlus />, label: 'Inscribir Alumnos', tooltip: 'Inscribir Alumnos' },
+    { href: '/dashboard/director/enroll', icon: <UserPlus />, label: 'Inscribir alumnos', tooltip: 'Inscribir alumnos' },
     { href: '/dashboard/director/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes' },
     { href: '/dashboard/director/teachers', icon: <User />, label: 'Profesores', tooltip: 'Gestionar Profesores' },
     { href: '/dashboard/director/grades', icon: <GraduationCap />, label: 'Grados', tooltip: 'Gestionar Grados y Cursos' },
     { href: '/dashboard/director/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
-    { href: '/dashboard/director/calendar', icon: <Calendar />, label: 'Calendario Escolar', tooltip: 'Calendario Escolar' },
+    { href: '/dashboard/director/calendar', icon: <Calendar />, label: 'Calendario escolar', tooltip: 'Calendario escolar' },
     { href: '/dashboard/director/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
     { href: '/dashboard/director/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ]
@@ -137,7 +137,7 @@ export default function DirectorLayout({
           <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
             <div className="flex items-center gap-4">
               <SidebarTrigger className="md:hidden" />
-              <h1 className="text-xl font-semibold">Portal del Director</h1>
+              <h1 className="text-xl font-semibold">Portal del director</h1>
             </div>
           </header>
           <main className="flex-1 overflow-auto p-4 sm:p-6">{children}</main>
