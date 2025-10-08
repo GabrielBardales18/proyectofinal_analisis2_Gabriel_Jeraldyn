@@ -16,6 +16,8 @@ export type Student = User & {
     parentName?: string;
     birthCertificate?: string;
     enrollmentYear?: number;
+    gender?: 'masculino' | 'femenino';
+    dateOfBirth?: Date;
 };
 
 export type Teacher = User & {
@@ -132,4 +134,6 @@ export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) 
     const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
     return Math.round(sum / 4) || 0;
 }
+    
+
     

@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useContext, useState, useMemo } from 'react';
+import { useContext, useState, useMemo, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UserPlus, User, FileText, GraduationCap, File, Sheet, Calendar } from 'lucide-react';
+import { UserPlus, User, FileText, GraduationCap, File, Sheet, Calendar, VenetianMask } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -33,6 +33,11 @@ import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { useToast } from '@/hooks/use-toast';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar as CalendarUI } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { format, differenceInYears } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -45,6 +50,16 @@ export default function EnrollPage() {
   const { students, addStudent } = useContext(StudentsContext);
   const { toast } = useToast();
   const [yearFilter, setYearFilter] = useState('2025');
+  const [dateOfBirth, setDateOfBirth] = useState<Date | undefined>();
+  const [age, setAge] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (dateOfBirth) {
+      setAge(differenceInYears(new Date(), dateOfBirth));
+    } else {
+      setAge(null);
+    }
+  }, [dateOfBirth]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -54,15 +69,17 @@ export default function EnrollPage() {
     const parentName = formData.get('parentName') as string;
     const birthCertificate = formData.get('birthCertificate') as string;
     const enrollmentYear = parseInt(formData.get('enrollmentYear') as string, 10);
+    const gender = formData.get('gender') as 'masculino' | 'femenino';
 
-    if (name && grade && parentName && birthCertificate && enrollmentYear) {
+    if (name && grade && parentName && birthCertificate && enrollmentYear && gender && dateOfBirth) {
       try {
-        addStudent({ name, grade, parentName, birthCertificate, enrollmentYear });
+        addStudent({ name, grade, parentName, birthCertificate, enrollmentYear, gender, dateOfBirth });
         toast({
           title: 'Éxito',
           description: 'Alumno inscrito exitosamente! ahora puede ser activado en el portal de administrador.',
         });
         (e.target as HTMLFormElement).reset();
+        setDateOfBirth(undefined);
       } catch (error) {
         toast({
           variant: 'destructive',
@@ -70,6 +87,12 @@ export default function EnrollPage() {
           description: 'No se pudo inscribir al alumno.',
         });
       }
+    } else {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Por favor, complete todos los campos.',
+        });
     }
   };
   
@@ -159,6 +182,56 @@ export default function EnrollPage() {
                   </div>
                 </div>
             </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              <div className="space-y-2">
+                <Label htmlFor="gender">Sexo</Label>
+                <div className="relative">
+                  <VenetianMask className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Select name="gender" required>
+                      <SelectTrigger id="gender" className="pl-10">
+                          <SelectValue placeholder="Seleccione el sexo" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          <SelectItem value="masculino">Masculino</SelectItem>
+                          <SelectItem value="femenino">Femenino</SelectItem>
+                      </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="dateOfBirth">Fecha de nacimiento</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal pl-10",
+                        !dateOfBirth && "text-muted-foreground"
+                      )}
+                    >
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      {dateOfBirth ? format(dateOfBirth, "PPP", { locale: es }) : <span>Seleccione una fecha</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <CalendarUI
+                      mode="single"
+                      selected={dateOfBirth}
+                      onSelect={setDateOfBirth}
+                      initialFocus
+                      locale={es}
+                      captionLayout="dropdown-buttons"
+                      fromYear={1990}
+                      toYear={new Date().getFullYear()}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="age">Edad</Label>
+                <Input id="age" value={age !== null ? `${age} años` : ''} readOnly disabled />
+              </div>
+            </div>
             <div className="space-y-2">
               <Label htmlFor="enrollmentYear">Año de inscripción</Label>
                <div className="relative">
@@ -244,3 +317,5 @@ export default function EnrollPage() {
     </div>
   );
 }
+
+    

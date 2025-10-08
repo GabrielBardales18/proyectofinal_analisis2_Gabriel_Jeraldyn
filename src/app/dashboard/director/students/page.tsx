@@ -46,6 +46,12 @@ import { Badge } from '@/components/ui/badge';
 import { WithId } from '@/firebase';
 import { CoursesContext } from '@/context/CoursesContext';
 import { GradesContext } from '@/context/GradesContext';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar as CalendarUI } from '@/components/ui/calendar';
+import { Calendar } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { format, differenceInYears } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -64,7 +70,7 @@ export default function DirectorStudentsPage() {
     const [courseFilter, setCourseFilter] = useState('all');
     const { toast } = useToast();
 
-    const handleUpdateStudent = (student: WithId<Student>) => {
+    const handleUpdateStudent = (student: Partial<Student> & { id: string }) => {
         try {
             updateStudent(student);
             toast({
@@ -144,7 +150,9 @@ export default function DirectorStudentsPage() {
             Estado: s.status,
             Email: s.email,
             'Padre/Encargado': s.parentName,
-            CUI: s.birthCertificate
+            CUI: s.birthCertificate,
+            'Fecha de Nacimiento': s.dateOfBirth ? format(s.dateOfBirth, 'yyyy-MM-dd') : '',
+            Sexo: s.gender,
         })));
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, 'Estudiantes');
@@ -256,8 +264,23 @@ export default function DirectorStudentsPage() {
   );
 }
 
-function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boolean, onClose: () => void, onSubmit: (student: WithId<Student>) => void, student: WithId<Student> | null }) {
+function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boolean, onClose: () => void, onSubmit: (student: Partial<Student> & { id: string }) => void, student: WithId<Student> | null }) {
     
+    const [dateOfBirth, setDateOfBirth] = useState<Date | undefined>(student?.dateOfBirth);
+    const [age, setAge] = useState<number | null>(null);
+
+    React.useEffect(() => {
+        setDateOfBirth(student?.dateOfBirth);
+    }, [student]);
+
+    React.useEffect(() => {
+      if (dateOfBirth) {
+        setAge(differenceInYears(new Date(), dateOfBirth));
+      } else {
+        setAge(null);
+      }
+    }, [dateOfBirth]);
+
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!student) return;
@@ -267,8 +290,9 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
         const grade = formData.get('grade') as string;
         const parentName = formData.get('parentName') as string;
         const birthCertificate = formData.get('birthCertificate') as string;
+        const gender = formData.get('gender') as 'masculino' | 'femenino';
         
-        onSubmit({ ...student, name, grade, parentName, birthCertificate });
+        onSubmit({ id: student.id, name, grade, parentName, birthCertificate, gender, dateOfBirth });
         onClose();
     }
 
@@ -313,6 +337,51 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
                     <Label htmlFor="birthCertificate">CUI</Label>
                     <Input id="birthCertificate" name="birthCertificate" defaultValue={student?.birthCertificate} />
                 </div>
+                <div className="space-y-2">
+                    <Label htmlFor="gender">Sexo</Label>
+                    <Select name="gender" defaultValue={student?.gender} required>
+                        <SelectTrigger id="gender">
+                            <SelectValue placeholder="Seleccione el sexo" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="masculino">Masculino</SelectItem>
+                            <SelectItem value="femenino">Femenino</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="dateOfBirth">Fecha de nacimiento</Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button
+                            variant={"outline"}
+                            className={cn(
+                                "w-full justify-start text-left font-normal",
+                                !dateOfBirth && "text-muted-foreground"
+                            )}
+                            >
+                            <Calendar className="mr-2 h-4 w-4" />
+                            {dateOfBirth ? format(dateOfBirth, "PPP", { locale: es }) : <span>Seleccione una fecha</span>}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                            <CalendarUI
+                            mode="single"
+                            selected={dateOfBirth}
+                            onSelect={setDateOfBirth}
+                            initialFocus
+                            locale={es}
+                            captionLayout="dropdown-buttons"
+                            fromYear={1990}
+                            toYear={new Date().getFullYear()}
+                            />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="age">Edad</Label>
+                    <Input id="age" value={age !== null ? `${age} años` : ''} readOnly disabled />
+                </div>
             </div>
             <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
@@ -323,3 +392,5 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
     </Dialog>
   )
 }
+
+    

@@ -12,6 +12,7 @@ import {
   getDoc,
   setDoc,
   deleteDoc,
+  Timestamp,
 } from 'firebase/firestore';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
@@ -48,7 +49,10 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
       { enabled: !!user && !isUserLoading }
     );
 
-    const students = studentsData || [];
+    const students: WithId<Student>[] = (studentsData || []).map(student => ({
+        ...student,
+        dateOfBirth: (student.dateOfBirth as any)?.toDate ? (student.dateOfBirth as any).toDate() : student.dateOfBirth,
+    }));
 
     const addStudent = async (newStudentData: NewStudentData) => {
         if (!firestore) {
@@ -68,6 +72,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
             email: email,
             password: 'password123', // Default password
             createdAt: serverTimestamp(),
+            dateOfBirth: newStudentData.dateOfBirth ? Timestamp.fromDate(newStudentData.dateOfBirth) as any : undefined,
         };
 
         try {
@@ -91,7 +96,13 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         try {
             const studentRef = doc(firestore, 'students', updatedStudentData.id);
             const { id, ...dataToUpdate } = updatedStudentData;
-            await updateDoc(studentRef, dataToUpdate);
+
+            const updatePayload: any = { ...dataToUpdate };
+            if (dataToUpdate.dateOfBirth) {
+                updatePayload.dateOfBirth = Timestamp.fromDate(dataToUpdate.dateOfBirth);
+            }
+
+            await updateDoc(studentRef, updatePayload);
         } catch (e) {
             console.error("Error updating student: ", e);
             throw(e)
@@ -118,10 +129,15 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
 
                 const userCredential = await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
                 const authUser = userCredential.user;
+                
+                const finalStudentData: any = { ...studentData, status: 'active', id: authUser.uid };
+                if (finalStudentData.dateOfBirth) {
+                    finalStudentData.dateOfBirth = Timestamp.fromDate(finalStudentData.dateOfBirth);
+                }
 
                 // Create a new document with the Auth UID as the ID
                 const finalStudentRef = doc(firestore, 'students', authUser.uid);
-                await setDoc(finalStudentRef, { ...studentData, status: 'active', id: authUser.uid });
+                await setDoc(finalStudentRef, finalStudentData);
                 
                 // Delete the temporary document that used the CUI as its ID
                 await deleteDoc(tempStudentRef);
@@ -153,3 +169,5 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         </StudentsContext.Provider>
     );
 };
+
+    
