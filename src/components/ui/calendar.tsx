@@ -3,6 +3,7 @@
 
 import * as React from "react"
 import { DayPicker, DropdownProps } from "react-day-picker"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select"
@@ -28,14 +29,16 @@ function Calendar({
         caption_label: "text-sm font-medium",
         caption_dropdowns: "flex justify-center gap-2",
         nav: "space-x-1 flex items-center",
-        nav_button: "hidden",
+        nav_button: "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100",
+        nav_button_previous: "absolute left-1",
+        nav_button_next: "absolute right-1",
         table: "w-full border-collapse space-y-1",
-        head_row: "flex w-full mt-2",
-        head_cell: "text-muted-foreground rounded-md w-full aspect-square font-normal text-[0.8rem]",
+        head_row: "flex",
+        head_cell: "text-muted-foreground rounded-md w-full font-normal text-[0.8rem]",
         row: "flex w-full mt-2",
-        cell: "text-center text-sm p-0 relative focus-within:relative focus-within:z-20",
+        cell: "h-full w-full text-center text-sm p-0 relative focus-within:relative focus-within:z-20",
         day: cn(
-          "h-full w-full p-0 font-normal rounded-full aspect-square aria-selected:opacity-100 hover:bg-accent",
+          "h-full w-full p-0 font-normal aspect-square aria-selected:opacity-100 hover:bg-accent rounded-full",
         ),
         day_range_end: "day-range-end",
         day_selected:
@@ -50,6 +53,8 @@ function Calendar({
         ...classNames,
       }}
       components={{
+        IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
+        IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
         Dropdown: ({ value, onChange, children, ...props }: DropdownProps) => {
           const options = React.Children.toArray(
             children
