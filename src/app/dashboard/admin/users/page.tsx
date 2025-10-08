@@ -213,7 +213,9 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
             role: role || user.role,
         };
 
-        if (password) { // Only add password to object if a new one is provided
+        // ONLY include the password in the update object if a new one was actually typed.
+        // This prevents accidentally overwriting the existing password.
+        if (password) {
             (updatedUser as any).password = password;
         }
         

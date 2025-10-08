@@ -11,12 +11,13 @@ import {
   serverTimestamp,
   getDoc,
   setDoc,
+  deleteDoc,
 } from 'firebase/firestore';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
 import { Student } from '@/lib/mock-data';
 
-type NewStudentData = Omit<Student, 'id' | 'status' | 'email' | 'password'>;
+type NewStudentData = Omit<Student, 'id' | 'status' | 'email' | 'password' | 'role'>;
 interface StudentsContextType {
     students: WithId<Student>[];
     addStudent: (newStudent: NewStudentData) => void;
@@ -65,14 +66,20 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
             role: 'student',
             status: 'inactive',
             email: email,
-            password: 'password123', // Default password - should be handled by Auth creation
+            password: 'password123', // Default password
             createdAt: serverTimestamp(),
         };
 
         try {
-            // We use the CUI as the document ID to prevent duplicates
+            // We use the CUI as the temporary document ID to prevent duplicates
             const studentRef = doc(firestore, 'students', newStudentData.birthCertificate);
-            await setDoc(studentRef, newStudent);
+            const docSnap = await getDoc(studentRef);
+            if(docSnap.exists()) {
+                // If a student with this CUI but inactive exists, just update it.
+                 await updateDoc(studentRef, newStudent);
+            } else {
+                 await setDoc(studentRef, newStudent);
+            }
         } catch (e) {
             console.error("Error adding student: ", e);
             throw(e)
@@ -94,36 +101,38 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     const updateStudentStatus = async (studentId: string, status: 'active' | 'inactive') => {
         if (!firestore || !auth) return;
         
-        const studentRef = doc(firestore, 'students', studentId);
+        // The studentId here is likely the CUI, which is the temporary ID
+        const tempStudentRef = doc(firestore, 'students', studentId);
 
         if (status === 'active') {
              try {
-                const studentDoc = await getDoc(studentRef);
-                if (studentDoc.exists()) {
-                    const studentData = studentDoc.data() as Student;
-                    if (!studentData.email || !studentData.password) {
-                        throw new Error("El estudiante no tiene un correo electrónico o contraseña definidos.");
-                    }
-                    // Create user in Firebase Auth only if they don't exist
-                    const userCredential = await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
-                    const authUser = userCredential.user;
-
-                    // Update the student document in Firestore with the new UID from Auth and set status to active
-                    // This creates a new document with the UID as ID, and we can remove the old one.
-                    const newStudentRef = doc(firestore, 'students', authUser.uid);
-                    await setDoc(newStudentRef, { ...studentData, status: 'active', id: authUser.uid });
-                    
-                    // We might want to delete the old document that used CUI as ID, but for now we'll leave it to avoid data loss.
-                    // Or ideally, update the ID, but Firestore doesn't allow that.
-                    // The best approach is to create with CUI, then on activation, create new doc with UID and delete old one.
-                    // For now, we will just update the status on the existing document.
-                    await updateDoc(studentRef, { status: 'active' });
-
+                const studentDoc = await getDoc(tempStudentRef);
+                if (!studentDoc.exists()) {
+                    throw new Error("No se encontró al estudiante para activar.");
                 }
+
+                const studentData = studentDoc.data() as Student;
+                if (!studentData.email || !studentData.password) {
+                    throw new Error("El estudiante no tiene un correo electrónico o contraseña definidos.");
+                }
+
+                const userCredential = await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
+                const authUser = userCredential.user;
+
+                // Create a new document with the Auth UID as the ID
+                const finalStudentRef = doc(firestore, 'students', authUser.uid);
+                await setDoc(finalStudentRef, { ...studentData, status: 'active', id: authUser.uid });
+                
+                // Delete the temporary document that used the CUI as its ID
+                await deleteDoc(tempStudentRef);
+
              } catch (error: any) {
                 if (error.code === 'auth/email-already-in-use') {
-                    // If user already exists in Auth, just activate them in Firestore
-                    await updateDoc(studentRef, { status: 'active' });
+                    // This case is complex. It means an auth account exists but the Firestore doc might be the temporary one.
+                    // A robust solution would involve finding the user by email and linking, but for now we'll just update the status
+                    // on the existing doc, assuming it might get fixed on a later attempt.
+                    console.warn("User already exists in Auth. Trying to activate in Firestore anyway.");
+                    await updateDoc(tempStudentRef, { status: 'active' });
                 } else {
                     console.error("Error creating student in auth:", error);
                     throw error;
@@ -132,7 +141,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         } else {
             // For deactivation, we just update the Firestore status. 
             // The user remains in Firebase Auth but can be disabled there if needed.
-            await updateDoc(studentRef, { status: 'inactive' });
+            await updateDoc(tempStudentRef, { status: 'inactive' });
         }
     }
 

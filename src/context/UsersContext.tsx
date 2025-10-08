@@ -62,7 +62,9 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
 
         const { password, ...userDataForFirestore } = userData;
         
+        // Ensure the ID from Auth is used as the document ID in Firestore
         await setDoc(doc(firestore, 'users', authUser.uid), {
+          id: authUser.uid,
           ...userDataForFirestore,
           status: 'active',
           createdAt: serverTimestamp(),
@@ -81,7 +83,6 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
         const { id, password, ...dataToUpdate } = updatedUserData;
         
         // We don't update the password here. That should be a separate "change password" function in a user profile page.
-        // If we did, we'd need to re-authenticate the user or use the Admin SDK.
         // For editing from the admin panel, we just update Firestore data.
         await updateDoc(userRef, dataToUpdate);
 
