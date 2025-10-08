@@ -14,45 +14,53 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { mockCourses, teacherGradeAssignments, gradeCourseAssignments, mockUsers } from '@/lib/mock-data';
+import { gradeCourseAssignments, teacherGradeAssignments } from '@/lib/mock-data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-
-const currentTeacherId = 'T1';
+import { useUser } from '@/firebase';
+import { UsersContext } from '@/context/UsersContext';
+import { CoursesContext } from '@/context/CoursesContext';
 
 export default function NotificationsPage() {
     const { notifications, addNotification } = useContext(NotificationsContext);
+    const { users } = useContext(UsersContext);
+    const { courses } = useContext(CoursesContext);
+    const { user } = useUser();
+    
     const [courseId, setCourseId] = useState('');
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const { toast } = useToast();
 
     const teacherCourses = useMemo(() => {
-        const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
+        if (!user) return [];
+        // This is still using mock data for assignments. In a real app, this should come from Firestore.
+        const assignedGrades = teacherGradeAssignments[user.uid] || [];
         const courseIds = new Set<string>();
         assignedGrades.forEach(grade => {
             const coursesForGrade = gradeCourseAssignments[grade] || [];
             coursesForGrade.forEach(courseId => courseIds.add(courseId));
         });
-        return mockCourses.filter(course => courseIds.has(course.id));
-    }, []);
+        return courses.filter(course => courseIds.has(course.id));
+    }, [user, courses]);
 
     const relevantNotifications = useMemo(() => {
+      if (!user) return [];
       const teacherCourseIds = teacherCourses.map(c => c.id);
       return notifications.filter(n => 
         n.recipient.type === 'all' || 
-        (n.recipient.type === 'teacher' && n.recipient.id === currentTeacherId) ||
+        (n.recipient.type === 'teacher' && n.recipient.id === user.uid) ||
         (n.recipient.type === 'course' && teacherCourseIds.includes(n.recipient.id))
       );
-    }, [notifications, teacherCourses]);
+    }, [notifications, teacherCourses, user]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!title || !description || !courseId) {
+        if (!title || !description || !courseId || !user) {
             toast({
                 variant: 'destructive',
                 title: 'Error',
@@ -65,9 +73,9 @@ export default function NotificationsPage() {
             addNotification({
                 title,
                 description,
-                senderId: currentTeacherId,
+                senderId: user.uid,
                 recipient: { type: 'course', id: courseId },
-                date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
+                date: new Date().toISOString(),
             });
 
             setTitle('');
@@ -87,7 +95,7 @@ export default function NotificationsPage() {
     };
     
     const getSenderRole = (senderId: string) => {
-        const user = mockUsers.find(u => u.id === senderId);
+        const user = users.find(u => u.id === senderId);
         return user?.role;
     }
 
@@ -118,7 +126,7 @@ export default function NotificationsPage() {
                     {notification.description}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {notification.date}
+                    {`enviado ${format(new Date(notification.date), "PPP 'a las' p", { locale: es })}`}
                   </p>
                 </div>
               </li>
@@ -174,3 +182,5 @@ export default function NotificationsPage() {
     </div>
   );
 }
+
+    

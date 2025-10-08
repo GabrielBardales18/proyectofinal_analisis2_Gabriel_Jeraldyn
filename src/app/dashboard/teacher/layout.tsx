@@ -41,9 +41,9 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { NotificationsContext } from '@/context/NotificationsContext';
-import { mockCourses, teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
-
-const currentTeacherId = 'T1';
+import { teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
+import { useUser } from '@/firebase';
+import { CoursesContext } from '@/context/CoursesContext';
 
 export default function TeacherLayout({
   children,
@@ -52,34 +52,39 @@ export default function TeacherLayout({
 }) {
   const pathname = usePathname();
   const { notifications } = useContext(NotificationsContext);
+  const { courses } = useContext(CoursesContext);
+  const { user } = useUser();
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
   
   const teacherCourses = useMemo(() => {
-    const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
+    if (!user) return [];
+    // In a real app, teacher assignments would come from Firestore
+    const assignedGrades = teacherGradeAssignments[user.uid] || [];
     const courseIds = new Set<string>();
     assignedGrades.forEach(grade => {
         const coursesForGrade = gradeCourseAssignments[grade] || [];
         coursesForGrade.forEach(courseId => courseIds.add(courseId));
     });
-    return mockCourses.filter(course => courseIds.has(course.id));
-  }, []);
+    return courses.filter(course => courseIds.has(course.id));
+  }, [user, courses]);
 
   const relevantNotifications = useMemo(() => {
+    if (!user) return [];
     const teacherCourseIds = teacherCourses.map(c => c.id);
     return notifications.filter(n => 
         n.recipient.type === 'all' || 
-        (n.recipient.type === 'teacher' && n.recipient.id === currentTeacherId) ||
+        (n.recipient.type === 'teacher' && n.recipient.id === user.uid) ||
         (n.recipient.type === 'course' && teacherCourseIds.includes(n.recipient.id))
     );
-}, [notifications, teacherCourses]);
+}, [notifications, teacherCourses, user]);
 
 
   useEffect(() => {
     // A more realistic approach would check for unread notifications
-    if (notifications.length > 0) {
+    if (relevantNotifications.length > 0) {
       setHasNewNotifications(true);
     }
-  }, [notifications]);
+  }, [relevantNotifications]);
   
   const menuItems = [
     { href: '/dashboard/teacher', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
@@ -118,12 +123,12 @@ export default function TeacherLayout({
               <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                       <Avatar className="h-9 w-9">
-                          <AvatarImage src="https://placehold.co/100x100.png" alt="Usuario" data-ai-hint="user avatar" />
-                          <AvatarFallback>P</AvatarFallback>
+                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt="Usuario" data-ai-hint="user avatar" />
+                          <AvatarFallback>{user?.displayName?.charAt(0) || 'P'}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start text-left">
-                          <p className="font-medium">Profesor</p>
-                          <p className="text-xs text-muted-foreground">profesor@email.com</p>
+                          <p className="font-medium">{user?.displayName || 'Profesor'}</p>
+                          <p className="text-xs text-muted-foreground">{user?.email || 'profesor@email.com'}</p>
                       </div>
                       <ChevronDown className="ml-auto h-4 w-4" />
                   </Button>
@@ -170,3 +175,5 @@ export default function TeacherLayout({
       </SidebarProvider>
   );
 }
+
+    

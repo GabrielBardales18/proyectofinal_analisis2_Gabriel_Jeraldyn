@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import { Bell } from 'lucide-react';
 import {
   Card,
@@ -11,23 +11,29 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { NotificationsContext } from '@/context/NotificationsContext';
-import { mockGrades, mockStudents } from '@/lib/mock-data';
-
-const currentStudentId = '1';
+import { GradesContext } from '@/context/GradesContext';
+import { useUser } from '@/firebase';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 export default function StudentNotificationsPage() {
   const { notifications } = useContext(NotificationsContext);
-  const student = mockStudents.find(s => s.id === currentStudentId);
+  const { grades } = useContext(GradesContext);
+  const { user } = useUser();
 
   // Filter notifications: show 'all' notifications and those for courses the student is in.
-  const relevantNotifications = notifications.filter(n => {
-      if (n.recipient.type === 'all') return true;
-      if (n.recipient.type === 'course') {
-        const studentCourses = mockGrades.filter(g => g.studentId === currentStudentId).map(g => g.courseId);
-        return studentCourses.includes(n.recipient.id);
-      }
-      return false;
-  });
+  const relevantNotifications = useMemo(() => {
+    if (!user) return [];
+    
+    return notifications.filter(n => {
+        if (n.recipient.type === 'all') return true;
+        if (n.recipient.type === 'course') {
+          const studentCourses = grades.filter(g => g.studentId === user.uid).map(g => g.courseId);
+          return studentCourses.includes(n.recipient.id);
+        }
+        return false;
+    });
+  }, [notifications, grades, user]);
 
 
   return (
@@ -52,7 +58,7 @@ export default function StudentNotificationsPage() {
                     {notification.description}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {notification.date}
+                    {`enviado ${format(new Date(notification.date), "PPP 'a las' p", { locale: es })}`}
                   </p>
                 </div>
               </li>

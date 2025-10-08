@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { mockStudents, mockCourses, getAverage, mockNotifications } from '@/lib/mock-data';
+import { getAverage } from '@/lib/mock-data';
 import {
   ChartContainer,
   ChartTooltip,
@@ -27,6 +27,9 @@ import {
 } from '@/components/ui/table';
 import { useContext, useMemo } from 'react';
 import { GradesContext } from '@/context/GradesContext';
+import { StudentsContext } from '@/context/StudentsContext';
+import { CoursesContext } from '@/context/CoursesContext';
+import { NotificationsContext } from '@/context/NotificationsContext';
 
 const chartConfig = {
   average: {
@@ -45,11 +48,14 @@ const chartConfig = {
 export default function DirectorPage() {
 
     const { grades } = useContext(GradesContext);
+    const { students } = useContext(StudentsContext);
+    const { courses } = useContext(CoursesContext);
+    const { notifications } = useContext(NotificationsContext);
 
-    const totalStudents = mockStudents.length;
-    const totalCourses = mockCourses.length;
+    const totalStudents = students.length;
+    const totalCourses = courses.length;
 
-    const studentsByGrade: {[key: string]: number} = mockStudents.reduce((acc, student) => {
+    const studentsByGrade: {[key: string]: number} = students.reduce((acc, student) => {
         acc[student.grade] = (acc[student.grade] || 0) + 1;
         return acc;
     }, {} as {[key: string]: number});
@@ -59,7 +65,7 @@ export default function DirectorPage() {
         value: studentsByGrade[grade]
     }));
     
-    const gradeAverages = useMemo(() => mockCourses.map(course => {
+    const gradeAverages = useMemo(() => courses.map(course => {
         const gradesForCourse = grades.filter(g => g.courseId === course.id);
         if (gradesForCourse.length === 0) return { name: course.name, average: 0 };
         
@@ -68,12 +74,12 @@ export default function DirectorPage() {
             name: course.name,
             average: Math.round(totalAverage / gradesForCourse.length),
         }
-    }), [grades]);
+    }), [grades, courses]);
 
-    const studentsPerCourse = useMemo(() => mockCourses.map(course => {
+    const studentsPerCourse = useMemo(() => courses.map(course => {
         const studentCount = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId)).size;
         return { name: course.name, studentCount };
-    }), [grades]);
+    }), [grades, courses]);
 
     const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
@@ -128,7 +134,7 @@ export default function DirectorPage() {
             <Bell className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockNotifications.length}</div>
+            <div className="text-2xl font-bold">{notifications.length}</div>
             <p className="text-xs text-muted-foreground mb-2">Enviadas este año académico</p>
             <Table>
                 <TableHeader>
@@ -137,7 +143,7 @@ export default function DirectorPage() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {mockNotifications.slice(0,3).map(notification => (
+                    {notifications.slice(0,3).map(notification => (
                         <TableRow key={notification.id}>
                             <TableCell className="py-1 truncate">{notification.title}</TableCell>
                         </TableRow>
@@ -195,3 +201,5 @@ export default function DirectorPage() {
     </div>
   );
 }
+
+    

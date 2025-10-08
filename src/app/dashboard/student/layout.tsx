@@ -40,9 +40,8 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { NotificationsContext } from '@/context/NotificationsContext';
-import { mockStudents } from '@/lib/mock-data';
-
-const currentStudentId = '1'; // Ana Martinez
+import { useUser } from '@/firebase';
+import { StudentsContext } from '@/context/StudentsContext';
 
 export default function StudentLayout({
   children,
@@ -51,8 +50,11 @@ export default function StudentLayout({
 }) {
   const pathname = usePathname();
   const { notifications } = useContext(NotificationsContext);
+  const { students } = useContext(StudentsContext);
+  const { user } = useUser();
+
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
-  const student = mockStudents.find(s => s.id === currentStudentId);
+  const student = students.find(s => s.id === user?.uid);
 
   useEffect(() => {
     // A more realistic approach would check for unread notifications
@@ -96,7 +98,7 @@ export default function StudentLayout({
               <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-auto w-full justify-start gap-3 p-2">
                        <Avatar className="h-9 w-9">
-                          <AvatarImage src="https://placehold.co/100x100.png" alt="Usuario" data-ai-hint="user avatar" />
+                          <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt="Usuario" data-ai-hint="user avatar" />
                           <AvatarFallback>{student?.name.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start text-left">

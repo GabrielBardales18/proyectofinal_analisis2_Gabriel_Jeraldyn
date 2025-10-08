@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useContext, useState } from 'react';
+import { useContext, useState, useMemo } from 'react';
 import { Bell } from 'lucide-react';
 import {
   Card,
@@ -14,27 +14,32 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { mockCourses, mockTeachers } from '@/lib/mock-data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
-
-const currentDirectorId = 'D1';
+import { UsersContext } from '@/context/UsersContext';
+import { CoursesContext } from '@/context/CoursesContext';
+import { useUser } from '@/firebase';
 
 export default function DirectorNotificationsPage() {
   const { notifications, addNotification } = useContext(NotificationsContext);
+  const { users } = useContext(UsersContext);
+  const { courses } = useContext(CoursesContext);
+  const { user } = useUser();
   const [recipientType, setRecipientType] = useState<'all' | 'course' | 'teacher'>('all');
   const [recipientId, setRecipientId] = useState('all');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const { toast } = useToast();
 
+  const mockTeachers = useMemo(() => users.filter(u => u.role === 'teacher'), [users]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !description || !recipientId) {
+    if (!title || !description || !recipientId || !user) {
       toast({
         variant: 'destructive',
         title: 'Error',
@@ -47,12 +52,12 @@ export default function DirectorNotificationsPage() {
       addNotification({
         title,
         description,
-        senderId: currentDirectorId,
+        senderId: user.uid,
         recipient: {
           type: recipientType,
           id: recipientId,
         },
-        date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
+        date: new Date().toISOString(),
       });
 
       setTitle('');
@@ -99,7 +104,7 @@ export default function DirectorNotificationsPage() {
                     {notification.description}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {notification.date}
+                    {`enviado ${format(new Date(notification.date), "PPP 'a las' p", { locale: es })}`}
                   </p>
                 </div>
               </li>
@@ -143,7 +148,7 @@ export default function DirectorNotificationsPage() {
                         <SelectValue placeholder="Seleccione un curso" />
                     </SelectTrigger>
                     <SelectContent>
-                        {mockCourses.map(course => (
+                        {courses.map(course => (
                             <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
                         ))}
                     </SelectContent>
@@ -192,3 +197,5 @@ export default function DirectorNotificationsPage() {
     </div>
   );
 }
+
+    

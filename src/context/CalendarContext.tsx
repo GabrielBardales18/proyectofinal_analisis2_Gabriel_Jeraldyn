@@ -1,17 +1,37 @@
 
 'use client';
 
-import React, { createContext, useState, ReactNode, useContext } from 'react';
-import { mockCalendarEvents, CalendarEvent } from '@/lib/mock-data';
+import React, { createContext, ReactNode, useContext } from 'react';
+import {
+  collection,
+  doc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  Timestamp,
+} from 'firebase/firestore';
+import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { CalendarEvent } from '@/lib/mock-data';
 import { NotificationsContext } from './NotificationsContext';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 
+// We need to adjust the CalendarEvent type for Firestore, which uses Timestamp
+type FirestoreCalendarEvent = Omit<CalendarEvent, 'id' | 'date'> & {
+  date: Timestamp;
+};
+
+// The type we'll use in the UI, converting Timestamp back to Date
+type UICalendarEvent = CalendarEvent;
+
+
 interface CalendarContextType {
-    events: CalendarEvent[];
+    events: WithId<UICalendarEvent>[];
     addEvent: (newEvent: Omit<CalendarEvent, 'id'>, senderId: string) => void;
-    updateEvent: (updatedEvent: CalendarEvent) => void;
+    updateEvent: (updatedEvent: WithId<CalendarEvent>) => void;
     deleteEvent: (eventId: string) => void;
+    loading: boolean;
+    error: Error | null;
 }
 
 export const CalendarContext = createContext<CalendarContextType>({
@@ -19,43 +39,83 @@ export const CalendarContext = createContext<CalendarContextType>({
     addEvent: () => {},
     updateEvent: () => {},
     deleteEvent: () => {},
+    loading: true,
+    error: null,
 });
 
 export const CalendarProvider = ({ children }: { children: ReactNode }) => {
-    const [events, setEvents] = useState<CalendarEvent[]>(mockCalendarEvents);
+    const firestore = useFirestore();
     const { addNotification } = useContext(NotificationsContext);
+    
+    const eventsCollection = useMemoFirebase(() => collection(firestore, 'events'), [firestore]);
+    
+    // Fetch data from Firestore. It will be of type FirestoreCalendarEvent
+    const { data: firestoreEvents, isLoading: loading, error } = useCollection<FirestoreCalendarEvent>(eventsCollection);
 
-    const addEvent = (newEventData: Omit<CalendarEvent, 'id'>, senderId: string) => {
-        const newEvent: CalendarEvent = {
-            ...newEventData,
-            id: `E${Date.now()}`,
+    // Convert Firestore Timestamps to JS Date objects for the UI
+    const events: WithId<UICalendarEvent>[] = (firestoreEvents || []).map(event => ({
+      ...event,
+      date: event.date.toDate(),
+    })).sort((a,b) => a.date.getTime() - b.date.getTime());
+
+
+    const addEvent = async (newEventData: Omit<CalendarEvent, 'id'>, senderId: string) => {
+        if (!firestore) return;
+        const { date, ...restOfData } = newEventData;
+        const newEventForFirestore: Omit<FirestoreCalendarEvent, 'id'> = {
+            ...restOfData,
+            date: Timestamp.fromDate(date),
         };
-        setEvents(prev => [...prev, newEvent].sort((a, b) => a.date.getTime() - b.date.getTime()));
+        
+        try {
+            const docRef = await addDoc(collection(firestore, 'events'), newEventForFirestore);
+            
+            // Automatically create a notification
+            addNotification({
+                title: `Nuevo Evento: ${newEventData.title}`,
+                description: `Se ha agregado un nuevo evento para el ${format(newEventData.date, "PPP", { locale: es })}.`,
+                senderId: senderId,
+                recipient: {
+                    type: 'all',
+                    id: 'all',
+                },
+                date: new Date().toISOString(),
+            });
 
-        // Automatically create a notification
-        addNotification({
-            title: `Nuevo Evento: ${newEvent.title}`,
-            description: `Se ha agregado un nuevo evento para el ${format(newEvent.date, "PPP", { locale: es })}.`,
-            senderId: senderId,
-            recipient: {
-                type: 'all',
-                id: 'all',
-            },
-            date: `enviado ${format(new Date(), "PPP 'a las' p", { locale: es })}`,
-        });
+        } catch (e) {
+            console.error("Error adding event: ", e);
+        }
     };
 
-    const updateEvent = (updatedEvent: CalendarEvent) => {
-        setEvents(prev => prev.map(e => (e.id === updatedEvent.id ? updatedEvent : e)).sort((a, b) => a.date.getTime() - b.date.getTime()));
-    }
+    const updateEvent = async (updatedEvent: WithId<CalendarEvent>) => {
+        if (!firestore) return;
+        const { id, date, ...restOfData } = updatedEvent;
+        const eventRef = doc(firestore, 'events', id);
+        try {
+            await updateDoc(eventRef, {
+                ...restOfData,
+                date: Timestamp.fromDate(date),
+            });
+        } catch(e) {
+            console.error("Error updating event: ", e);
+        }
+    };
 
-    const deleteEvent = (eventId: string) => {
-        setEvents(prev => prev.filter(e => e.id !== eventId));
-    }
+    const deleteEvent = async (eventId: string) => {
+        if (!firestore) return;
+        const eventRef = doc(firestore, 'events', eventId);
+        try {
+            await deleteDoc(eventRef);
+        } catch (e) {
+            console.error("Error deleting event: ", e);
+        }
+    };
 
     return (
-        <CalendarContext.Provider value={{ events, addEvent, updateEvent, deleteEvent }}>
+        <CalendarContext.Provider value={{ events, addEvent, updateEvent, deleteEvent, loading, error }}>
             {children}
         </CalendarContext.Provider>
     );
 };
+
+    

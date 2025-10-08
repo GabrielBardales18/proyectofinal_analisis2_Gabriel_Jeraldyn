@@ -32,6 +32,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { CalendarContext } from "@/context/CalendarContext";
 import { useToast } from "@/hooks/use-toast";
+import { useUser, WithId } from "@/firebase";
 
 const categoryIcons = {
   reunion: <Briefcase className="h-5 w-5" />,
@@ -47,18 +48,19 @@ const categoryColors = {
   actividad: 'bg-yellow-100 text-yellow-800',
 };
 
-const currentTeacherId = 'T1';
 
 export default function TeacherCalendarPage() {
   const { events, addEvent, updateEvent, deleteEvent } = useContext(CalendarContext);
+  const { user } = useUser();
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+  const [editingEvent, setEditingEvent] = useState<WithId<CalendarEvent> | null>(null);
   const { toast } = useToast();
 
   const handleAddEvent = (event: Omit<CalendarEvent, 'id'>) => {
+    if (!user) return;
      try {
-      addEvent(event, currentTeacherId);
+      addEvent(event, user.uid);
       setIsFormOpen(false);
       toast({
         title: 'Éxito',
@@ -73,7 +75,7 @@ export default function TeacherCalendarPage() {
     }
   };
 
-  const handleUpdateEvent = (updatedEvent: CalendarEvent) => {
+  const handleUpdateEvent = (updatedEvent: WithId<CalendarEvent>) => {
     try {
       updateEvent(updatedEvent);
       setIsFormOpen(false);
@@ -109,7 +111,7 @@ export default function TeacherCalendarPage() {
     }
   };
 
-  const openEditForm = (event: CalendarEvent) => {
+  const openEditForm = (event: WithId<CalendarEvent>) => {
     setEditingEvent(event);
     setIsFormOpen(true);
   }
@@ -202,7 +204,7 @@ export default function TeacherCalendarPage() {
 }
 
 
-function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean, onClose: () => void, onSubmit: (event: any) => void, event: CalendarEvent | null }) {
+function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean, onClose: () => void, onSubmit: (event: any) => void, event: WithId<CalendarEvent> | null }) {
     const [date, setDate] = useState<Date | undefined>(event?.date);
     const { toast } = useToast();
 
@@ -225,7 +227,7 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
         const eventData = { title, description, category, date };
 
         if (event) {
-            onSubmit({ ...event, ...eventData });
+            onSubmit({ id: event.id, ...eventData });
         } else {
             onSubmit(eventData);
         }
@@ -308,3 +310,5 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
         </Dialog>
     );
 }
+
+    

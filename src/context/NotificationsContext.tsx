@@ -1,34 +1,55 @@
 
 'use client';
 
-import React, { createContext, useState, ReactNode } from 'react';
-import { mockNotifications, Notification } from '@/lib/mock-data';
+import React, { createContext, ReactNode } from 'react';
+import {
+  collection,
+  addDoc,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { Notification } from '@/lib/mock-data';
 
 interface NotificationsContextType {
-    notifications: Notification[];
+    notifications: WithId<Notification>[];
     addNotification: (newNotification: Omit<Notification, 'id'>) => void;
+    loading: boolean;
+    error: Error | null;
 }
 
 export const NotificationsContext = createContext<NotificationsContextType>({
     notifications: [],
     addNotification: () => {},
+    loading: true,
+    error: null,
 });
 
 export const NotificationsProvider = ({ children }: { children: ReactNode }) => {
-    const [notifications, setNotifications] = useState<Notification[]>(mockNotifications);
+    const firestore = useFirestore();
+    
+    const notificationsCollection = useMemoFirebase(() => collection(firestore, 'notifications'), [firestore]);
+    const { data: notificationsData, isLoading: loading, error } = useCollection<Notification>(notificationsCollection);
 
-    const addNotification = (newNotificationData: Omit<Notification, 'id'>) => {
-        const newNotification: Notification = {
-            ...newNotificationData,
-            id: `N${Date.now()}`,
-        };
-        // Add to the beginning of the list
-        setNotifications(prev => [newNotification, ...prev]);
+    // Sort notifications by date, newest first
+    const notifications = (notificationsData || []).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    const addNotification = async (newNotificationData: Omit<Notification, 'id'>) => {
+      if (!firestore) return;
+      try {
+        await addDoc(collection(firestore, 'notifications'), {
+          ...newNotificationData,
+          createdAt: serverTimestamp(), // Add a server timestamp for ordering
+        });
+      } catch (e) {
+        console.error("Error adding notification: ", e);
+      }
     };
 
     return (
-        <NotificationsContext.Provider value={{ notifications, addNotification }}>
+        <NotificationsContext.Provider value={{ notifications, addNotification, loading, error }}>
             {children}
         </NotificationsContext.Provider>
     );
 };
+
+    

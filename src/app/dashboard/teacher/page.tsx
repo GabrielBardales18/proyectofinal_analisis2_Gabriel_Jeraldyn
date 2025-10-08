@@ -19,11 +19,14 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getAverage, mockCourses, mockStudents, teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
+import { getAverage, teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { useMemo, useContext } from 'react';
 import { GradesContext } from '@/context/GradesContext';
+import { StudentsContext } from '@/context/StudentsContext';
+import { CoursesContext } from '@/context/CoursesContext';
+import { useUser } from '@/firebase';
 
 
 const chartConfig = {
@@ -47,38 +50,41 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-const currentTeacherId = 'T1';
-
-
 export default function TeacherDashboard() {
   const { grades } = useContext(GradesContext);
+  const { students } = useContext(StudentsContext);
+  const { courses } = useContext(CoursesContext);
+  const { user } = useUser();
   
   const teacherCourses = useMemo(() => {
-    const assignedGrades = teacherGradeAssignments[currentTeacherId] || [];
+    if (!user) return [];
+    // This part still uses mock data for assignments.
+    // In a real app, this should be fetched from Firestore, e.g., a 'teachers' collection.
+    const assignedGrades = teacherGradeAssignments[user.uid] || [];
     const courseIds = new Set<string>();
     assignedGrades.forEach(grade => {
         const coursesForGrade = gradeCourseAssignments[grade] || [];
         coursesForGrade.forEach(courseId => courseIds.add(courseId));
     });
-    return mockCourses.filter(course => courseIds.has(course.id));
-  }, []);
+    return courses.filter(course => courseIds.has(course.id));
+  }, [user, courses]);
   
   const teacherCourseIds = useMemo(() => teacherCourses.map(c => c.id), [teacherCourses]);
 
   const combinedData = useMemo(() => grades
     .filter(grade => teacherCourseIds.includes(grade.courseId))
     .map((grade) => {
-        const student = mockStudents.find((s) => s.id === grade.studentId);
-        const course = mockCourses.find((c) => c.id === grade.courseId);
+        const student = students.find((s) => s.id === grade.studentId);
+        const course = courses.find((c) => c.id === grade.courseId);
         const average = getAverage(grade);
         
         return { ...grade, studentName: student?.name, courseName: course?.name, average };
-  }), [grades, teacherCourseIds]);
+  }), [grades, teacherCourseIds, students, courses]);
 
   const studentsInTeacherCourses = useMemo(() => {
     const studentIds = new Set(grades.filter(g => teacherCourseIds.includes(g.courseId)).map(g => g.studentId));
-    return mockStudents.filter(s => studentIds.has(s.id));
-  }, [grades, teacherCourseIds])
+    return students.filter(s => studentIds.has(s.id));
+  }, [grades, teacherCourseIds, students])
 
   const totalStudents = studentsInTeacherCourses.length;
 
@@ -202,3 +208,5 @@ export default function TeacherDashboard() {
     </div>
   );
 }
+
+    
