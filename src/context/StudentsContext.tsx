@@ -2,15 +2,25 @@
 
 'use client'
 
-import React, { createContext, useState, ReactNode } from 'react';
-import { mockStudents, Student } from '@/lib/mock-data';
+import React, { createContext, ReactNode } from 'react';
+import {
+  collection,
+  doc,
+  addDoc,
+  updateDoc,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { Student } from '@/lib/mock-data';
 
 type NewStudentData = Omit<Student, 'id' | 'status' | 'email' | 'password'>;
 interface StudentsContextType {
-    students: Student[];
+    students: WithId<Student>[];
     addStudent: (newStudent: NewStudentData) => void;
     updateStudent: (updatedStudent: Partial<Student> & { id: string }) => void;
     updateStudentStatus: (studentId: string, status: 'active' | 'inactive') => void;
+    loading: boolean;
+    error: Error | null;
 }
 
 export const StudentsContext = createContext<StudentsContextType>({
@@ -18,51 +28,63 @@ export const StudentsContext = createContext<StudentsContextType>({
     addStudent: () => {},
     updateStudent: () => {},
     updateStudentStatus: () => {},
+    loading: true,
+    error: null,
 });
 
 export const StudentsProvider = ({ children }: { children: ReactNode }) => {
-    const [students, setStudents] = useState<Student[]>(mockStudents);
-
-    const addStudent = (newStudentData: NewStudentData) => {
-        setStudents(prev => {
-            if (!newStudentData.birthCertificate) {
-                throw new Error("El CUI es obligatorio para crear un nuevo estudiante.");
-            }
-            const timestamp = Date.now();
-            const nameParts = newStudentData.name.toLowerCase().split(' ').filter(Boolean);
-            const email = `${nameParts[0] || 'student'}.${nameParts[1] ? nameParts[1].charAt(0) : ''}${timestamp.toString().slice(-4)}@email.com`;
-            
-            const newStudent: Student = {
-                ...newStudentData,
-                id: newStudentData.birthCertificate, // Usar CUI como ID
-                status: 'inactive',
-                email: email,
-                password: 'password123', // Default password
-            };
-            return [...prev, newStudent];
-        });
-    };
-
-    const updateStudent = (updatedStudentData: Partial<Student> & { id: string }) => {
-        setStudents(prev => 
-            prev.map(s => (s.id === updatedStudentData.id ? { ...s, ...updatedStudentData } : s))
-        );
-    };
-
-    const updateStudentStatus = (studentId: string, status: 'active' | 'inactive') => {
-        setStudents(prev => 
-            prev.map(s => (s.id === studentId ? { ...s, status } : s))
-        );
-    }
+    const firestore = useFirestore();
     
+    const studentsCollection = useMemoFirebase(() => collection(firestore, 'students'), [firestore]);
+    const { data: studentsData, isLoading: loading, error } = useCollection<Student>(studentsCollection);
+
+    const students = studentsData || [];
+
+    const addStudent = async (newStudentData: NewStudentData) => {
+        if (!newStudentData.birthCertificate) {
+            throw new Error("El CUI es obligatorio para crear un nuevo estudiante.");
+        }
+        const timestamp = Date.now();
+        const nameParts = newStudentData.name.toLowerCase().split(' ').filter(Boolean);
+        const email = `${nameParts[0] || 'student'}.${nameParts[1] ? nameParts[1].charAt(0) : ''}${timestamp.toString().slice(-4)}@email.com`;
+        
+        const newStudent: Omit<Student, 'id'> = {
+            ...newStudentData,
+            status: 'inactive',
+            email: email,
+            password: 'password123', // Default password - should be handled by Auth creation
+            createdAt: serverTimestamp(),
+        };
+
+        try {
+            await addDoc(studentsCollection, newStudent);
+        } catch (e) {
+            console.error("Error adding student: ", e);
+        }
+    };
+
+    const updateStudent = async (updatedStudentData: Partial<Student> & { id: string }) => {
+        try {
+            const studentRef = doc(firestore, 'students', updatedStudentData.id);
+            const { id, ...dataToUpdate } = updatedStudentData;
+            await updateDoc(studentRef, dataToUpdate);
+        } catch (e) {
+            console.error("Error updating student: ", e);
+        }
+    };
+
+    const updateStudentStatus = async (studentId: string, status: 'active' | 'inactive') => {
+        try {
+            const studentRef = doc(firestore, 'students', studentId);
+            await updateDoc(studentRef, { status });
+        } catch (e) {
+            console.error("Error updating student status: ", e);
+        }
+    }
 
     return (
-        <StudentsContext.Provider value={{ students, addStudent, updateStudent, updateStudentStatus }}>
+        <StudentsContext.Provider value={{ students, addStudent, updateStudent, updateStudentStatus, loading, error }}>
             {children}
         </StudentsContext.Provider>
     );
 };
-
-    
-
-    

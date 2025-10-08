@@ -213,6 +213,18 @@
     ]
   },
   "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Stores user profiles, including admins, directors, and teachers."
+    },
+    "/students/{studentId}": {
+      "schema": {
+        "$ref": "#/entities/Student"
+      },
+      "description": "Stores profiles for all enrolled students."
+    },
     "structure": [
       {
         "path": "/users/{userId}",

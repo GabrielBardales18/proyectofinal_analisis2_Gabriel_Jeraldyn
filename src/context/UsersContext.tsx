@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { createContext, ReactNode } from 'react';
@@ -39,8 +40,9 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
     const users = usersData || [];
 
     const addUser = async (userData: Omit<User, 'id' | 'status'>) => {
+      if (!firestore) return;
       try {
-        await addDoc(usersCollection, {
+        await addDoc(collection(firestore, 'users'), {
           ...userData,
           status: 'active',
           createdAt: serverTimestamp(),
@@ -51,15 +53,18 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const updateUser = async (updatedUserData: Partial<User> & { id: string }) => {
+       if (!firestore) return;
        try {
         const userRef = doc(firestore, 'users', updatedUserData.id);
-        await updateDoc(userRef, updatedUserData);
+        const { id, ...dataToUpdate } = updatedUserData;
+        await updateDoc(userRef, dataToUpdate);
       } catch (e) {
         console.error("Error updating user: ", e);
       }
     };
     
     const updateUserStatus = async (userId: string, status: 'active' | 'inactive') => {
+        if (!firestore) return;
         try {
             const userRef = doc(firestore, 'users', userId);
             await updateDoc(userRef, { status });
