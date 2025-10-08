@@ -15,29 +15,37 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
+import { mockUsers } from '@/lib/mock-data';
 
 export default function LoginPage() {
-  const [role, setRole] = useState('teacher');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const router = useRouter();
   const { toast } = useToast();
 
   const handleLogin = () => {
-    toast({
-      title: '¡Bienvenido!',
-      description: 'Ingresando al portal...',
-    });
-    
-    if (email === 'admin@escolares.com') {
-        router.push('/dashboard/admin/users');
-        return;
-    }
+    const user = mockUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
 
-    // No validation, just redirect based on selected role tab.
-    router.push(`/dashboard/${role}`);
+    if (user) {
+      toast({
+        title: '¡Bienvenido!',
+        description: `Ingresando como ${user.role}...`,
+      });
+      
+      let destination = `/dashboard/${user.role}`;
+      if (user.role === 'admin') {
+        destination = '/dashboard/admin/users';
+      }
+      
+      router.push(destination);
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error de autenticación',
+        description: 'El correo electrónico o la contraseña son incorrectos.',
+      });
+    }
   };
 
   return (
@@ -55,47 +63,41 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="teacher" value={role} className="w-full" onValueChange={setRole}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="director">Director</TabsTrigger>
-              <TabsTrigger value="teacher">Profesor</TabsTrigger>
-              <TabsTrigger value="student">Estudiante</TabsTrigger>
-            </TabsList>
-            <div className="pt-4">
-               <form onSubmit={(e) => { e.preventDefault(); handleLogin(); }} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Correo electrónico</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input 
-                      id="email" 
-                      type="email" 
-                      placeholder="m@example.com" 
-                      className="pl-10" 
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Contraseña</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input 
-                      id="password" 
-                      type="password" 
-                      className="pl-10" 
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
-                  Iniciar sesión
-                </Button>
-              </form>
+           <form onSubmit={(e) => { e.preventDefault(); handleLogin(); }} className="space-y-4 pt-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Correo electrónico</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="su.correo@ejemplo.com" 
+                  className="pl-10" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
             </div>
-          </Tabs>
+            <div className="space-y-2">
+              <Label htmlFor="password">Contraseña</Label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input 
+                  id="password" 
+                  type="password" 
+                  placeholder="••••••••"
+                  className="pl-10" 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
+              Iniciar sesión
+            </Button>
+          </form>
         </CardContent>
       </Card>
     </main>
