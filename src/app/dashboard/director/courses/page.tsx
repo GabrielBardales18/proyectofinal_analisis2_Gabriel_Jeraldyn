@@ -287,7 +287,7 @@ function CourseFormDialog({ isOpen, onClose, onSubmit, course }: { isOpen: boole
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-              <Button type="submit">Guardar cambios</Button>
+              <Button type="submit">{course ? 'Guardar cambios' : 'Crear curso'}</Button>
             </DialogFooter>
         </form>
       </DialogContent>
