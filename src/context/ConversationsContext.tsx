@@ -133,9 +133,10 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         }
     }
 
+    const isLoading = loading || isUserLoading;
 
     return (
-        <ConversationsContext.Provider value={{ conversations, handleSendMessage, handleStartNewConversation, loading: loading || isUserLoading, error }}>
+        <ConversationsContext.Provider value={{ conversations, handleSendMessage, handleStartNewConversation, loading: isLoading, error }}>
             {children}
         </ConversationsContext.Provider>
     );

@@ -1,5 +1,4 @@
 
-
 'use client'
 
 import React, { createContext, ReactNode } from 'react';
@@ -42,8 +41,10 @@ export const CoursesProvider = ({ children }: { children: ReactNode }) => {
       }
     };
 
+    const isLoading = loading || isUserLoading;
+
     return (
-        <CoursesContext.Provider value={{ courses, addCourse, loading: loading || isUserLoading, error }}>
+        <CoursesContext.Provider value={{ courses, addCourse, loading: isLoading, error }}>
             {children}
         </CoursesContext.Provider>
     );

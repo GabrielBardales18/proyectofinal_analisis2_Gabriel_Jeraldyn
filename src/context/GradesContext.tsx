@@ -1,5 +1,4 @@
 
-
 'use client'
 
 import React, { createContext, ReactNode } from 'react';
@@ -32,13 +31,14 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
     const grades = gradesData || [];
 
     const updateGrade = async (updatedGrade: WithId<Grade>) => {
-        if (!firestore || !gradesCollection) return;
+        if (!firestore) return;
+        const collectionRef = collection(firestore, 'grades');
         try {
             // Because we don't know the document ID directly from the Grade object structure,
             // we have to query for it first based on studentId and courseId.
             // This assumes a single grade document per student-course pair.
             const q = query(
-                gradesCollection,
+                collectionRef,
                 where('studentId', '==', updatedGrade.studentId),
                 where('courseId', '==', updatedGrade.courseId)
             );
@@ -62,9 +62,10 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
+    const isLoading = loading || isUserLoading;
 
     return (
-        <GradesContext.Provider value={{ grades, updateGrade, loading: loading || isUserLoading, error }}>
+        <GradesContext.Provider value={{ grades, updateGrade, loading: isLoading, error }}>
             {children}
         </GradesContext.Provider>
     );

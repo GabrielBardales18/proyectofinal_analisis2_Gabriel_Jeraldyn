@@ -9,6 +9,7 @@ import {
   query,
   where,
   getDocs,
+  doc,
 } from 'firebase/firestore';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { DailyAttendance } from '@/lib/mock-data';
@@ -33,6 +34,8 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
 
     const attendanceCollection = useMemoFirebase(() => {
       if (!user || !firestore) return null;
+      // In a real app with roles, you might filter this query.
+      // For now, admins/directors fetch all. Teachers might fetch for their courses.
       return collection(firestore, 'attendance');
     }, [firestore, user]);
     
@@ -41,10 +44,11 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
     const dailyAttendances = attendanceData || [];
 
     const saveAttendance = async (newAttendance: DailyAttendance) => {
-        if (!attendanceCollection) return;
+        if (!firestore) return;
+        const collectionRef = collection(firestore, 'attendance');
         try {
             const q = query(
-                attendanceCollection,
+                collectionRef,
                 where('courseId', '==', newAttendance.courseId),
                 where('date', '==', newAttendance.date)
             );
@@ -57,7 +61,7 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
                 await updateDoc(docRef, newAttendance);
             } else {
                 // Add new record
-                await addDoc(attendanceCollection, newAttendance);
+                await addDoc(collectionRef, newAttendance);
             }
         } catch (e) {
             console.error("Error saving attendance: ", e);
@@ -65,8 +69,10 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
+    const isLoading = loading || isUserLoading;
+
     return (
-        <AttendanceContext.Provider value={{ dailyAttendances, saveAttendance, loading: loading || isUserLoading, error }}>
+        <AttendanceContext.Provider value={{ dailyAttendances, saveAttendance, loading: isLoading, error }}>
             {children}
         </AttendanceContext.Provider>
     );

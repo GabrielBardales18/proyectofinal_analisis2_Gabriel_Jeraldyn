@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { createContext, ReactNode, useContext } from 'react';
@@ -10,10 +9,10 @@ import {
   updateDoc,
   deleteDoc,
   Timestamp,
+  serverTimestamp,
 } from 'firebase/firestore';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
-import { CalendarEvent } from '@/lib/mock-data';
-import { NotificationsContext } from './NotificationsContext';
+import { CalendarEvent, Notification } from '@/lib/mock-data';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -47,7 +46,6 @@ export const CalendarContext = createContext<CalendarContextType>({
 export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
-    const { addNotification } = useContext(NotificationsContext);
     
     const eventsCollection = useMemoFirebase(() => user && firestore ? collection(firestore, 'events') : null, [firestore, user]);
     
@@ -72,8 +70,8 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         try {
             await addDoc(collection(firestore, 'events'), newEventForFirestore);
             
-            // The notification is for "all", so it goes to the root 'notifications' collection.
-            addNotification({
+            // Create a general notification for all users
+            const notificationForAll: Omit<Notification, 'id'> = {
                 title: `Nuevo Evento: ${newEventData.title}`,
                 description: `Se ha agregado un nuevo evento para el ${format(newEventData.date, "PPP", { locale: es })}.`,
                 senderId: senderId,
@@ -82,10 +80,12 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
                     id: 'all',
                 },
                 date: new Date().toISOString(),
-            });
+                createdAt: serverTimestamp(),
+            };
+            await addDoc(collection(firestore, 'notifications'), notificationForAll);
 
         } catch (e) {
-            console.error("Error adding event: ", e);
+            console.error("Error adding event and notification: ", e);
         }
     };
 
@@ -113,8 +113,10 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
+    const isLoading = loading || isUserLoading;
+
     return (
-        <CalendarContext.Provider value={{ events, addEvent, updateEvent, deleteEvent, loading: loading || isUserLoading, error }}>
+        <CalendarContext.Provider value={{ events, addEvent, updateEvent, deleteEvent, loading: isLoading, error }}>
             {children}
         </CalendarContext.Provider>
     );

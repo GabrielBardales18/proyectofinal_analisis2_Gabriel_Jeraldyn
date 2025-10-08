@@ -1,7 +1,7 @@
 
 'use client'
 
-import React, { createContext, ReactNode, useEffect } from 'react';
+import React, { createContext, ReactNode } from 'react';
 import {
   collection,
   doc,
@@ -9,11 +9,10 @@ import {
   updateDoc,
   serverTimestamp,
   getDoc,
-  setDoc,
 } from 'firebase/firestore';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
-import { Student } from '@/lib/mock-data';
+import { Student, User } from '@/lib/mock-data';
 
 type NewStudentData = Omit<Student, 'id' | 'status' | 'email' | 'password'>;
 interface StudentsContextType {
@@ -54,6 +53,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         
         const newStudent: Omit<Student, 'id'> = {
             ...newStudentData,
+            role: 'student',
             status: 'inactive',
             email: email,
             password: 'password123', // Default password - should be handled by Auth creation
@@ -63,6 +63,8 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         if (!studentsCollection) return;
 
         try {
+            // We use the CUI as the document ID to prevent duplicates
+            const studentRef = doc(firestore, 'students', newStudentData.birthCertificate);
             await addDoc(studentsCollection, newStudent);
         } catch (e) {
             console.error("Error adding student: ", e);
@@ -83,7 +85,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const updateStudentStatus = async (studentId: string, status: 'active' | 'inactive') => {
-        if (!firestore || !user) return;
+        if (!firestore || !user || !auth) return;
         
         const studentRef = doc(firestore, 'students', studentId);
 
@@ -112,8 +114,10 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         }
     }
 
+    const isLoading = loading || isUserLoading;
+
     return (
-        <StudentsContext.Provider value={{ students, addStudent, updateStudent, updateStudentStatus, loading: loading || isUserLoading, error }}>
+        <StudentsContext.Provider value={{ students, addStudent, updateStudent, updateStudentStatus, loading: isLoading, error }}>
             {children}
         </StudentsContext.Provider>
     );

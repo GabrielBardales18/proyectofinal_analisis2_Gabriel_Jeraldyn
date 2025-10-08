@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { createContext, ReactNode } from 'react';
@@ -29,9 +28,10 @@ export const NotificationsProvider = ({ children }: { children: ReactNode }) => 
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
     
-    // Correctly query the user-specific subcollection
+    // Notifications are now in a root collection, so we query that.
+    // The filtering logic happens in the component that displays notifications.
     const notificationsCollection = useMemoFirebase(() => 
-        user ? collection(firestore, 'users', user.uid, 'notifications') : null, 
+        user ? collection(firestore, 'notifications') : null, 
         [firestore, user]
     );
 
@@ -39,21 +39,16 @@ export const NotificationsProvider = ({ children }: { children: ReactNode }) => 
 
     // Sort notifications by date, newest first
     const notifications = (notificationsData || []).sort((a, b) => {
-        const dateA = a.date ? new Date(a.date).getTime() : 0;
-        const dateB = b.date ? new Date(b.date).getTime() : 0;
+        const dateA = a.createdAt?.toDate()?.getTime() || 0;
+        const dateB = b.createdAt?.toDate()?.getTime() || 0;
         return dateB - dateA;
     });
 
     const addNotification = async (newNotificationData: Omit<Notification, 'id'>) => {
-      if (!firestore || !newNotificationData.senderId) return;
-      // Notifications for 'all' or 'course' are stored in a general collection.
-      // User-specific notifications (like from the calendar) are stored under the user.
-      const collectionPath = newNotificationData.recipient.type === 'user' 
-        ? `users/${newNotificationData.recipient.id}/notifications` 
-        : 'notifications';
+      if (!firestore) return;
 
       try {
-        await addDoc(collection(firestore, collectionPath), {
+        await addDoc(collection(firestore, 'notifications'), {
           ...newNotificationData,
           createdAt: serverTimestamp(),
         });
@@ -62,8 +57,10 @@ export const NotificationsProvider = ({ children }: { children: ReactNode }) => 
       }
     };
 
+    const isLoading = loading || isUserLoading;
+
     return (
-        <NotificationsContext.Provider value={{ notifications, addNotification, loading: loading || isUserLoading, error }}>
+        <NotificationsContext.Provider value={{ notifications, addNotification, loading: isLoading, error }}>
             {children}
         </NotificationsContext.Provider>
     );
