@@ -11,7 +11,6 @@ import {
   query,
   where,
   updateDoc,
-  deleteDoc,
 } from 'firebase/firestore';
 import { createUserWithEmailAndPassword }from 'firebase/auth';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useAuth } from '@/firebase';
