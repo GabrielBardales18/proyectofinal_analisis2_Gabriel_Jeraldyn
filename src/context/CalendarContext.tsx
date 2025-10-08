@@ -49,7 +49,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     const { user, isUserLoading } = useUser();
     const { addNotification } = useContext(NotificationsContext);
     
-    const eventsCollection = useMemoFirebase(() => user ? collection(firestore, 'events') : null, [firestore, user]);
+    const eventsCollection = useMemoFirebase(() => user && firestore ? collection(firestore, 'events') : null, [firestore, user]);
     
     // Fetch data from Firestore. It will be of type FirestoreCalendarEvent
     const { data: firestoreEvents, isLoading: loading, error } = useCollection<FirestoreCalendarEvent>(eventsCollection);
