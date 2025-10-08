@@ -39,59 +39,55 @@ export default function StudentCalendarPage() {
   );
 
   return (
-    <div className="grid gap-6 md:grid-cols-3">
-        <div className="md:col-span-2 grid gap-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Calendario escolar</CardTitle>
-                    <CardDescription>Consulta las fechas y eventos importantes del ciclo escolar.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Calendar
-                        mode="single"
-                        selected={selectedDate}
-                        onSelect={setSelectedDate}
-                        className="rounded-md border w-full"
-                        locale={es}
-                        modifiers={{
-                            event: events.map(e => e.date)
-                        }}
-                        modifiersStyles={{
-                            event: { 
-                                border: '2px solid hsl(var(--primary))',
-                                borderRadius: '50%',
-                             }
-                        }}
-                    />
-                </CardContent>
-            </Card>
-        </div>
-        <div>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Eventos para {selectedDate ? format(selectedDate, 'PPP', { locale: es }) : '...'}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                     <ul className="space-y-4">
-                        {eventsOnSelectedDate.length > 0 ? (
-                            eventsOnSelectedDate.map(event => (
-                                <li key={event.id} className="flex items-start gap-4 p-3 rounded-lg border">
-                                    <div className={cn("mt-1 rounded-full p-2", categoryColors[event.category])}>
-                                        {categoryIcons[event.category]}
-                                    </div>
-                                    <div className="flex-1">
-                                        <p className="font-semibold">{event.title}</p>
-                                        {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
-                                    </div>
-                                </li>
-                            ))
-                        ) : (
-                            <p className="text-sm text-muted-foreground text-center py-4">No hay eventos para esta fecha.</p>
-                        )}
-                    </ul>
-                </CardContent>
-            </Card>
-        </div>
+    <div className="grid grid-cols-1 gap-6">
+        <Card>
+            <CardHeader>
+                <CardTitle>Calendario escolar</CardTitle>
+                <CardDescription>Consulta las fechas y eventos importantes del ciclo escolar.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex justify-center">
+                <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    className="rounded-md border"
+                    locale={es}
+                    modifiers={{
+                        event: events.map(e => e.date)
+                    }}
+                    modifiersStyles={{
+                        event: { 
+                            border: '2px solid hsl(var(--primary))',
+                            borderRadius: '50%',
+                         }
+                    }}
+                />
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle>Eventos para {selectedDate ? format(selectedDate, 'PPP', { locale: es }) : '...'}</CardTitle>
+            </CardHeader>
+            <CardContent>
+                 <ul className="space-y-4">
+                    {eventsOnSelectedDate.length > 0 ? (
+                        eventsOnSelectedDate.map(event => (
+                            <li key={event.id} className="flex items-start gap-4 p-3 rounded-lg border">
+                                <div className={cn("mt-1 rounded-full p-2", categoryColors[event.category])}>
+                                    {categoryIcons[event.category]}
+                                </div>
+                                <div className="flex-1">
+                                    <p className="font-semibold">{event.title}</p>
+                                    {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
+                                </div>
+                            </li>
+                        ))
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center py-4">No hay eventos para esta fecha.</p>
+                    )}
+                </ul>
+            </CardContent>
+        </Card>
     </div>
   );
 }

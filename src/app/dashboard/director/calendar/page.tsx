@@ -125,73 +125,69 @@ export default function DirectorCalendarPage() {
   );
 
   return (
-    <div className="grid gap-6 md:grid-cols-3">
-        <div className="md:col-span-2 grid gap-6">
-            <Card>
-                <CardHeader className="flex flex-row justify-between items-center">
-                    <div>
-                        <CardTitle>Calendario escolar</CardTitle>
-                        <CardDescription>Gestionar y visualizar los eventos importantes del ciclo escolar.</CardDescription>
-                    </div>
-                    <Button onClick={openCreateForm}>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Crear evento
-                    </Button>
-                </CardHeader>
-                <CardContent>
-                    <Calendar
-                        mode="single"
-                        selected={selectedDate}
-                        onSelect={setSelectedDate}
-                        className="rounded-md border w-full"
-                        locale={es}
-                        modifiers={{
-                            event: events.map(e => e.date)
-                        }}
-                        modifiersStyles={{
-                            event: { 
-                                border: '2px solid hsl(var(--primary))',
-                                borderRadius: '50%',
-                             }
-                        }}
-                    />
-                </CardContent>
-            </Card>
-        </div>
-        <div>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Eventos para {selectedDate ? format(selectedDate, 'PPP', { locale: es }) : '...'}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                     <ul className="space-y-4">
-                        {eventsOnSelectedDate.length > 0 ? (
-                            eventsOnSelectedDate.map(event => (
-                                <li key={event.id} className="flex items-start gap-4 p-3 rounded-lg border">
-                                    <div className={cn("mt-1 rounded-full p-2", categoryColors[event.category])}>
-                                        {categoryIcons[event.category]}
+    <div className="grid grid-cols-1 gap-6">
+        <Card>
+            <CardHeader className="flex flex-row justify-between items-center">
+                <div>
+                    <CardTitle>Calendario escolar</CardTitle>
+                    <CardDescription>Gestionar y visualizar los eventos importantes del ciclo escolar.</CardDescription>
+                </div>
+                <Button onClick={openCreateForm}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Crear evento
+                </Button>
+            </CardHeader>
+            <CardContent className="flex justify-center">
+                <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    className="rounded-md border"
+                    locale={es}
+                    modifiers={{
+                        event: events.map(e => e.date)
+                    }}
+                    modifiersStyles={{
+                        event: { 
+                            border: '2px solid hsl(var(--primary))',
+                            borderRadius: '50%',
+                         }
+                    }}
+                />
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle>Eventos para {selectedDate ? format(selectedDate, 'PPP', { locale: es }) : '...'}</CardTitle>
+            </CardHeader>
+            <CardContent>
+                 <ul className="space-y-4">
+                    {eventsOnSelectedDate.length > 0 ? (
+                        eventsOnSelectedDate.map(event => (
+                            <li key={event.id} className="flex items-start gap-4 p-3 rounded-lg border">
+                                <div className={cn("mt-1 rounded-full p-2", categoryColors[event.category])}>
+                                    {categoryIcons[event.category]}
+                                </div>
+                                <div className="flex-1">
+                                    <p className="font-semibold">{event.title}</p>
+                                    {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
+                                    <div className="mt-2 flex gap-2">
+                                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditForm(event)}>
+                                            <PenSquare className="h-4 w-4" />
+                                        </Button>
+                                        <Button variant="destructive" size="icon" className="h-7 w-7" onClick={() => handleDeleteEvent(event.id)}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
                                     </div>
-                                    <div className="flex-1">
-                                        <p className="font-semibold">{event.title}</p>
-                                        {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
-                                        <div className="mt-2 flex gap-2">
-                                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditForm(event)}>
-                                                <PenSquare className="h-4 w-4" />
-                                            </Button>
-                                            <Button variant="destructive" size="icon" className="h-7 w-7" onClick={() => handleDeleteEvent(event.id)}>
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </li>
-                            ))
-                        ) : (
-                            <p className="text-sm text-muted-foreground text-center py-4">No hay eventos para esta fecha.</p>
-                        )}
-                    </ul>
-                </CardContent>
-            </Card>
-        </div>
+                                </div>
+                            </li>
+                        ))
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center py-4">No hay eventos para esta fecha.</p>
+                    )}
+                </ul>
+            </CardContent>
+        </Card>
         <EventFormDialog
             isOpen={isFormOpen}
             onClose={() => setIsFormOpen(false)}
