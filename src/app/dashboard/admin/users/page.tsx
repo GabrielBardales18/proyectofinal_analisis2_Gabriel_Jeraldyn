@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useContext, useMemo } from 'react';
@@ -36,7 +37,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { User } from '@/lib/mock-data';
-import { PlusCircle, PenSquare } from 'lucide-react';
+import { PlusCircle, PenSquare, Eye, EyeOff } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { UsersContext } from '@/context/UsersContext';
 import { useToast } from '@/hooks/use-toast';
@@ -193,6 +194,8 @@ export default function AdminUsersPage() {
 }
 
 function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, onClose: () => void, onSubmit: (user: any) => void, user: WithId<User> | null }) {
+  const [showPassword, setShowPassword] = useState(false);
+  
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -207,6 +210,8 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
             const updatedUser: Partial<User> & { id: string } = { id: user.id, name, email, role };
             if (password) { // Only update password if a new one is entered
                 (updatedUser as any).password = password;
+            } else {
+                (updatedUser as any).password = user.password;
             }
             onSubmit(updatedUser);
         }
@@ -242,7 +247,13 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Contraseña</Label>
-              <Input id="password" name="password" type="password" placeholder={user ? 'Dejar en blanco para no cambiar' : ''} required={!user} />
+              <div className="relative">
+                <Input id="password" name="password" type={showPassword ? 'text' : 'password'} defaultValue={user?.password} placeholder={user ? 'Dejar en blanco para no cambiar' : ''} required={!user} />
+                <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={() => setShowPassword(prev => !prev)}>
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  <span className="sr-only">Toggle password visibility</span>
+                </Button>
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="role">Rol</Label>
@@ -266,3 +277,4 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
     </Dialog>
   );
 }
+
