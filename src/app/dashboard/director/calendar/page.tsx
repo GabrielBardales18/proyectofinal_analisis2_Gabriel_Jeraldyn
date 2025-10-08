@@ -145,12 +145,12 @@ export default function DirectorCalendarPage() {
                     Crear evento
                 </Button>
             </CardHeader>
-            <CardContent className="flex justify-center">
+            <CardContent>
                 <Calendar
                     mode="single"
                     selected={selectedDate}
                     onSelect={setSelectedDate}
-                    className="rounded-md border"
+                    className="rounded-md border w-full"
                     locale={es}
                     modifiers={{
                         event: events.map(e => e.date)

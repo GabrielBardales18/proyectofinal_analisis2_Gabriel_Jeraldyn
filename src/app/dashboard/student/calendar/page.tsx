@@ -53,12 +53,12 @@ export default function StudentCalendarPage() {
                 <CardTitle>Calendario escolar</CardTitle>
                 <CardDescription>Consulta las fechas y eventos importantes del ciclo escolar.</CardDescription>
             </CardHeader>
-            <CardContent className="flex justify-center">
+            <CardContent>
                 <Calendar
                     mode="single"
                     selected={selectedDate}
                     onSelect={setSelectedDate}
-                    className="rounded-md border"
+                    className="rounded-md border w-full"
                     locale={es}
                     modifiers={{
                         event: events.map(e => e.date)
@@ -138,5 +138,3 @@ export default function StudentCalendarPage() {
     </div>
   );
 }
-
-    
