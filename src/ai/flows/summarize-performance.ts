@@ -53,10 +53,10 @@ const prompt = ai.definePrompt({
     Calificaciones detalladas por curso y bimestre:
     {{#each grades}}
     - Curso: {{{courseName}}}
-      - Bimestre 1: Actividades: {{bimestre1.actividades}}, Parcial: {{bimestre1.parcial}}, Examen: {{bimestre1.examen}} -> Total: {{(add bimestre1.actividades bimestre1.parcial bimestre1.examen)}}
-      - Bimestre 2: Actividades: {{bimestre2.actividades}}, Parcial: {{bimestre2.parcial}}, Examen: {{bimestre2.examen}} -> Total: {{(add bimestre2.actividades bimestre2.parcial bimestre2.examen)}}
-      - Bimestre 3: Actividades: {{bimestre3.actividades}}, Parcial: {{bimestre3.parcial}}, Examen: {{bimestre3.examen}} -> Total: {{(add bimestre3.actividades bimestre3.parcial bimestre3.examen)}}
-      - Bimestre 4: Actividades: {{bimestre4.actividades}}, Parcial: {{bimestre4.parcial}}, Examen: {{bimestre4.examen}} -> Total: {{(add bimestre4.actividades bimestre4.parcial bimestre4.examen)}}
+      - Bimestre 1: Actividades: {{bimestre1.actividades}}, Parcial: {{bimestre1.parcial}}, Examen: {{bimestre1.examen}} -> Total: {{bimestre1.total}}
+      - Bimestre 2: Actividades: {{bimestre2.actividades}}, Parcial: {{bimestre2.parcial}}, Examen: {{bimestre2.examen}} -> Total: {{bimestre2.total}}
+      - Bimestre 3: Actividades: {{bimestre3.actividades}}, Parcial: {{bimestre3.parcial}}, Examen: {{bimestre3.examen}} -> Total: {{bimestre3.total}}
+      - Bimestre 4: Actividades: {{bimestre4.actividades}}, Parcial: {{bimestre4.parcial}}, Examen: {{bimestre4.examen}} -> Total: {{bimestre4.total}}
     {{/each}}
 
     Basado en estos datos detallados, genera un resumen de su rendimiento.
@@ -75,11 +75,22 @@ const summarizePerformanceFlow = ai.defineFlow(
     outputSchema: StudentPerformanceOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input, {
-        helpers: {
-            add: (a: number, b: number, c: number) => a + b + c,
-        }
+    // Pre-calculate totals for each bimester
+    const processedGrades = input.grades.map(grade => {
+        const calculateTotal = (b: z.infer<typeof bimesterSchema>) => b.actividades + b.parcial + b.examen;
+        return {
+            ...grade,
+            bimestre1: { ...grade.bimestre1, total: calculateTotal(grade.bimestre1) },
+            bimestre2: { ...grade.bimestre2, total: calculateTotal(grade.bimestre2) },
+            bimestre3: { ...grade.bimestre3, total: calculateTotal(grade.bimestre3) },
+            bimestre4: { ...grade.bimestre4, total: calculateTotal(grade.bimestre4) },
+        };
     });
+
+    const processedInput = { ...input, grades: processedGrades };
+
+    const { output } = await prompt(processedInput);
+    
     if (!output) {
         throw new Error('La IA no pudo generar un resumen.');
     }
