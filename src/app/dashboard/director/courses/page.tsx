@@ -129,12 +129,17 @@ export default function DirectorCoursesPage() {
   }
 
   const coursesWithDetails = useMemo(() => {
-    if (!assignmentsData || isLoading) return courses.map(c => ({ ...c, studentCount: 0 }));
+    if (isLoading || !assignmentsData) {
+      return courses.map(course => ({
+        ...course,
+        studentCount: 0,
+      }));
+    }
 
     return courses.map(course => {
       const gradesTaughtIn = assignmentsData
-          .filter(assignment => assignment.courseIds.includes(course.id))
-          .map(assignment => assignment.id);
+        .filter(assignment => assignment.courseIds.includes(course.id))
+        .map(assignment => assignment.id);
       
       const studentCount = students.filter(student => 
         gradesTaughtIn.includes(student.grade)
@@ -142,10 +147,10 @@ export default function DirectorCoursesPage() {
 
       return {
         ...course,
-        studentCount: studentCount,
-      }
+        studentCount,
+      };
     });
-  }, [courses, assignmentsData, students, isLoading]);
+  }, [courses, students, assignmentsData, isLoading]);
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
