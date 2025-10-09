@@ -260,8 +260,10 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
     
     const possibleRecipients = useMemo(() => {
         if (!user) return [];
-        const staff = [...users.filter(u => u.role !== 'administrador'), ...students];
-        return staff.filter(recipient => recipient.id !== user.uid);
+        // Correctly combine staff (users) and students into one list for the dropdown
+        const staff = users.filter(u => u.role !== 'administrador' && u.id !== user.uid);
+        const allPossible = [...staff, ...students];
+        return allPossible.filter(recipient => recipient.id !== user.uid);
     }, [users, students, user]);
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -337,4 +339,3 @@ function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, conversationPart
         </AlertDialog>
     );
 }
-
