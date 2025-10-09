@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useMemo } from 'react';
 import { Bell } from 'lucide-react';
 import {
   Card,
@@ -27,7 +27,7 @@ import { collection, getDocs, where, query } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 
 export default function DirectorNotificationsPage() {
-  const { notifications, addNotification } = useContext(NotificationsContext);
+  const { addNotification } = useContext(NotificationsContext);
   const { users } = useContext(UsersContext);
   const { courses } = useContext(CoursesContext);
   const { user } = useUser();
