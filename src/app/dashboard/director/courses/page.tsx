@@ -62,7 +62,7 @@ export default function DirectorCoursesPage() {
 
   const firestore = useFirestore();
   const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
-  const { data: assignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+  const { data: assignmentsData, isLoading } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
   const handleAddCourse = (courseName: string) => {
     if (courseName.trim() === '') return;
@@ -129,7 +129,7 @@ export default function DirectorCoursesPage() {
   }
 
   const coursesWithDetails = useMemo(() => {
-    if (!assignmentsData) return [];
+    if (!assignmentsData || isLoading) return courses.map(c => ({ ...c, studentCount: 0 }));
 
     return courses.map(course => {
       const gradesTaughtIn = assignmentsData
@@ -145,7 +145,7 @@ export default function DirectorCoursesPage() {
         studentCount: studentCount,
       }
     });
-  }, [courses, assignmentsData, students]);
+  }, [courses, assignmentsData, students, isLoading]);
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
