@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Grade, BimesterGrade, calculateBimesterScore, allGrades } from '@/lib/mock-data';
+import { Grade, BimesterGrade, calculateBimesterScore, allGrades, getAverage } from '@/lib/mock-data';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -74,16 +74,6 @@ export default function CourseDetailPage() {
   const studentsInCourse = useMemo(() => {
     return students.filter(student => gradesTaughtIn.includes(student.grade));
   }, [students, gradesTaughtIn]);
-
-  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) => {
-    const bimester1Score = calculateBimesterScore(grade.bimestre1);
-    const bimester2Score = calculateBimesterScore(grade.bimestre2);
-    const bimester3Score = calculateBimesterScore(grade.bimestre3);
-    const bimester4Score = calculateBimesterScore(grade.bimestre4);
-    
-    const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
-    return Math.round(sum / 4) || 0;
-  }
 
   const combinedData: GradeWithStudentInfo[] = useMemo(() => {
       if (!courseId) return [];

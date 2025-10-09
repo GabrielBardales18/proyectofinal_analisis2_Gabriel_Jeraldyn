@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Grade, BimesterGrade, calculateBimesterScore } from '@/lib/mock-data';
+import { Grade, BimesterGrade, calculateBimesterScore, getAverage } from '@/lib/mock-data';
 import { ArrowLeft, ClipboardCheck, PenSquare, Sparkles, Wand } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
@@ -105,16 +105,6 @@ export default function CourseDetailPage() {
   const [summaryContent, setSummaryContent] = useState<StudentPerformanceOutput | null>(null);
   const [isSummaryLoading, setIsSummaryLoading] = useState(false);
   const [selectedStudentForSummary, setSelectedStudentForSummary] = useState<GradeWithStudentInfo | null>(null);
-
-  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) => {
-    const bimester1Score = calculateBimesterScore(grade.bimestre1);
-    const bimester2Score = calculateBimesterScore(grade.bimestre2);
-    const bimester3Score = calculateBimesterScore(grade.bimestre3);
-    const bimester4Score = calculateBimesterScore(grade.bimestre4);
-    
-    const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
-    return Math.round(sum / 4) || 0;
-  }
 
   if (!course) {
     // This can happen on first load, but shouldn't be permanent

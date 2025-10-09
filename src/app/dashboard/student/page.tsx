@@ -18,7 +18,7 @@ import {
     TableRow,
   } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Grade, BimesterGrade, calculateBimesterScore } from '@/lib/mock-data';
+import { Grade, BimesterGrade, calculateBimesterScore, getAverage } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -92,16 +92,6 @@ export default function StudentDashboard() {
   const [selectedCourse, setSelectedCourse] = useState('all');
   const [selectedBimester, setSelectedBimester] = useState('all');
 
-  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) => {
-    const bimester1Score = calculateBimesterScore(grade.bimestre1);
-    const bimester2Score = calculateBimesterScore(grade.bimestre2);
-    const bimester3Score = calculateBimesterScore(grade.bimestre3);
-    const bimester4Score = calculateBimesterScore(grade.bimestre4);
-    
-    const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
-    return Math.round(sum / 4) || 0;
-  }
-  
   const combinedData: GradeWithCourseInfo[] = useMemo(() => {
     if (!student) return [];
 
