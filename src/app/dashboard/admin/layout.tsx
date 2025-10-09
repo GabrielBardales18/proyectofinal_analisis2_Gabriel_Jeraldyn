@@ -34,7 +34,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { useUser, WithId } from '@/firebase';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
 import { UsersContext } from '@/context/UsersContext';
 import { User } from '@/lib/mock-data';
 
@@ -47,13 +47,27 @@ export default function AdminLayout({
   const router = useRouter();
   const { user, isUserLoading } = useUser();
   const { users, loading: usersLoading } = useContext(UsersContext);
-  const adminUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
+
+  const adminUser = useMemo(() => {
+    if (!user) return null;
+    // Special case for the hardcoded admin user
+    if (user.email === 'rox17jacome@gmail.com') {
+      return {
+        id: user.uid,
+        name: 'Administrador',
+        email: user.email,
+        role: 'administrador',
+        status: 'active',
+      } as WithId<User>;
+    }
+    return users.find((u: WithId<User>) => u.id === user?.uid);
+  }, [user, users]);
 
   const menuItems = [
     { href: '/dashboard/admin/users', icon: <Users />, label: 'Gestionar usuarios', tooltip: 'Gestionar usuarios' },
