@@ -1,13 +1,13 @@
 
 'use client';
 
-import React, { useState, useMemo, useContext } from 'react';
+import React, { useState, useMemo, useContext, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User } from '@/lib/mock-data';
-import { SendHorizonal, Search, PlusCircle, Trash2 } from 'lucide-react';
+import { SendHorizonal, Search, PlusCircle, Trash2, ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -29,19 +29,22 @@ export default function DirectorMessagesPage() {
     const { users } = useContext(UsersContext);
     const { students } = useContext(StudentsContext);
     
-    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(conversations[0]?.id || null);
+    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [deletingConversationId, setDeletingConversationId] = useState<string | null>(null);
     const { toast } = useToast();
 
-    // Set initial selected conversation
-    React.useEffect(() => {
+    // Set initial selected conversation for desktop
+    useEffect(() => {
         if (conversations.length > 0 && !selectedConversationId) {
-            setSelectedConversationId(conversations[0].id);
+            // Check if window is defined and not on a small screen
+            if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+              setSelectedConversationId(conversations[0].id);
+            }
         }
     }, [conversations, selectedConversationId]);
-    
+
     const selectedConversation = conversations.find(c => c.id === selectedConversationId);
 
     const onSendMessage = (text: string) => {
@@ -108,16 +111,24 @@ export default function DirectorMessagesPage() {
     }
 
     // Effect to select a conversation if none is selected and new ones arrive
-    React.useEffect(() => {
+    useEffect(() => {
         if (!selectedConversationId && conversations.length > 0) {
-            setSelectedConversationId(conversations[0].id);
+             if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+                setSelectedConversationId(conversations[0].id);
+             }
         }
     }, [conversations, selectedConversationId]);
 
   return (
     <>
-    <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] h-[calc(100vh-10rem)]">
-        <div className="border-r bg-card text-card-foreground flex flex-col">
+    <div className={cn(
+        "grid h-[calc(100vh-10rem)]",
+        selectedConversationId ? "md:grid-cols-[300px_1fr]" : "grid-cols-1"
+    )}>
+        <div className={cn(
+            "border-r bg-card text-card-foreground flex-col",
+            selectedConversationId && "hidden md:flex"
+        )}>
            <div className="p-4 border-b">
                 <h2 className="text-xl font-semibold tracking-tight mb-4">Bandeja de entrada</h2>
                  <div className="relative">
@@ -155,7 +166,7 @@ export default function DirectorMessagesPage() {
                                     )}
                                 >
                                     <Avatar className="h-10 w-10 border">
-                                        <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
+                                        <AvatarImage src="" data-ai-hint="user avatar" />
                                         <AvatarFallback>{otherUser?.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1 overflow-hidden">
@@ -183,12 +194,19 @@ export default function DirectorMessagesPage() {
             </ScrollArea>
         </div>
 
-        <div className="flex flex-col h-full bg-muted/20">
+        <div className={cn(
+            "flex-col h-full bg-muted/20",
+            selectedConversationId ? "flex" : "hidden md:flex"
+        )}>
           {selectedConversation && user ? (
             <>
                 <div className="p-4 border-b flex items-center gap-4 bg-card">
+                     <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setSelectedConversationId(null)}>
+                        <ArrowLeft className="h-5 w-5"/>
+                        <span className="sr-only">Volver a conversaciones</span>
+                     </Button>
                      <Avatar className="h-10 w-10 border">
-                        <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
+                        <AvatarImage src="" data-ai-hint="user avatar" />
                         <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div>
@@ -208,7 +226,7 @@ export default function DirectorMessagesPage() {
                             >
                                 {msg.senderId !== user.uid && (
                                     <Avatar className="h-9 w-9 border">
-                                         <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="user avatar" />
+                                         <AvatarImage src="" data-ai-hint="user avatar" />
                                         <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                 )}
