@@ -61,7 +61,7 @@ declare module 'jspdf' {
 }
 
 export default function DirectorStudentsPage() {
-    const { students, updateStudent, updateStudentStatus } = useContext(StudentsContext);
+    const { students, updateStudent } = useContext(StudentsContext);
     const { courses } = useContext(CoursesContext);
     const { grades } = useContext(GradesContext);
 
@@ -87,22 +87,6 @@ export default function DirectorStudentsPage() {
         }
     };
     
-    const handleStatusChange = (studentId: string, newStatus: 'active' | 'inactive') => {
-        try {
-            updateStudentStatus(studentId, newStatus);
-            toast({
-                title: 'Éxito',
-                description: 'El estado del estudiante ha sido actualizado.',
-            });
-        } catch (error) {
-            toast({
-                variant: 'destructive',
-                title: 'Error',
-                description: 'No se pudo actualizar el estado del estudiante.',
-            });
-        }
-    };
-
     const openEditForm = (student: WithId<Student>) => {
         setEditingStudent(student);
         setIsFormOpen(true);
@@ -168,7 +152,7 @@ export default function DirectorStudentsPage() {
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
                     <CardTitle>Estudiantes</CardTitle>
-                    <CardDescription>Editar o cambiar el estado de los registros de estudiantes inscritos.</CardDescription>
+                    <CardDescription>Edite la información de los estudiantes inscritos.</CardDescription>
                 </div>
                  <div className='flex gap-2 flex-wrap'>
                     <Button variant="outline" onClick={handleExportPDF}>
@@ -229,24 +213,10 @@ export default function DirectorStudentsPage() {
                           </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-2">
-                              <Button variant="ghost" size="icon" onClick={() => openEditForm(student)}>
-                                  <PenSquare className="h-4 w-4" />
-                                  <span className="sr-only">Editar</span>
-                              </Button>
-                              <Select
-                                  value={student.status}
-                                  onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(student.id, newStatus)}
-                              >
-                                  <SelectTrigger className="w-[120px]">
-                                      <SelectValue placeholder="Cambiar estado" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                      <SelectItem value="active">Activo</SelectItem>
-                                      <SelectItem value="inactive">Inactivo</SelectItem>
-                                  </SelectContent>
-                              </Select>
-                          </div>
+                          <Button variant="ghost" size="icon" onClick={() => openEditForm(student)}>
+                              <PenSquare className="h-4 w-4" />
+                              <span className="sr-only">Editar</span>
+                          </Button>
                       </TableCell>
                     </TableRow>
                   ))}
