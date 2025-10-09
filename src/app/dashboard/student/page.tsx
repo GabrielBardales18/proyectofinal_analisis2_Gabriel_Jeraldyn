@@ -104,7 +104,7 @@ export default function StudentDashboard() {
   const combinedData: GradeWithCourseInfo[] = useMemo(() => {
     if (!student) return [];
 
-    const studentGradesForYear = grades.filter(g => g.studentId === student.id && g.year.toString() === selectedYear);
+    const studentGradesForYear = grades.filter(g => g.studentId === student.id && g.year && g.year.toString() === selectedYear);
 
     return studentCourses.map(course => {
         const gradeData = studentGradesForYear.find(g => g.courseId === course.id);
@@ -254,8 +254,8 @@ export default function StudentDashboard() {
                 <SelectValue placeholder="Año" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={currentYear}>{currentYear}</SelectItem>
-                <SelectItem value={(parseInt(currentYear) + 1).toString()}>{(parseInt(currentYear) + 1).toString()}</SelectItem>
+                <SelectItem value={new Date().getFullYear().toString()}>{new Date().getFullYear().toString()}</SelectItem>
+                <SelectItem value={(new Date().getFullYear() + 1).toString()}>{(new Date().getFullYear() + 1).toString()}</SelectItem>
               </SelectContent>
             </Select>
            <Select value={selectedCourse} onValueChange={setSelectedCourse}>
