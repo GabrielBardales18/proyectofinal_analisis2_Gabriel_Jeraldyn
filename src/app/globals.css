@@ -87,3 +87,7 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+.day_event {
+  @apply ring-2 ring-primary/50;
+}
