@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { ConversationsContext } from '@/context/ConversationsContext';
 import { useToast } from '@/hooks/use-toast';
-import { useUser } from '@/firebase';
+import { useUser, WithId } from '@/firebase';
 import { UsersContext } from '@/context/UsersContext';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { StudentsContext } from '@/context/StudentsContext';
@@ -66,7 +66,8 @@ export default function StudentMessagesPage() {
     const getOtherParticipant = (participants: string[]): User | undefined => {
         if (!user) return undefined;
         const otherId = participants.find(p => p !== user.uid);
-        // Search in both users (staff) and students
+        if (!otherId) return undefined;
+        // Search in both staff (users) and students
         return users.find(u => u.id === otherId) || students.find(s => s.id === otherId);
     }
 
@@ -114,8 +115,8 @@ export default function StudentMessagesPage() {
                         <AvatarFallback>{otherParticipant?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div>
-                        <h2 className="text-lg font-semibold tracking-tight">{otherParticipant?.name}</h2>
-                        <p className="text-sm text-muted-foreground capitalize">{otherParticipant?.role}</p>
+                        <h2 className="text-lg font-semibold tracking-tight">{otherParticipant?.name || 'Usuario desconocido'}</h2>
+                        <p className="text-sm text-muted-foreground capitalize">{otherParticipant?.role || 'Desconocido'}</p>
                     </div>
                 </div>
                 <ScrollArea className="flex-1 p-4">

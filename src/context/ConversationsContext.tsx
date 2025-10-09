@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { createContext, ReactNode } from 'react';
+import React, { createContext, ReactNode, useMemo } from 'react';
 import {
   collection,
   doc,
@@ -75,26 +75,28 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
     const conversationsQuery = useMemoFirebase(() => {
         if (!user || !firestore) return null;
         return query(collection(firestore, 'conversations'), where('participants', 'array-contains', user.uid));
-    }, [firestore, user]);
+    }, [firestore, user?.uid]); // Depend on user.uid to re-run the query when user changes
 
     const { data: conversationsData, isLoading: loading, error } = useCollection<Conversation>(
       conversationsQuery,
-      { enabled: !!user && !isUserLoading && !!conversationsQuery } // Ensure query runs only when ready
+      { enabled: !!user && !isUserLoading } // Ensure query runs only when user is loaded
     );
 
-    const conversations: WithId<UIConversation>[] = (conversationsData || []).map(conv => ({
-        ...conv,
-        id: conv.id,
-        messages: (conv.messages || []).map(msg => ({
-            ...msg,
-            timestamp: formatTimestamp(msg.timestamp),
-            serverTimestamp: msg.timestamp instanceof Timestamp ? msg.timestamp : null
-        })).sort((a,b) => {
-            const timeA = a.serverTimestamp?.toMillis() || 0;
-            const timeB = b.serverTimestamp?.toMillis() || 0;
-            return timeA - timeB;
-        })
-    }));
+    const conversations: WithId<UIConversation>[] = useMemo(() => {
+        return (conversationsData || []).map(conv => ({
+            ...conv,
+            id: conv.id,
+            messages: (conv.messages || []).map(msg => ({
+                ...msg,
+                timestamp: formatTimestamp(msg.timestamp),
+                serverTimestamp: msg.timestamp instanceof Timestamp ? msg.timestamp : null
+            })).sort((a,b) => {
+                const timeA = a.serverTimestamp?.toMillis() || 0;
+                const timeB = b.serverTimestamp?.toMillis() || 0;
+                return timeA - timeB;
+            })
+        }));
+    }, [conversationsData]);
     
     const handleSendMessage = async (text: string, conversationId: string, senderId: string) => {
         if (!firestore || !text.trim()) return;
@@ -104,7 +106,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         const newMessage: FirestoreMessage = {
             senderId,
             text,
-            timestamp: Timestamp.now(), // Use client-side timestamp
+            timestamp: Timestamp.now(),
         };
 
         try {
@@ -125,23 +127,21 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         const newMessage: FirestoreMessage = {
             senderId,
             text,
-            timestamp: Timestamp.now(), // Use client-side timestamp
+            timestamp: Timestamp.now(),
         };
     
         try {
             const docSnap = await getDoc(conversationRef);
     
             if (docSnap.exists()) {
-                // Conversation already exists, just add the message
                 await updateDoc(conversationRef, {
                     messages: arrayUnion(newMessage)
                 });
             } else {
-                // Conversation does not exist, create it with the first message.
                 const newConversation = {
                     participants: [senderId, recipientId],
-                    createdAt: serverTimestamp(), // Use serverTimestamp for the conversation creation time
-                    messages: [newMessage] // Include the first message directly
+                    createdAt: serverTimestamp(),
+                    messages: [newMessage]
                 };
                 await setDoc(conversationRef, newConversation);
             }

@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { ConversationsContext } from '@/context/ConversationsContext';
-import { useUser } from '@/firebase';
+import { useUser, WithId } from '@/firebase';
 import { UsersContext } from '@/context/UsersContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -66,7 +66,8 @@ export default function DirectorMessagesPage() {
     const getOtherParticipant = (participants: string[]): User | undefined => {
         if (!user) return undefined;
         const otherId = participants.find(p => p !== user.uid);
-        // Search in both users (teachers, directors) and students
+        if (!otherId) return undefined;
+        // Search in both staff (users) and students
         return users.find(u => u.id === otherId) || students.find(s => s.id === otherId);
     }
 
@@ -114,8 +115,8 @@ export default function DirectorMessagesPage() {
                         <AvatarFallback>{otherParticipant?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div>
-                        <h2 className="text-lg font-semibold tracking-tight">{otherParticipant?.name}</h2>
-                        <p className="text-sm text-muted-foreground capitalize">{otherParticipant?.role}</p>
+                        <h2 className="text-lg font-semibold tracking-tight">{otherParticipant?.name || 'Usuario desconocido'}</h2>
+                        <p className="text-sm text-muted-foreground capitalize">{otherParticipant?.role || 'Desconocido'}</p>
                     </div>
                 </div>
                 <ScrollArea className="flex-1 p-4">
@@ -263,7 +264,7 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
         if (!user) return [];
         // Director can message teachers and students.
         const staff = users.filter(u => u.role === 'profesor');
-        const allPossible = [...staff, ...students];
+        const allPossible: (User | WithId<User>)[] = [...staff, ...students];
         return allPossible.filter(recipient => recipient.id !== user.uid);
     }, [users, students, user]);
 
@@ -340,3 +341,4 @@ function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, conversationPart
         </AlertDialog>
     );
 }
+
