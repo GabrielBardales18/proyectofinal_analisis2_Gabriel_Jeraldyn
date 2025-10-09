@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useContext, useState, useMemo } from 'react';
+import React, { useContext, useState } from 'react';
 import { Bell } from 'lucide-react';
 import {
   Card,
@@ -52,7 +52,7 @@ export default function DirectorNotificationsPage() {
       querySnapshot.forEach((doc) => {
         fetched.push({ id: doc.id, ...doc.data() });
       });
-      setSentNotifications(fetched.sort((a,b) => b.createdAt.toDate() - a.createdAt.toDate()));
+      setSentNotifications(fetched.sort((a,b) => (b.createdAt?.toDate?.() || 0) - (a.createdAt?.toDate?.() || 0)));
     };
 
     fetchSentNotifications();

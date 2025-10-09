@@ -38,10 +38,10 @@ export const NotificationsProvider = ({ children }: { children: ReactNode }) => 
       { enabled: !!user && !isUserLoading }
     );
 
-    // Sort notifications by date, newest first
+    // Sort notifications by date, newest first, with a fallback for null timestamps
     const notifications = (notificationsData || []).sort((a, b) => {
-        const dateA = a.createdAt?.toDate()?.getTime() || 0;
-        const dateB = b.createdAt?.toDate()?.getTime() || 0;
+        const dateA = a.createdAt?.toDate?.()?.getTime() || 0;
+        const dateB = b.createdAt?.toDate?.()?.getTime() || 0;
         return dateB - dateA;
     });
 
