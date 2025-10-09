@@ -99,7 +99,7 @@ export default function StudentLayout({
                         <AvatarFallback>{student.name.charAt(0) || 'E'}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start text-left">
-                        <p className="font-medium capitalize">{student.role}</p>
+                        <p className="font-medium">{student.name}</p>
                         <p className="text-xs text-muted-foreground">{student.email}</p>
                     </div>
                     <ChevronDown className="ml-auto h-4 w-4" />

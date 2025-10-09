@@ -51,7 +51,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
 
     const students: WithId<Student>[] = (studentsData || []).map(student => ({
         ...student,
-        dateOfBirth: (student.dateOfBirth as any)?.toDate ? (student.dateOfBirth as any).toDate() : student.dateOfBirth,
+        dateOfBirth: student.dateOfBirth && (student.dateOfBirth as any).toDate ? (student.dateOfBirth as any).toDate() : student.dateOfBirth,
     }));
 
     const addStudent = async (newStudentData: NewStudentData) => {
