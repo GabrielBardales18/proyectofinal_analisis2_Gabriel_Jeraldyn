@@ -41,7 +41,8 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
             const q = query(
                 collectionRef,
                 where('studentId', '==', updatedGrade.studentId),
-                where('courseId', '==', updatedGrade.courseId)
+                where('courseId', '==', updatedGrade.courseId),
+                where('year', '==', updatedGrade.year)
             );
             
             const querySnapshot = await getDocs(q);
@@ -50,7 +51,7 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
 
             if (querySnapshot.empty) {
                 // Document doesn't exist, so create it.
-                await addDoc(collectionRef, dataToSave);
+                await addDoc(collectionRef, {...dataToSave, year: new Date().getFullYear()});
             } else {
                 // Document exists, update it.
                 const gradeDocRef = querySnapshot.docs[0].ref;

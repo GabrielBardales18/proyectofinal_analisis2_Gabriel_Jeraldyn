@@ -1,5 +1,4 @@
 
-
 export type User = {
     id: string;
     name: string;
@@ -39,6 +38,7 @@ export type Grade = {
     id: string;
     studentId: string;
     courseId: string;
+    year: number;
     bimestre1: BimesterGrade;
     bimestre2: BimesterGrade;
     bimestre3: BimesterGrade;
@@ -128,10 +128,10 @@ export const calculateBimesterScore = (bimester: BimesterGrade | undefined): num
 
 const bimesterHasGrades = (bimester: BimesterGrade | undefined): boolean => {
     if (!bimester) return false;
-    return bimester.actividades > 0 || bimester.parcial > 0 || bimester.examen > 0;
+    return (bimester.actividades || 0) > 0 || (bimester.parcial || 0) > 0 || (bimester.examen || 0) > 0;
 }
 
-export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) => {
+export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id' | 'year'>) => {
     const bimesters = [grade.bimestre1, grade.bimestre2, grade.bimestre3, grade.bimestre4];
     
     const gradedBimesters = bimesters.filter(bimesterHasGrades);

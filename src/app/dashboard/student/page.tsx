@@ -61,7 +61,7 @@ type GradeWithCourseInfo = Omit<Grade, 'id'> & {
 }
 
 const emptyBimester: BimesterGrade = { actividades: 0, parcial: 0, examen: 0 };
-const emptyGrade: Omit<Grade, 'id' | 'studentId' | 'courseId'> = {
+const emptyGrade: Omit<Grade, 'id' | 'studentId' | 'courseId' | 'year'> = {
     bimestre1: emptyBimester,
     bimestre2: emptyBimester,
     bimestre3: emptyBimester,
@@ -104,8 +104,10 @@ export default function StudentDashboard() {
   const combinedData: GradeWithCourseInfo[] = useMemo(() => {
     if (!student) return [];
 
+    const studentGradesForYear = grades.filter(g => g.studentId === student.id && g.year.toString() === selectedYear);
+
     return studentCourses.map(course => {
-        const gradeData = grades.find(g => g.studentId === student.id && g.courseId === course.id);
+        const gradeData = studentGradesForYear.find(g => g.courseId === course.id);
         const gradeDetails = gradeData || emptyGrade;
         
         // This is a simplification. In a real app, teacher assignment would be more complex.
@@ -117,12 +119,13 @@ export default function StudentDashboard() {
             id: course.id, // Use course id as key
             studentId: student.id,
             courseId: course.id,
+            year: parseInt(selectedYear),
             courseName: course?.name,
             teacher: teacher?.name || 'No asignado',
             average,
         }
     })
-  }, [student, studentCourses, grades, users]);
+  }, [student, studentCourses, grades, users, selectedYear]);
 
 
   const filteredData = useMemo(() => {
@@ -134,7 +137,7 @@ export default function StudentDashboard() {
 
   const getCardDescription = () => {
     const courseName = selectedCourse === 'all' ? 'todos los cursos' : courses.find(c => c.id === selectedCourse)?.name;
-    const year = selectedYear; // In a real app, you'd filter by year
+    const year = selectedYear;
     if (selectedBimester === 'all') {
       return `Viendo el resumen anual para ${courseName} del año ${year}.`
     }
@@ -170,7 +173,7 @@ export default function StudentDashboard() {
       toast({
         variant: "destructive",
         title: "Sin datos",
-        description: "No hay calificaciones ingresadas para ningún bimestre.",
+        description: `No hay calificaciones ingresadas para ningún bimestre en el año ${selectedYear}.`,
       });
       setIsSummaryOpen(false);
       setIsSummaryLoading(false);
@@ -201,7 +204,7 @@ export default function StudentDashboard() {
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
-    doc.text(`Reporte de calificaciones - ${student?.name || ''}`, 14, 16);
+    doc.text(`Reporte de calificaciones - ${student?.name || ''} - ${selectedYear}`, 14, 16);
     doc.autoTable({
       startY: 20,
       head: [['Curso', 'Profesor', 'Bim. 1', 'Bim. 2', 'Bim. 3', 'Bim. 4', 'Prom. final']],
@@ -215,7 +218,7 @@ export default function StudentDashboard() {
         d.average,
       ]),
     });
-    doc.save(`calificaciones_${student?.name?.replace(' ', '_')}.pdf`);
+    doc.save(`calificaciones_${student?.name?.replace(' ', '_')}_${selectedYear}.pdf`);
   };
 
   const handleExportExcel = () => {
@@ -230,8 +233,8 @@ export default function StudentDashboard() {
     }));
     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Calificaciones');
-    XLSX.writeFile(workbook, `calificaciones_${student?.name?.replace(' ', '_')}.xlsx`);
+    XLSX.utils.book_append_sheet(workbook, worksheet, `Calificaciones ${selectedYear}`);
+    XLSX.writeFile(workbook, `calificaciones_${student?.name?.replace(' ', '_')}_${selectedYear}.xlsx`);
   };
 
   if (!student) {
@@ -330,7 +333,7 @@ export default function StudentDashboard() {
                    )}
                 </TableHeader>
                 <TableBody>
-                    {filteredData.map(data => {
+                    {filteredData.length > 0 ? filteredData.map(data => {
                         const bimesterKey = selectedBimester as keyof typeof data;
                         const bimesterGrade = selectedBimester !== 'all' && typeof data[bimesterKey] === 'object' ? data[bimesterKey] as any : null;
                         const bimesterScore = bimesterGrade ? calculateBimesterScore(bimesterGrade) : 0;
@@ -369,7 +372,13 @@ export default function StudentDashboard() {
                                 )}
                             </TableRow>
                         )
-                    })}
+                    }) : (
+                        <TableRow>
+                            <TableCell colSpan={selectedBimester === 'all' ? 6 : 5} className="text-center text-muted-foreground">
+                                No hay calificaciones para mostrar en el año {selectedYear}.
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
             </Table>
           </div>
