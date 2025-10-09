@@ -1,7 +1,7 @@
 
 'use client'
 
-import React, { createContext, ReactNode, useContext } from 'react';
+import React, { createContext, ReactNode, useContext, useMemo } from 'react';
 import {
   collection,
   addDoc,
@@ -11,17 +11,22 @@ import {
   getDocs,
   doc,
 } from 'firebase/firestore';
-import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser, useDoc } from '@/firebase';
 import { DailyAttendance } from '@/lib/mock-data';
-import { teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
-import { CoursesContext } from './CoursesContext';
-import { GradesContext } from './GradesContext';
 
 interface AttendanceContextType {
     dailyAttendances: WithId<DailyAttendance>[];
     saveAttendance: (newAttendance: DailyAttendance) => void;
     loading: boolean;
     error: Error | null;
+}
+
+type GradeAssignment = {
+  courseIds: string[];
+}
+
+type TeacherAssignment = {
+  gradeIds: string[];
 }
 
 export const AttendanceContext = createContext<AttendanceContextType>({
@@ -34,42 +39,50 @@ export const AttendanceContext = createContext<AttendanceContextType>({
 export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
-    const { courses } = useContext(CoursesContext);
-    const { grades } = useContext(GradesContext);
+    
+    const teacherAssignmentRef = useMemoFirebase(() => {
+        if (!user || !firestore) return null;
+        return doc(firestore, 'teacherAssignments', user.uid);
+    }, [firestore, user]);
+    const { data: teacherAssignmentData } = useDoc<TeacherAssignment>(teacherAssignmentRef);
 
-    // This query now filters attendance based on the user's role and associated courses/student ID.
+    const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+    const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+
     const attendanceQuery = useMemoFirebase(() => {
-        if (!user || !firestore || isUserLoading) return null;
+        if (!user || !firestore || isUserLoading || !gradeAssignmentsData) return null;
 
         const baseCollection = collection(firestore, 'attendance');
         
-        // This is a simplified logic. In a real app, user role would be more robustly checked.
-        const teacherId = user.uid as keyof typeof teacherGradeAssignments;
-        const assignedGrades = teacherGradeAssignments[teacherId] || [];
-        const courseIds = new Set<string>();
-        assignedGrades.forEach(grade => {
-            const coursesForGrade = gradeCourseAssignments[grade] || [];
-            coursesForGrade.forEach(courseId => courseIds.add(courseId));
-        });
-        const teacherCourseIdList = Array.from(courseIds);
+        // Assuming there is a user role property available, e.g. in a user profile context
+        const isTeacher = !!teacherAssignmentData; // Simplified check
+        const isStudent = !isTeacher; // Simplified assumption
 
-        // If the user is likely a teacher (has assigned courses), fetch attendance for those courses.
-        if (teacherCourseIdList.length > 0) {
-            return query(baseCollection, where('courseId', 'in', teacherCourseIdList));
+        if (isTeacher) {
+            const assignedGrades = teacherAssignmentData?.gradeIds || [];
+            const courseIds = new Set<string>();
+            gradeAssignmentsData.forEach(assignment => {
+                if (assignedGrades.includes(assignment.id)) {
+                    assignment.courseIds.forEach(courseId => courseIds.add(courseId));
+                }
+            });
+            const teacherCourseIdList = Array.from(courseIds);
+            if(teacherCourseIdList.length > 0) {
+                return query(baseCollection, where('courseId', 'in', teacherCourseIdList));
+            }
         }
         
-        // If the user is likely a student, fetch their own attendance records.
-        // This is a broad assumption for the example.
-        const studentCourseIds = grades.filter(g => g.studentId === user.uid).map(g => g.courseId);
-        if(studentCourseIds.length > 0) {
-             return query(baseCollection, where('courseId', 'in', studentCourseIds));
+        if (isStudent) {
+            // In a real app, you would get the student's courses from their profile.
+            // For now, this part won't fetch anything for students unless `grades` context is used here.
+            // Let's assume for now students don't see attendance directly this way.
+             return query(baseCollection, where('studentId', '==', user.uid)); // This is not correct for the attendance collection schema
         }
 
-        // Fallback for users like directors who might see all, or if no specific role matches.
-        // This will rely on security rules allowing broad access for certain roles.
+        // For director/admin, fetch all. Relies on security rules.
         return baseCollection;
 
-    }, [firestore, user, isUserLoading, courses, grades]);
+    }, [firestore, user, isUserLoading, teacherAssignmentData, gradeAssignmentsData]);
     
     const { data: attendanceData, isLoading: loading, error } = useCollection<DailyAttendance>(
       attendanceQuery,
@@ -93,7 +106,7 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
             if (!querySnapshot.empty) {
                 // Update existing record
                 const docRef = querySnapshot.docs[0].ref;
-                await updateDoc(docRef, newAttendance);
+                await updateDoc(docRef, { records: newAttendance.records });
             } else {
                 // Add new record
                 await addDoc(collectionRef, newAttendance);

@@ -14,20 +14,23 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { teacherGradeAssignments } from '@/lib/mock-data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { UsersContext } from '@/context/UsersContext';
 import { CoursesContext } from '@/context/CoursesContext';
-import { collection, getDocs, query, or, where, Timestamp } from 'firebase/firestore';
+import { collection, getDocs, query, or, where, Timestamp, doc } from 'firebase/firestore';
 
 type GradeAssignment = {
   courseIds: string[];
+}
+
+type TeacherAssignment = {
+  gradeIds: string[];
 }
 
 export default function NotificationsPage() {
@@ -46,14 +49,16 @@ export default function NotificationsPage() {
     const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
     const { data: assignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
+    const teacherAssignmentRef = useMemoFirebase(() => {
+        if (!user || !firestore) return null;
+        return doc(firestore, 'teacherAssignments', user.uid);
+    }, [firestore, user]);
+    const { data: teacherAssignmentData } = useDoc<TeacherAssignment>(teacherAssignmentRef);
+
     const teacherCourses = useMemo(() => {
-        if (!user || !assignmentsData || !courses) return [];
+        if (!teacherAssignmentData || !assignmentsData || !courses) return [];
         
-        // This is still using mock data for teacher-to-grade assignments.
-        // A better approach would be to have teacher assignments in Firestore as well.
-        const teacherId = user.uid as keyof typeof teacherGradeAssignments;
-        const assignedGrades = teacherGradeAssignments[teacherId] || [];
-        
+        const assignedGrades = teacherAssignmentData.gradeIds || [];
         const courseIds = new Set<string>();
         
         assignmentsData.forEach(assignment => {
@@ -63,7 +68,7 @@ export default function NotificationsPage() {
         });
 
         return courses.filter(course => courseIds.has(course.id));
-    }, [user, courses, assignmentsData]);
+    }, [teacherAssignmentData, assignmentsData, courses]);
 
     useEffect(() => {
       const fetchNotifications = async () => {

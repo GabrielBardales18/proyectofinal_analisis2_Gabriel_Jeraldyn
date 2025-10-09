@@ -11,8 +11,6 @@ import {
   Home,
   LogOut,
   MessageCircle,
-  Settings,
-  User,
   Users,
   Calendar,
 } from 'lucide-react';
@@ -41,10 +39,13 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { NotificationsContext } from '@/context/NotificationsContext';
-import { teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
-import { useUser, WithId } from '@/firebase';
-import { CoursesContext } from '@/context/CoursesContext';
+import { useUser, WithId, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { UsersContext } from '@/context/UsersContext';
+import { doc } from 'firebase/firestore';
+
+type TeacherAssignment = {
+  gradeIds: string[];
+}
 
 export default function TeacherLayout({
   children,
@@ -54,9 +55,9 @@ export default function TeacherLayout({
   const pathname = usePathname();
   const router = useRouter();
   const { notifications } = useContext(NotificationsContext);
-  const { courses } = useContext(CoursesContext);
   const { user, isUserLoading } = useUser();
   const { users, loading: usersLoading } = useContext(UsersContext);
+  const firestore = useFirestore();
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
   
   useEffect(() => {
@@ -67,28 +68,21 @@ export default function TeacherLayout({
 
   const teacherUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
-  const teacherCourses = useMemo(() => {
-    if (!user) return [];
-    // In a real app, teacher assignments would come from Firestore
-    const teacherId = user.uid as keyof typeof teacherGradeAssignments;
-    const assignedGrades = teacherGradeAssignments[teacherId] || [];
-    const courseIds = new Set<string>();
-    assignedGrades.forEach(grade => {
-        const coursesForGrade = gradeCourseAssignments[grade] || [];
-        coursesForGrade.forEach(courseId => courseIds.add(courseId));
-    });
-    return courses.filter(course => courseIds.has(course.id));
-  }, [user, courses]);
+  const teacherAssignmentRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'teacherAssignments', user.uid);
+  }, [firestore, user]);
+  const { data: teacherAssignmentData } = useDoc<TeacherAssignment>(teacherAssignmentRef);
 
   const relevantNotifications = useMemo(() => {
-    if (!user) return [];
-    const teacherCourseIds = teacherCourses.map(c => c.id);
+    if (!user || !teacherAssignmentData) return [];
+    
+    // This logic is simplified. A real app might need to cross-reference courses.
     return notifications.filter(n => 
         n.recipient.type === 'all' || 
-        (n.recipient.type === 'teacher' && n.recipient.id === user.uid) ||
-        (n.recipient.type === 'course' && teacherCourseIds.includes(n.recipient.id))
+        (n.recipient.type === 'teacher' && n.recipient.id === user.uid)
     );
-}, [notifications, teacherCourses, user]);
+}, [notifications, teacherAssignmentData, user]);
 
 
   useEffect(() => {

@@ -10,20 +10,23 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { teacherGradeAssignments } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { useFirestore, useUser, useCollection, useMemoFirebase, WithId } from '@/firebase';
+import { useFirestore, useUser, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { CoursesContext } from '@/context/CoursesContext';
 import { GradesContext } from '@/context/GradesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { UsersContext } from '@/context/UsersContext';
-import { collection } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 
 type GradeAssignment = {
   courseIds: string[];
+}
+
+type TeacherAssignment = {
+  gradeIds: string[];
 }
 
 export default function CoursesPage() {
@@ -35,29 +38,30 @@ export default function CoursesPage() {
   const { grades } = useContext(GradesContext);
 
   const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
-  const { data: assignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+  const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+
+  const teacherAssignmentRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'teacherAssignments', user.uid);
+  }, [firestore, user]);
+  const { data: teacherAssignmentData } = useDoc<TeacherAssignment>(teacherAssignmentRef);
 
   const teacher = useMemo(() => users.find(u => u.id === user?.uid), [users, user]);
 
   const teacherCourses = useMemo(() => {
-    if (!user || !assignmentsData) return [];
+    if (!teacherAssignmentData || !gradeAssignmentsData) return [];
     
-    // This is still using mock data for teacher-to-grade assignments.
-    const teacherId = user.uid as keyof typeof teacherGradeAssignments;
-    const assignedGrades = teacherGradeAssignments[teacherId] || [];
-    
+    const assignedGrades = teacherAssignmentData.gradeIds || [];
     const courseIds = new Set<string>();
     
-    // Get courses from the fetched assignments
-    assignmentsData.forEach(assignment => {
-        // The document ID is the grade name, e.g., "Primer Grado"
+    gradeAssignmentsData.forEach(assignment => {
         if (assignedGrades.includes(assignment.id)) {
             assignment.courseIds.forEach(courseId => courseIds.add(courseId));
         }
     });
 
     return courses.filter(course => courseIds.has(course.id));
-  }, [user, courses, assignmentsData]);
+  }, [teacherAssignmentData, gradeAssignmentsData, courses]);
 
   const coursesWithStudentCount = useMemo(() => teacherCourses.map(course => {
     const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));

@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { AttendanceStatus, Student, teacherGradeAssignments, gradeCourseAssignments } from '@/lib/mock-data';
+import { AttendanceStatus, Student } from '@/lib/mock-data';
 import { Calendar as CalendarIcon, Save, CheckCheck, File, Sheet } from 'lucide-react';
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -41,10 +41,11 @@ import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { useToast } from '@/hooks/use-toast';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { CoursesContext } from '@/context/CoursesContext';
 import { GradesContext } from '@/context/GradesContext';
 import { StudentsContext } from '@/context/StudentsContext';
+import { doc, collection } from 'firebase/firestore';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -52,26 +53,47 @@ declare module 'jspdf' {
   }
 }
 
+type GradeAssignment = {
+  courseIds: string[];
+}
+
+type TeacherAssignment = {
+  gradeIds: string[];
+}
+
 export default function TeacherStudentsPage() {
     const searchParams = useSearchParams();
     const courseIdFromQuery = searchParams.get('courseId');
     const { toast } = useToast();
     const { user } = useUser();
+    const firestore = useFirestore();
     const { courses } = useContext(CoursesContext);
     const { grades } = useContext(GradesContext);
     const { students } = useContext(StudentsContext);
     
+    const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+    const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+
+    const teacherAssignmentRef = useMemoFirebase(() => {
+      if (!user || !firestore) return null;
+      return doc(firestore, 'teacherAssignments', user.uid);
+    }, [firestore, user]);
+    const { data: teacherAssignmentData } = useDoc<TeacherAssignment>(teacherAssignmentRef);
+
     const teacherCourses = useMemo(() => {
-        if (!user) return [];
-        const teacherId = user.uid as keyof typeof teacherGradeAssignments;
-        const assignedGrades = teacherGradeAssignments[teacherId] || [];
+        if (!teacherAssignmentData || !gradeAssignmentsData) return [];
+        
+        const assignedGrades = teacherAssignmentData.gradeIds || [];
         const courseIds = new Set<string>();
-        assignedGrades.forEach(grade => {
-            const coursesForGrade = gradeCourseAssignments[grade] || [];
-            coursesForGrade.forEach(courseId => courseIds.add(courseId));
+        
+        gradeAssignmentsData.forEach(assignment => {
+            if (assignedGrades.includes(assignment.id)) {
+                assignment.courseIds.forEach(courseId => courseIds.add(courseId));
+            }
         });
+
         return courses.filter(course => courseIds.has(course.id));
-    }, [user, courses]);
+    }, [teacherAssignmentData, gradeAssignmentsData, courses]);
 
     const [selectedCourse, setSelectedCourse] = useState(courseIdFromQuery || (teacherCourses.length > 0 ? teacherCourses[0].id : ''));
     const [date, setDate] = useState<Date>(new Date());
@@ -113,8 +135,10 @@ export default function TeacherStudentsPage() {
     useEffect(() => {
         if (courseIdFromQuery && teacherCourses.some(c => c.id === courseIdFromQuery)) {
             setSelectedCourse(courseIdFromQuery);
+        } else if (teacherCourses.length > 0 && !selectedCourse) {
+            setSelectedCourse(teacherCourses[0].id);
         }
-    }, [courseIdFromQuery, teacherCourses]);
+    }, [courseIdFromQuery, teacherCourses, selectedCourse]);
     
     const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
         setCurrentAttendance(prev => {

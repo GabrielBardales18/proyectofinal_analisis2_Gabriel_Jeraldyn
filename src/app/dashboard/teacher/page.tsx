@@ -19,14 +19,15 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getAverage, teacherGradeAssignments, gradeCourseAssignments, calculateBimesterScore } from '@/lib/mock-data';
+import { getAverage, calculateBimesterScore } from '@/lib/mock-data';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { ChartContainer, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { useMemo, useContext } from 'react';
 import { GradesContext } from '@/context/GradesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { CoursesContext } from '@/context/CoursesContext';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 
 
 const chartConfig = {
@@ -50,25 +51,44 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
+type GradeAssignment = {
+  courseIds: string[];
+}
+
+type TeacherAssignment = {
+  gradeIds: string[];
+}
+
 export default function TeacherDashboard() {
   const { grades } = useContext(GradesContext);
   const { students } = useContext(StudentsContext);
   const { courses } = useContext(CoursesContext);
   const { user } = useUser();
+  const firestore = useFirestore();
+
+  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+
+  const teacherAssignmentRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'teacherAssignments', user.uid);
+  }, [firestore, user]);
+  const { data: teacherAssignmentData } = useDoc<TeacherAssignment>(teacherAssignmentRef);
   
   const teacherCourses = useMemo(() => {
-    if (!user) return [];
-    // This part still uses mock data for assignments.
-    // In a real app, this should be fetched from Firestore, e.g., a 'teachers' collection.
-    const teacherId = user.uid as keyof typeof teacherGradeAssignments;
-    const assignedGrades = teacherGradeAssignments[teacherId] || [];
+    if (!teacherAssignmentData || !gradeAssignmentsData) return [];
+    
+    const assignedGrades = teacherAssignmentData.gradeIds || [];
     const courseIds = new Set<string>();
-    assignedGrades.forEach(grade => {
-        const coursesForGrade = gradeCourseAssignments[grade] || [];
-        coursesForGrade.forEach(courseId => courseIds.add(courseId));
+    
+    gradeAssignmentsData.forEach(assignment => {
+        if (assignedGrades.includes(assignment.id)) {
+            assignment.courseIds.forEach(courseId => courseIds.add(courseId));
+        }
     });
+
     return courses.filter(course => courseIds.has(course.id));
-  }, [user, courses]);
+  }, [teacherAssignmentData, gradeAssignmentsData, courses]);
   
   const teacherCourseIds = useMemo(() => teacherCourses.map(c => c.id), [teacherCourses]);
 
