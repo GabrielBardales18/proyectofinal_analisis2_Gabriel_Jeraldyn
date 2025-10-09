@@ -10,38 +10,54 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { gradeCourseAssignments, teacherGradeAssignments } from '@/lib/mock-data';
+import { teacherGradeAssignments } from '@/lib/mock-data';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { useUser } from '@/firebase';
+import { useFirestore, useUser, useCollection, useMemoFirebase, WithId } from '@/firebase';
 import { CoursesContext } from '@/context/CoursesContext';
 import { GradesContext } from '@/context/GradesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { UsersContext } from '@/context/UsersContext';
+import { collection } from 'firebase/firestore';
+
+type GradeAssignment = {
+  courseIds: string[];
+}
 
 export default function CoursesPage() {
   const { user } = useUser();
+  const firestore = useFirestore();
   const { users } = useContext(UsersContext);
   const { students } = useContext(StudentsContext);
   const { courses } = useContext(CoursesContext);
   const { grades } = useContext(GradesContext);
 
+  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const { data: assignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+
   const teacher = useMemo(() => users.find(u => u.id === user?.uid), [users, user]);
 
   const teacherCourses = useMemo(() => {
-    if (!user) return [];
-    // This is still using mock data for assignments. In a real app, this should come from Firestore.
+    if (!user || !assignmentsData) return [];
+    
+    // This is still using mock data for teacher-to-grade assignments.
     const teacherId = user.uid as keyof typeof teacherGradeAssignments;
     const assignedGrades = teacherGradeAssignments[teacherId] || [];
+    
     const courseIds = new Set<string>();
-    assignedGrades.forEach(grade => {
-        const coursesForGrade = gradeCourseAssignments[grade] || [];
-        coursesForGrade.forEach(courseId => courseIds.add(courseId));
+    
+    // Get courses from the fetched assignments
+    assignmentsData.forEach(assignment => {
+        // The document ID is the grade name, e.g., "Primer Grado"
+        if (assignedGrades.includes(assignment.id)) {
+            assignment.courseIds.forEach(courseId => courseIds.add(courseId));
+        }
     });
+
     return courses.filter(course => courseIds.has(course.id));
-  }, [user, courses]);
+  }, [user, courses, assignmentsData]);
 
   const coursesWithStudentCount = useMemo(() => teacherCourses.map(course => {
     const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));
@@ -77,7 +93,6 @@ export default function CoursesPage() {
                     <div className="flex -space-x-2 overflow-hidden">
                        {students.slice(0, 3).map(student => (
                           <Avatar key={student.id} className="h-8 w-8 border-2 border-background">
-                            <AvatarImage src="" data-ai-hint="student avatar" />
                             <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
                           </Avatar>
                        ))}

@@ -33,11 +33,27 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { CoursesContext } from '@/context/CoursesContext';
+import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { collection, doc, setDoc } from 'firebase/firestore';
 
-// NOTE: This component is now partially hardcoded as grade-course assignments
-// are not stored in Firestore in this version.
+type GradeAssignment = {
+  id?: string;
+  courseIds: string[];
+}
+
 export default function DirectorGradesPage() {
-  const [assignments, setAssignments] = useState<Record<string, string[]>>({});
+  const firestore = useFirestore();
+  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const { data: assignmentsData, isLoading } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+
+  const assignments: Record<string, string[]> = useMemo(() => {
+    if (!assignmentsData) return {};
+    return assignmentsData.reduce((acc, item) => {
+      acc[item.id] = item.courseIds;
+      return acc;
+    }, {} as Record<string, string[]>);
+  }, [assignmentsData]);
+
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedGrade, setSelectedGrade] = useState<string | null>(null);
   const { toast } = useToast();
@@ -52,13 +68,18 @@ export default function DirectorGradesPage() {
     setIsFormOpen(false);
   };
 
-  const handleUpdateAssignments = (gradeName: string, courseIds: string[]) => {
-    // In a real app, this would update a 'grades' collection in Firestore
+  const handleUpdateAssignments = async (gradeName: string, courseIds: string[]) => {
+    if (!firestore) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "No se pudo conectar a la base de datos."
+        });
+        return;
+    }
     try {
-      setAssignments(prev => ({
-        ...prev,
-        [gradeName]: courseIds,
-      }));
+      const gradeDocRef = doc(firestore, 'gradeAssignments', gradeName);
+      await setDoc(gradeDocRef, { courseIds });
       toast({
         title: 'Éxito',
         description: `Cursos para ${gradeName} actualizados.`,
@@ -93,7 +114,11 @@ export default function DirectorGradesPage() {
                 <TableRow key={grade}>
                   <TableCell className="font-medium">{grade}</TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{(assignments[grade] || []).length} cursos</Badge>
+                    {isLoading ? (
+                         <Badge variant="secondary">Cargando...</Badge>
+                    ) : (
+                        <Badge variant="secondary">{(assignments[grade] || []).length} cursos</Badge>
+                    )}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm" onClick={() => openAssignmentForm(grade)}>
@@ -134,7 +159,7 @@ function AssignmentForm({
   assignments: string[];
   onSave: (gradeName: string, courseIds: string[]) => void;
 }) {
-  const { courses: mockCourses } = useContext(CoursesContext);
+  const { courses: mockCourses, loading } = useContext(CoursesContext);
   const [selectedCourses, setSelectedCourses] = useState(assignments);
 
   const handleCheckboxChange = (courseId: string) => {
@@ -162,8 +187,9 @@ function AssignmentForm({
         <div className="space-y-4 py-4">
           <div className="space-y-3">
             <Label>Cursos disponibles</Label>
-            <div className="space-y-2 rounded-md border p-4">
-                {mockCourses.length > 0 ? (
+            <div className="space-y-2 rounded-md border p-4 max-h-60 overflow-y-auto">
+                {loading ? <p className="text-sm text-muted-foreground text-center py-2">Cargando cursos...</p> 
+                : mockCourses.length > 0 ? (
                     mockCourses.map(course => (
                         <div key={course.id} className="flex items-center space-x-2">
                             <Checkbox
