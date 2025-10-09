@@ -126,11 +126,19 @@ export const calculateBimesterScore = (bimester: BimesterGrade | undefined): num
 };
 
 export const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) => {
-    const bimester1Score = calculateBimesterScore(grade.bimestre1);
-    const bimester2Score = calculateBimesterScore(grade.bimestre2);
-    const bimester3Score = calculateBimesterScore(grade.bimestre3);
-    const bimester4Score = calculateBimesterScore(grade.bimestre4);
+    const scores = [
+        calculateBimesterScore(grade.bimestre1),
+        calculateBimesterScore(grade.bimestre2),
+        calculateBimesterScore(grade.bimestre3),
+        calculateBimesterScore(grade.bimestre4)
+    ];
     
-    const sum = bimester1Score + bimester2Score + bimester3Score + bimester4Score;
-    return Math.round(sum / 4) || 0;
+    const gradedBimesters = scores.filter(score => score > 0);
+    
+    if (gradedBimesters.length === 0) {
+        return 0;
+    }
+    
+    const sum = gradedBimesters.reduce((acc, score) => acc + score, 0);
+    return Math.round(sum / gradedBimesters.length) || 0;
 }
