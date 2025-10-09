@@ -265,7 +265,7 @@ function UserFormDialog({ isOpen, onClose, onSubmit, user }: { isOpen: boolean, 
                {user && <p className="text-xs text-muted-foreground">El correo electrónico no se puede cambiar.</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Contraseña</Label>
+              <Label htmlFor="password">{user ? 'Nueva contraseña (opcional)' : 'Contraseña'}</Label>
               <div className="relative">
                 <Input id="password" name="password" type={showPassword ? 'text' : 'password'} placeholder={user ? 'Dejar en blanco para no cambiar' : ''} required={!user} />
                 <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={() => setShowPassword(prev => !prev)}>

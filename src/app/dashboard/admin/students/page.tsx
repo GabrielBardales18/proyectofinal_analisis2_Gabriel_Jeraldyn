@@ -206,7 +206,7 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
                     <Input id="current-password" name="current-password" type="text" defaultValue={student.password} readOnly disabled />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="password">Nueva contraseña</Label>
+                    <Label htmlFor="password">Nueva contraseña (opcional)</Label>
                     <Input id="password" name="password" type="password" placeholder="Dejar en blanco para no cambiar" />
                 </div>
                 <div className="space-y-2">

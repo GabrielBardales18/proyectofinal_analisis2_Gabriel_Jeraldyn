@@ -61,11 +61,20 @@ export default function DirectorNotificationsPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !description || !recipientId || !user) {
+    if (!title || !description || !user) {
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: 'Por favor, complete todos los campos.',
+        title: 'Campos incompletos',
+        description: 'Por favor, complete el título y el mensaje.',
+      });
+      return;
+    }
+    
+    if (recipientType !== 'all' && !recipientId) {
+       toast({
+        variant: 'destructive',
+        title: 'Campos incompletos',
+        description: 'Por favor, seleccione un destinatario específico.',
       });
       return;
     }
@@ -77,7 +86,7 @@ export default function DirectorNotificationsPage() {
         senderId: user.uid,
         recipient: {
           type: recipientType,
-          id: recipientId,
+          id: recipientType === 'all' ? 'all' : recipientId,
         },
         date: new Date().toISOString(),
       });
@@ -165,7 +174,7 @@ export default function DirectorNotificationsPage() {
             {recipientType === 'course' && (
                 <div className="space-y-2">
                 <Label htmlFor="course-select">Curso</Label>
-                <Select value={recipientId} onValueChange={setRecipientId}>
+                <Select value={recipientId} onValueChange={setRecipientId} required>
                     <SelectTrigger id="course-select">
                         <SelectValue placeholder="Seleccione un curso" />
                     </SelectTrigger>
@@ -181,7 +190,7 @@ export default function DirectorNotificationsPage() {
             {recipientType === 'teacher' && (
                 <div className="space-y-2">
                 <Label htmlFor="teacher-select">Profesor</Label>
-                <Select value={recipientId} onValueChange={setRecipientId}>
+                <Select value={recipientId} onValueChange={setRecipientId} required>
                     <SelectTrigger id="teacher-select">
                         <SelectValue placeholder="Seleccione un profesor" />
                     </SelectTrigger>

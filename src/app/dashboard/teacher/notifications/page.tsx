@@ -189,7 +189,7 @@ export default function NotificationsPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                   <Label htmlFor="course">Curso</Label>
-                  <Select value={courseId} onValueChange={setCourseId}>
+                  <Select value={courseId} onValueChange={setCourseId} required>
                       <SelectTrigger id="course">
                           <SelectValue placeholder="Seleccione un curso" />
                       </SelectTrigger>

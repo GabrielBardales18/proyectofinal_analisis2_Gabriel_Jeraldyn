@@ -241,6 +241,15 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
             return;
         }
 
+        if (!title || !category) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Por favor, complete todos los campos obligatorios.',
+            });
+            return;
+        }
+
         const eventData = { title, description, category, date };
 
         if (event) {
