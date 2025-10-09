@@ -228,6 +228,13 @@ export default function TeacherStudentsPage() {
         XLSX.writeFile(workbook, `asistencia_${courseName}_${format(date, "yyyy-MM-dd")}.xlsx`);
     };
 
+    const statusTranslations: {[key in AttendanceStatus]: string} = {
+        presente: "Presente",
+        ausente: "Ausente",
+        tardanza_justificada: "Tardanza Justificada",
+        tardanza_no_justificada: "Tardanza No Justificada"
+    }
+
     return (
         <div className="grid gap-6">
             <Card>
@@ -237,16 +244,6 @@ export default function TeacherStudentsPage() {
                         <CardDescription>
                             Selecciona un curso y una fecha para registrar o consultar la asistencia.
                         </CardDescription>
-                    </div>
-                     <div className="flex gap-2 flex-wrap">
-                        <Button variant="outline" onClick={handleExportPDF} disabled={studentsInCourse.length === 0}>
-                            <File className="mr-2 h-4 w-4" />
-                            PDF
-                        </Button>
-                        <Button variant="outline" onClick={handleExportExcel} disabled={studentsInCourse.length === 0}>
-                            <Sheet className="mr-2 h-4 w-4" />
-                            Excel
-                        </Button>
                     </div>
                 </CardHeader>
                 <CardContent>
@@ -339,6 +336,58 @@ export default function TeacherStudentsPage() {
                             </div>
                         </>
                     )}
+                </CardContent>
+            </Card>
+            
+            <Card>
+                <CardHeader>
+                    <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                        <div>
+                            <CardTitle>Vista previa del reporte de asistencia</CardTitle>
+                            <CardDescription>
+                                Así se verán los datos al exportar el reporte para la fecha seleccionada.
+                            </CardDescription>
+                        </div>
+                        <div className="flex gap-2 flex-wrap">
+                            <Button variant="outline" onClick={handleExportPDF} disabled={studentsInCourse.length === 0}>
+                                <File className="mr-2 h-4 w-4" />
+                                PDF
+                            </Button>
+                            <Button variant="outline" onClick={handleExportExcel} disabled={studentsInCourse.length === 0}>
+                                <Sheet className="mr-2 h-4 w-4" />
+                                Excel
+                            </Button>
+                        </div>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="overflow-x-auto">
+                        {currentAttendance.length > 0 ? (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Estudiante</TableHead>
+                                        <TableHead>Grado</TableHead>
+                                        <TableHead>Estado</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {currentAttendance.map(record => {
+                                        const student = studentsInCourse.find(s => s.id === record.studentId);
+                                        return (
+                                            <TableRow key={record.studentId}>
+                                                <TableCell>{student?.name || 'Desconocido'}</TableCell>
+                                                <TableCell>{student?.grade || ''}</TableCell>
+                                                <TableCell>{statusTranslations[record.status]}</TableCell>
+                                            </TableRow>
+                                        )
+                                    })}
+                                </TableBody>
+                            </Table>
+                        ) : (
+                            <p className="text-center text-sm text-muted-foreground py-4">No hay estudiantes en este curso para mostrar.</p>
+                        )}
+                    </div>
                 </CardContent>
             </Card>
         </div>
