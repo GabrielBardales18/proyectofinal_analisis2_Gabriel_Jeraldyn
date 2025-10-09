@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/select"
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { File, Sheet } from 'lucide-react';
+import { File, Sheet, Sparkles, Wand } from 'lucide-react';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -38,6 +38,10 @@ import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { StudentsContext } from '@/context/StudentsContext';
 import { UsersContext } from '@/context/UsersContext';
 import { doc } from 'firebase/firestore';
+import { StudentPerformanceInput, StudentPerformanceOutput, summarizeStudentPerformance } from '@/ai/flows/summarize-performance';
+import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -72,6 +76,7 @@ export default function StudentDashboard() {
   const { students } = useContext(StudentsContext);
   const { users } = useContext(UsersContext);
   const firestore = useFirestore();
+  const { toast } = useToast();
   
   const student = useMemo(() => students.find(s => s.id === user?.uid), [user, students]);
 
@@ -91,6 +96,9 @@ export default function StudentDashboard() {
   const [selectedYear, setSelectedYear] = useState('2024');
   const [selectedCourse, setSelectedCourse] = useState('all');
   const [selectedBimester, setSelectedBimester] = useState('all');
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [summaryContent, setSummaryContent] = useState<StudentPerformanceOutput | null>(null);
+  const [isSummaryLoading, setIsSummaryLoading] = useState(false);
 
   const combinedData: GradeWithCourseInfo[] = useMemo(() => {
     if (!student) return [];
@@ -131,6 +139,64 @@ export default function StudentDashboard() {
     }
     return `Desglose de notas para el ${selectedBimester.replace('bimestre', 'Bimestre ')} en ${courseName} del año ${year}.`
   }
+  
+  const handleGenerateSummary = async () => {
+    if (!student || combinedData.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "Sin datos",
+        description: "No hay calificaciones registradas para generar un resumen.",
+      });
+      return;
+    }
+
+    setIsSummaryOpen(true);
+    setIsSummaryLoading(true);
+    setSummaryContent(null);
+    
+    const isBimesterValid = (b?: BimesterGrade) => b && (b.actividades > 0 || b.parcial > 0 || b.examen > 0);
+
+    const gradesForAI = combinedData.map(grade => {
+        const courseGrade: any = { courseName: grade.courseName };
+        if (isBimesterValid(grade.bimestre1)) courseGrade.bimestre1 = grade.bimestre1;
+        if (isBimesterValid(grade.bimestre2)) courseGrade.bimestre2 = grade.bimestre2;
+        if (isBimesterValid(grade.bimestre3)) courseGrade.bimestre3 = grade.bimestre3;
+        if (isBimesterValid(grade.bimestre4)) courseGrade.bimestre4 = grade.bimestre4;
+        return courseGrade;
+    }).filter(g => Object.keys(g).length > 1); // Filter out courses with no valid bimesters
+
+    if (gradesForAI.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "Sin datos",
+        description: "No hay calificaciones ingresadas para ningún bimestre.",
+      });
+      setIsSummaryOpen(false);
+      setIsSummaryLoading(false);
+      return;
+    }
+
+    const performanceInput: StudentPerformanceInput = {
+      studentName: student.name,
+      grades: gradesForAI,
+    };
+
+    try {
+      const summary = await summarizeStudentPerformance(performanceInput);
+      setSummaryContent(summary);
+    } catch (error) {
+      console.error("Error generating summary:", error);
+      toast({
+        variant: "destructive",
+        title: "Error de IA",
+        description: "No se pudo generar el resumen de rendimiento.",
+      });
+      setIsSummaryOpen(false);
+    } finally {
+      setIsSummaryLoading(false);
+    }
+  };
+
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
@@ -229,9 +295,15 @@ export default function StudentDashboard() {
         </div>
       </div>
       <Card>
-        <CardHeader>
-            <CardTitle>Resumen de calificaciones</CardTitle>
-            <CardDescription>{getCardDescription()}</CardDescription>
+        <CardHeader className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div>
+              <CardTitle>Resumen de calificaciones</CardTitle>
+              <CardDescription>{getCardDescription()}</CardDescription>
+            </div>
+            <Button onClick={handleGenerateSummary}>
+              <Sparkles className="mr-2 h-4 w-4" />
+              Generar Resumen con IA
+            </Button>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -302,6 +374,71 @@ export default function StudentDashboard() {
           </div>
         </CardContent>
         </Card>
+        <SummaryDialog
+            isOpen={isSummaryOpen}
+            onClose={() => setIsSummaryOpen(false)}
+            summary={summaryContent}
+            studentName={student.name}
+            isLoading={isSummaryLoading}
+        />
     </div>
   );
+}
+
+
+function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { isOpen: boolean, onClose: () => void, summary: StudentPerformanceOutput | null, studentName?: string, isLoading: boolean }) {
+  if (!isOpen) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Wand />
+            Resumen de rendimiento de {studentName}
+          </DialogTitle>
+          <DialogDescription>
+            Este resumen fue generado por IA. Úsalo como una guía y no como una evaluación definitiva.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto pr-4">
+          {isLoading ? (
+            <div className="space-y-4">
+                <Skeleton className="h-4 w-1/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-4/5" />
+                 <Skeleton className="h-4 w-1/3 mt-4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+            </div>
+          ) : summary ? (
+            <>
+              <div>
+                <h3 className="font-semibold mb-2">Resumen general</h3>
+                <p className="text-sm text-muted-foreground">{summary.summary}</p>
+              </div>
+              <div>
+                <h3 className="font-semibold mb-2">Puntos fuertes</h3>
+                <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                  {summary.strengths.map((item, i) => <li key={i}>{item}</li>)}
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-semibold mb-2">Áreas de mejora</h3>
+                <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                  {summary.areasForImprovement.map((item, i) => <li key={i}>{item}</li>)}
+                </ul>
+              </div>
+            </>
+          ) : (
+             <p className="text-sm text-muted-foreground text-center">No se pudo cargar el resumen.</p>
+          )}
+        </div>
+        <DialogFooter>
+          <Button onClick={onClose}>Cerrar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
 }
