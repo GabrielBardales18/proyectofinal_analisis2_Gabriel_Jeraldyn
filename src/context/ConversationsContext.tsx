@@ -117,11 +117,11 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
     };
 
     const handleStartNewConversation = async (recipientId: string, text: string, senderId: string): Promise<string | undefined> => {
-        if(!firestore || !recipientId || !text.trim()) return undefined;
-
+        if (!firestore || !recipientId || !text.trim()) return undefined;
+    
         const conversationId = getConversationId(senderId, recipientId);
         const conversationRef = doc(firestore, 'conversations', conversationId);
-
+    
         const newMessage: FirestoreMessage = {
             senderId,
             text,
@@ -130,19 +130,25 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
     
         try {
             const docSnap = await getDoc(conversationRef);
-
-            if(docSnap.exists()){
+    
+            if (docSnap.exists()) {
                 // Conversation already exists, just add the message
                 await updateDoc(conversationRef, {
                     messages: arrayUnion(newMessage)
                 });
             } else {
-                // Conversation does not exist, create it with the first message
-                const newConversation: Conversation = {
+                // Conversation does not exist, create it first...
+                const newConversation: Omit<Conversation, 'messages'> & { createdAt: any, messages: Message[] } = {
                     participants: [senderId, recipientId],
-                    messages: [newMessage]
+                    createdAt: serverTimestamp(),
+                    messages: [] // Start with an empty array
                 };
                 await setDoc(conversationRef, newConversation);
+    
+                // ...then update it with the first message.
+                await updateDoc(conversationRef, {
+                    messages: arrayUnion(newMessage)
+                });
             }
             return conversationId;
         } catch (e) {
