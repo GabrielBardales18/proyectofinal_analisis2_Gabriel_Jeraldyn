@@ -46,7 +46,7 @@ export default function NotificationsPage() {
     const [description, setDescription] = useState('');
     const { toast } = useToast();
 
-    const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+    const gradeAssignmentsCollection = useMemoFirebase(() => (firestore && user) ? collection(firestore, 'gradeAssignments') : null, [firestore, user]);
     const { data: assignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
     const teacherAssignmentRef = useMemoFirebase(() => {

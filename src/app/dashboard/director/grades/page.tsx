@@ -33,7 +33,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { CoursesContext } from '@/context/CoursesContext';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { collection, doc, setDoc } from 'firebase/firestore';
 
 type GradeAssignment = {
@@ -42,8 +42,9 @@ type GradeAssignment = {
 }
 
 export default function DirectorGradesPage() {
+  const { user } = useUser();
   const firestore = useFirestore();
-  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const gradeAssignmentsCollection = useMemoFirebase(() => (firestore && user) ? collection(firestore, 'gradeAssignments') : null, [firestore, user]);
   const { data: assignmentsData, isLoading } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
   const assignments: Record<string, string[]> = useMemo(() => {

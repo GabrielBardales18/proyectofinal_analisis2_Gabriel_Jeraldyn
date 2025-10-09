@@ -27,7 +27,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GradesContext } from '@/context/GradesContext';
 import { CoursesContext } from '@/context/CoursesContext';
 import { StudentsContext } from '@/context/StudentsContext';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 type GradeAssignment = {
@@ -57,9 +57,9 @@ export default function CourseDetailPage() {
   const { students } = useContext(StudentsContext);
   const course = courses.find(c => c.id === courseId);
   const { grades } = useContext(GradesContext);
-
+  const { user } = useUser();
   const firestore = useFirestore();
-  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const gradeAssignmentsCollection = useMemoFirebase(() => (firestore && user) ? collection(firestore, 'gradeAssignments') : null, [firestore, user]);
   const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
   const gradesTaughtIn = useMemo(() => {

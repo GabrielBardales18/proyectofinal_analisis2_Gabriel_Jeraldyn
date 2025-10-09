@@ -74,7 +74,7 @@ export default function CourseDetailPage() {
   const course = courses.find(c => c.id === courseId);
   const teacher = users.find(u => u.id === user?.uid);
 
-  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const gradeAssignmentsCollection = useMemoFirebase(() => (firestore && user) ? collection(firestore, 'gradeAssignments') : null, [firestore, user]);
   const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
   const teacherAssignmentRef = useMemoFirebase(() => {
@@ -270,57 +270,59 @@ export default function CourseDetailPage() {
           <CardDescription>Ver y editar el rendimiento de los estudiantes para el año {selectedYear}. Utilice la IA para generar resúmenes.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Estudiante</TableHead>
-                <TableHead className="text-center">Prom.</TableHead>
-                <TableHead className="text-center">Bim. 1</TableHead>
-                <TableHead className="text-center">Bim. 2</TableHead>
-                <TableHead className="text-center">Bim. 3</TableHead>
-                <TableHead className="text-center">Bim. 4</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {combinedData.map((data) => (
-                <TableRow key={data.studentId}>
-                  <TableCell className="font-medium">{data.studentName}</TableCell>
-                   <TableCell className="text-center">
-                     <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                            className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
-                      {data.average}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre1)}</TableCell>
-                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre2)}</TableCell>
-                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre3)}</TableCell>
-                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre4)}</TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="outline" size="sm" onClick={() => handleGenerateSummary(data)}>
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        Resumen IA
-                    </Button>
-                    <Dialog open={isFormOpen && editingGrade?.studentId === data.studentId} onOpenChange={(isOpen) => !isOpen && handleCloseForm()}>
-                      <DialogTrigger asChild>
-                        <Button variant="ghost" size="icon" onClick={() => handleOpenForm(data)}>
-                            <PenSquare className="h-4 w-4" />
-                            <span className="sr-only">Editar calificación</span>
-                        </Button>
-                      </DialogTrigger>
-                      {editingGrade && (
-                        <GradeFormDialog
-                            onSubmit={handleUpdateGrade}
-                            grade={editingGrade}
-                            onClose={handleCloseForm}
-                        />
-                      )}
-                    </Dialog>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Estudiante</TableHead>
+                  <TableHead className="text-center">Prom.</TableHead>
+                  <TableHead className="text-center">Bim. 1</TableHead>
+                  <TableHead className="text-center">Bim. 2</TableHead>
+                  <TableHead className="text-center">Bim. 3</TableHead>
+                  <TableHead className="text-center">Bim. 4</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {combinedData.map((data) => (
+                  <TableRow key={data.studentId}>
+                    <TableCell className="font-medium">{data.studentName}</TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                              className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
+                        {data.average}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-center">{calculateBimesterScore(data.bimestre1)}</TableCell>
+                    <TableCell className="text-center">{calculateBimesterScore(data.bimestre2)}</TableCell>
+                    <TableCell className="text-center">{calculateBimesterScore(data.bimestre3)}</TableCell>
+                    <TableCell className="text-center">{calculateBimesterScore(data.bimestre4)}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" onClick={() => handleGenerateSummary(data)}>
+                          <Sparkles className="mr-2 h-4 w-4" />
+                          Resumen IA
+                      </Button>
+                      <Dialog open={isFormOpen && editingGrade?.studentId === data.studentId} onOpenChange={(isOpen) => !isOpen && handleCloseForm()}>
+                        <DialogTrigger asChild>
+                          <Button variant="ghost" size="icon" onClick={() => handleOpenForm(data)}>
+                              <PenSquare className="h-4 w-4" />
+                              <span className="sr-only">Editar calificación</span>
+                          </Button>
+                        </DialogTrigger>
+                        {editingGrade && (
+                          <GradeFormDialog
+                              onSubmit={handleUpdateGrade}
+                              grade={editingGrade}
+                              onClose={handleCloseForm}
+                          />
+                        )}
+                      </Dialog>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
       <SummaryDialog
@@ -473,7 +475,3 @@ function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { i
     </Dialog>
   )
 }
-
-    
-
-    

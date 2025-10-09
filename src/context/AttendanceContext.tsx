@@ -46,7 +46,7 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
     }, [firestore, user]);
     const { data: teacherAssignmentData } = useDoc<TeacherAssignment>(teacherAssignmentRef);
 
-    const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+    const gradeAssignmentsCollection = useMemoFirebase(() => (firestore && user) ? collection(firestore, 'gradeAssignments') : null, [firestore, user]);
     const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
     const attendanceQuery = useMemoFirebase(() => {
@@ -60,6 +60,7 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
 
         if (isTeacher) {
             const assignedGrades = teacherAssignmentData?.gradeIds || [];
+            if (assignedGrades.length === 0) return null; // No grades assigned, no query needed
             const courseIds = new Set<string>();
             gradeAssignmentsData.forEach(assignment => {
                 if (assignedGrades.includes(assignment.id)) {
@@ -70,13 +71,15 @@ export const AttendanceProvider = ({ children }: { children: ReactNode }) => {
             if(teacherCourseIdList.length > 0) {
                 return query(baseCollection, where('courseId', 'in', teacherCourseIdList));
             }
+            return null; // No courses for this teacher's grades
         }
         
         if (isStudent) {
-            // In a real app, you would get the student's courses from their profile.
-            // For now, this part won't fetch anything for students unless `grades` context is used here.
-            // Let's assume for now students don't see attendance directly this way.
-             return query(baseCollection, where('studentId', '==', user.uid)); // This is not correct for the attendance collection schema
+            // This would require knowing the student's courses to be effective.
+            // For now, let's assume students don't query the entire attendance collection directly.
+            // A better pattern would be a subcollection or a more specific query based on student profile.
+            // Returning null to avoid an inefficient/insecure query.
+            return null;
         }
 
         // For director/admin, fetch all. Relies on security rules.

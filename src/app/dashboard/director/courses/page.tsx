@@ -38,7 +38,7 @@ import { CoursesContext } from '@/context/CoursesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { Course } from '@/lib/mock-data';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 declare module 'jspdf' {
@@ -59,9 +59,9 @@ export default function DirectorCoursesPage() {
   const [editingCourse, setEditingCourse] = useState<WithId<Course> | null>(null);
   const [deletingCourse, setDeletingCourse] = useState<WithId<Course> | null>(null);
   const { toast } = useToast();
-
+  const { user } = useUser();
   const firestore = useFirestore();
-  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const gradeAssignmentsCollection = useMemoFirebase(() => (firestore && user) ? collection(firestore, 'gradeAssignments') : null, [firestore, user]);
   const { data: assignmentsData, isLoading } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
   const handleAddCourse = (courseName: string) => {

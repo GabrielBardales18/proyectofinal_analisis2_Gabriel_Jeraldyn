@@ -35,7 +35,7 @@ export default function CoursesPage() {
   const { students } = useContext(StudentsContext);
   const { courses } = useContext(CoursesContext);
 
-  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const gradeAssignmentsCollection = useMemoFirebase(() => (firestore && user) ? collection(firestore, 'gradeAssignments') : null, [firestore, user]);
   const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
   const teacherAssignmentRef = useMemoFirebase(() => {
@@ -132,4 +132,3 @@ export default function CoursesPage() {
     </div>
   );
 }
-

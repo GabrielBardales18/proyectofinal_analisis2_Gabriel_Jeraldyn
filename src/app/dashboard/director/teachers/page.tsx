@@ -39,7 +39,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { UsersContext } from '@/context/UsersContext';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { collection, doc, setDoc } from 'firebase/firestore';
 
 
@@ -50,11 +50,12 @@ type TeacherAssignment = {
 export default function DirectorTeachersPage() {
   const { users } = useContext(UsersContext);
   const { toast } = useToast();
+  const { user } = useUser();
   const firestore = useFirestore();
 
   const mockTeachers = useMemo(() => users.filter(u => u.role === 'profesor') as WithId<Teacher>[], [users]);
   
-  const assignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'teacherAssignments') : null, [firestore]);
+  const assignmentsCollection = useMemoFirebase(() => (firestore && user) ? collection(firestore, 'teacherAssignments') : null, [firestore, user]);
   const { data: assignmentsData, isLoading } = useCollection<TeacherAssignment>(assignmentsCollection);
   
   const assignments: Record<string, string[]> = useMemo(() => {
@@ -264,5 +265,3 @@ function AssignmentForm({
     </Dialog>
   );
 }
-
-    
