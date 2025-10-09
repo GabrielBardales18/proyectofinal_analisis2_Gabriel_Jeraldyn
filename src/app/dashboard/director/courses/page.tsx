@@ -37,11 +37,9 @@ import { useToast } from '@/hooks/use-toast';
 import { CoursesContext } from '@/context/CoursesContext';
 import { GradesContext } from '@/context/GradesContext';
 import { StudentsContext } from '@/context/StudentsContext';
-import { UsersContext } from '@/context/UsersContext';
 import { Course } from '@/lib/mock-data';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { WithId } from '@/firebase';
 
 
 declare module 'jspdf' {
@@ -50,31 +48,14 @@ declare module 'jspdf' {
   }
 }
 
-type TeacherAssignment = {
-  gradeIds: string[];
-};
-
-type GradeAssignment = {
-  courseIds: string[];
-};
-
-
 export default function DirectorCoursesPage() {
   const { courses, addCourse, updateCourse, deleteCourse } = useContext(CoursesContext);
   const { grades } = useContext(GradesContext);
   const { students } = useContext(StudentsContext);
-  const { users } = useContext(UsersContext);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<WithId<Course> | null>(null);
   const [deletingCourse, setDeletingCourse] = useState<WithId<Course> | null>(null);
   const { toast } = useToast();
-
-  const firestore = useFirestore();
-  const teacherAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'teacherAssignments') : null, [firestore]);
-  const { data: teacherAssignmentsData } = useCollection<TeacherAssignment>(teacherAssignmentsCollection);
-  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
-  const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
-
 
   const handleAddCourse = (courseName: string) => {
     if (courseName.trim() === '') return;
@@ -142,50 +123,22 @@ export default function DirectorCoursesPage() {
 
   const coursesWithDetails = useMemo(() => courses.map(course => {
     const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));
-
-    let teacherName = 'No asignado';
-    if (gradeAssignmentsData && teacherAssignmentsData) {
-        let gradeName = '';
-        for (const assignment of gradeAssignmentsData) {
-            if (assignment.courseIds.includes(course.id)) {
-                gradeName = assignment.id;
-                break;
-            }
-        }
-        if (gradeName) {
-            let teacherId = '';
-            for (const assignment of teacherAssignmentsData) {
-                if (assignment.gradeIds.includes(gradeName)) {
-                    teacherId = assignment.id;
-                    break;
-                }
-            }
-            if (teacherId) {
-                const teacher = users.find(u => u.id === teacherId);
-                if (teacher) {
-                    teacherName = teacher.name;
-                }
-            }
-        }
-    }
     
     return {
       ...course,
       studentCount: studentIds.size,
-      teacher: teacherName,
     }
-  }), [courses, grades, users, gradeAssignmentsData, teacherAssignmentsData]);
+  }), [courses, grades]);
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
     doc.text("Reporte de cursos", 14, 16);
     doc.autoTable({
       startY: 20,
-      head: [['ID', 'Nombre del curso', 'Profesor', 'Estudiantes matriculados']],
+      head: [['ID', 'Nombre del curso', 'Estudiantes matriculados']],
       body: coursesWithDetails.map(course => [
         course.id,
         course.name,
-        course.teacher,
         course.studentCount,
       ]),
     });
@@ -196,7 +149,6 @@ export default function DirectorCoursesPage() {
     const worksheet = XLSX.utils.json_to_sheet(coursesWithDetails.map(course => ({
       ID: course.id,
       'Nombre del curso': course.name,
-      Profesor: course.teacher,
       'Estudiantes matriculados': course.studentCount,
     })));
     const workbook = XLSX.utils.book_new();
@@ -239,7 +191,7 @@ export default function DirectorCoursesPage() {
                             </div>
                             <div className="min-w-0">
                                 <CardTitle className="truncate">{course.name}</CardTitle>
-                                <CardDescription>{course.teacher}</CardDescription>
+                                <CardDescription>ID: {course.id}</CardDescription>
                             </div>
                         </div>
                         <DropdownMenu>

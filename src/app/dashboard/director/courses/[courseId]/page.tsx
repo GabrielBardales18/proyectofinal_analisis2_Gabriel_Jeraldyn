@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Grade, calculateBimesterScore } from '@/lib/mock-data';
+import { Grade, calculateBimesterScore, allGrades } from '@/lib/mock-data';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -27,18 +27,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GradesContext } from '@/context/GradesContext';
 import { CoursesContext } from '@/context/CoursesContext';
 import { StudentsContext } from '@/context/StudentsContext';
-import { UsersContext } from '@/context/UsersContext';
 import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-
-type TeacherAssignment = {
-  gradeIds: string[];
-};
 
 type GradeAssignment = {
   courseIds: string[];
 };
-
 
 type GradeWithStudentInfo = Grade & {
     studentName?: string;
@@ -51,16 +45,12 @@ export default function CourseDetailPage() {
   const courseId = params.courseId as string;
   const { courses } = useContext(CoursesContext);
   const { students } = useContext(StudentsContext);
-  const { users } = useContext(UsersContext);
   const course = courses.find(c => c.id === courseId);
   const { grades } = useContext(GradesContext);
 
   const firestore = useFirestore();
-  const teacherAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'teacherAssignments') : null, [firestore]);
-  const { data: teacherAssignmentsData } = useCollection<TeacherAssignment>(teacherAssignmentsCollection);
   const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
   const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
-
 
   const courseGrades = useMemo(() => grades.filter(g => g.courseId === courseId), [grades, courseId]);
 
@@ -80,32 +70,14 @@ export default function CourseDetailPage() {
     return { ...grade, studentName: student?.name, studentGrade: student?.grade, average };
   }), [courseGrades, students]);
 
-  const teacherName = useMemo(() => {
-    if (!gradeAssignmentsData || !teacherAssignmentsData || !courseId) return 'No asignado';
+  const gradesTaughtIn = useMemo(() => {
+    if (!gradeAssignmentsData || !courseId) return [];
     
-    let gradeName = '';
-    for (const assignment of gradeAssignmentsData) {
-        if (assignment.courseIds.includes(courseId)) {
-            gradeName = assignment.id;
-            break;
-        }
-    }
-
-    if (!gradeName) return 'No asignado';
-
-    let teacherId = '';
-    for (const assignment of teacherAssignmentsData) {
-        if (assignment.gradeIds.includes(gradeName)) {
-            teacherId = assignment.id;
-            break;
-        }
-    }
-
-    if (!teacherId) return 'No asignado';
-
-    const teacher = users.find(u => u.id === teacherId);
-    return teacher?.name || 'No asignado';
-  }, [courseId, gradeAssignmentsData, teacherAssignmentsData, users]);
+    return allGrades.filter(gradeName => {
+        const assignment = gradeAssignmentsData.find(a => a.id === gradeName);
+        return assignment?.courseIds.includes(courseId);
+    });
+  }, [courseId, gradeAssignmentsData]);
 
 
   if (!course) {
@@ -125,7 +97,9 @@ export default function CourseDetailPage() {
             </Button>
             <div>
                 <h1 className="text-2xl font-bold">{course.name}</h1>
-                <p className="text-muted-foreground">Impartido por {teacherName}</p>
+                 <p className="text-muted-foreground">
+                    {gradesTaughtIn.length > 0 ? `Impartido en: ${gradesTaughtIn.join(', ')}` : 'No asignado a ningún grado'}
+                </p>
             </div>
         </div>
       </div>
