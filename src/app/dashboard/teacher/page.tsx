@@ -156,7 +156,7 @@ export default function TeacherDashboard() {
            <CardHeader>
             <CardTitle>Rendimiento general por curso</CardTitle>
             <CardDescription>Promedio de calificaciones en sus cursos.</CardDescription>
-           </Header>
+           </CardHeader>
           <CardContent>
              <ChartContainer config={chartConfig} className="h-[250px] w-full">
               <BarChart accessibilityLayer data={courseAverages}>
