@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useContext, useState, useMemo } from 'react';
+import React, { useContext, useState, useMemo } from 'react';
 import { Bell } from 'lucide-react';
 import {
   Card,
