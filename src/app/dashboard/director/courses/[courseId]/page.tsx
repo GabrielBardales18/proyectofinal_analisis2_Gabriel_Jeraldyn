@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Grade, calculateBimesterScore, allGrades } from '@/lib/mock-data';
+import { Grade, BimesterGrade, calculateBimesterScore, allGrades } from '@/lib/mock-data';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -34,11 +34,21 @@ type GradeAssignment = {
   courseIds: string[];
 };
 
-type GradeWithStudentInfo = Grade & {
+type GradeWithStudentInfo = Omit<Grade, 'id'> & {
     studentName?: string;
     studentGrade?: string;
     average: number;
 }
+
+const emptyBimester: BimesterGrade = { actividades: 0, parcial: 0, examen: 0 };
+const emptyGrade: Omit<Grade, 'id'> = {
+    studentId: '',
+    courseId: '',
+    bimestre1: emptyBimester,
+    bimestre2: emptyBimester,
+    bimestre3: emptyBimester,
+    bimestre4: emptyBimester,
+};
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -52,9 +62,20 @@ export default function CourseDetailPage() {
   const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
   const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
-  const courseGrades = useMemo(() => grades.filter(g => g.courseId === courseId), [grades, courseId]);
+  const gradesTaughtIn = useMemo(() => {
+    if (!gradeAssignmentsData || !courseId) return [];
+    
+    return allGrades.filter(gradeName => {
+        const assignment = gradeAssignmentsData.find(a => a.id === gradeName);
+        return assignment?.courseIds.includes(courseId);
+    });
+  }, [courseId, gradeAssignmentsData]);
 
-  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
+  const studentsInCourse = useMemo(() => {
+    return students.filter(student => gradesTaughtIn.includes(student.grade));
+  }, [students, gradesTaughtIn]);
+
+  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) => {
     const bimester1Score = calculateBimesterScore(grade.bimestre1);
     const bimester2Score = calculateBimesterScore(grade.bimestre2);
     const bimester3Score = calculateBimesterScore(grade.bimestre3);
@@ -64,20 +85,22 @@ export default function CourseDetailPage() {
     return Math.round(sum / 4) || 0;
   }
 
-  const combinedData: GradeWithStudentInfo[] = useMemo(() => courseGrades.map((grade) => {
-    const student = students.find((s) => s.id === grade.studentId);
-    const average = getAverage(grade);
-    return { ...grade, studentName: student?.name, studentGrade: student?.grade, average };
-  }), [courseGrades, students]);
-
-  const gradesTaughtIn = useMemo(() => {
-    if (!gradeAssignmentsData || !courseId) return [];
-    
-    return allGrades.filter(gradeName => {
-        const assignment = gradeAssignmentsData.find(a => a.id === gradeName);
-        return assignment?.courseIds.includes(courseId);
-    });
-  }, [courseId, gradeAssignmentsData]);
+  const combinedData: GradeWithStudentInfo[] = useMemo(() => {
+      if (!courseId) return [];
+      return studentsInCourse.map((student) => {
+          const gradeData = grades.find(g => g.studentId === student.id && g.courseId === courseId);
+          const gradeDetails = gradeData || emptyGrade;
+          const average = getAverage(gradeDetails);
+          return { 
+              ...gradeDetails,
+              studentId: student.id,
+              courseId: courseId,
+              studentName: student.name, 
+              studentGrade: student.grade, 
+              average 
+          };
+      });
+  }, [studentsInCourse, grades, courseId]);
 
 
   if (!course) {
@@ -109,46 +132,46 @@ export default function CourseDetailPage() {
           <CardDescription>Rendimiento de los estudiantes en este curso.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Estudiante</TableHead>
-                <TableHead>Grado</TableHead>
-                <TableHead className="text-center">Prom.</TableHead>
-                <TableHead className="text-center">Bim. 1</TableHead>
-                <TableHead className="text-center">Bim. 2</TableHead>
-                <TableHead className="text-center">Bim. 3</TableHead>
-                <TableHead className="text-center">Bim. 4</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {combinedData.map((data) => (
-                <TableRow key={data.studentId}>
-                    <TableCell className="font-medium flex items-center gap-3">
-                        <Avatar className="h-8 w-8 border-2 border-background">
-                            <AvatarFallback>{data.studentName?.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        {data.studentName}
-                    </TableCell>
-                  <TableCell>{data.studentGrade}</TableCell>
-                   <TableCell className="text-center">
-                     <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
-                            className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
-                      {data.average}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre1)}</TableCell>
-                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre2)}</TableCell>
-                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre3)}</TableCell>
-                  <TableCell className="text-center">{calculateBimesterScore(data.bimestre4)}</TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Estudiante</TableHead>
+                  <TableHead>Grado</TableHead>
+                  <TableHead className="text-center">Prom.</TableHead>
+                  <TableHead className="text-center">Bim. 1</TableHead>
+                  <TableHead className="text-center">Bim. 2</TableHead>
+                  <TableHead className="text-center">Bim. 3</TableHead>
+                  <TableHead className="text-center">Bim. 4</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {combinedData.map((data) => (
+                  <TableRow key={data.studentId}>
+                      <TableCell className="font-medium flex items-center gap-3">
+                          <Avatar className="h-8 w-8 border-2 border-background">
+                              <AvatarFallback>{data.studentName?.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          {data.studentName}
+                      </TableCell>
+                    <TableCell>{data.studentGrade}</TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant={data.average >= 80 ? 'default' : data.average >= 60 ? 'secondary' : 'destructive'} 
+                              className={data.average >= 80 ? 'bg-green-500 hover:bg-green-600' : data.average < 60 ? '' : 'bg-yellow-500 text-black hover:bg-yellow-600'}>
+                        {data.average}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-center">{calculateBimesterScore(data.bimestre1)}</TableCell>
+                    <TableCell className="text-center">{calculateBimesterScore(data.bimestre2)}</TableCell>
+                    <TableCell className="text-center">{calculateBimesterScore(data.bimestre3)}</TableCell>
+                    <TableCell className="text-center">{calculateBimesterScore(data.bimestre4)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
     </div>
   );
 }
-
-    
