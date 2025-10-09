@@ -78,6 +78,7 @@ export type Message = {
 export type Conversation = {
     participants: string[];
     messages: Message[];
+    readBy: string[];
 };
 
 

@@ -42,6 +42,7 @@ import { NotificationsContext } from '@/context/NotificationsContext';
 import { useUser, WithId, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { UsersContext } from '@/context/UsersContext';
 import { doc } from 'firebase/firestore';
+import { ConversationsContext } from '@/context/ConversationsContext';
 
 type TeacherAssignment = {
   gradeIds: string[];
@@ -57,6 +58,7 @@ export default function TeacherLayout({
   const { notifications } = useContext(NotificationsContext);
   const { user, isUserLoading } = useUser();
   const { users, loading: usersLoading } = useContext(UsersContext);
+  const { conversations } = useContext(ConversationsContext);
   const firestore = useFirestore();
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
   
@@ -84,6 +86,11 @@ export default function TeacherLayout({
     );
 }, [notifications, teacherAssignmentData, user]);
 
+  const unreadMessagesCount = useMemo(() => {
+    if (!user) return 0;
+    return conversations.filter(conv => !conv.readBy?.includes(user.uid) && conv.messages[conv.messages.length - 1]?.senderId !== user.uid).length;
+  }, [conversations, user]);
+
 
   useEffect(() => {
     // A more realistic approach would check for unread notifications
@@ -97,7 +104,7 @@ export default function TeacherLayout({
     { href: '/dashboard/teacher/students', icon: <Users />, label: 'Estudiantes', tooltip: 'Estudiantes y asistencia' },
     { href: '/dashboard/teacher/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
     { href: '/dashboard/teacher/calendar', icon: <Calendar />, label: 'Calendario escolar', tooltip: 'Calendario escolar' },
-    { href: '/dashboard/teacher/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
+    { href: '/dashboard/teacher/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes', badge: unreadMessagesCount },
     { href: '/dashboard/teacher/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ]
 
@@ -166,6 +173,11 @@ export default function TeacherLayout({
                   <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={item.exact ? pathname === item.href : pathname.startsWith(item.href)}>
                     {item.icon}
                     <span>{item.label}</span>
+                    {item.badge && item.badge > 0 && (
+                      <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+                        {item.badge}
+                      </span>
+                    )}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

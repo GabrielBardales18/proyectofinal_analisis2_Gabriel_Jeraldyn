@@ -38,6 +38,7 @@ interface ConversationsContextType {
     handleSendMessage: (text: string, conversationId: string, senderId: string) => void;
     handleStartNewConversation: (recipientId: string, text: string, senderId: string) => Promise<string | undefined>;
     deleteConversation: (conversationId: string) => void;
+    markConversationAsRead: (conversationId: string) => void;
     loading: boolean;
     error: Error | null;
 }
@@ -47,6 +48,7 @@ export const ConversationsContext = createContext<ConversationsContextType>({
     handleSendMessage: () => {},
     handleStartNewConversation: async () => undefined,
     deleteConversation: () => {},
+    markConversationAsRead: () => {},
     loading: true,
     error: null,
 });
@@ -86,6 +88,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         return (conversationsData || []).map(conv => ({
             ...conv,
             id: conv.id,
+            readBy: conv.readBy || [],
             messages: (conv.messages || []).map(msg => ({
                 ...msg,
                 timestamp: formatTimestamp(msg.timestamp),
@@ -97,6 +100,18 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
             })
         }));
     }, [conversationsData]);
+    
+    const markConversationAsRead = async (conversationId: string) => {
+        if (!firestore || !user) return;
+        const conversationRef = doc(firestore, 'conversations', conversationId);
+        try {
+            await updateDoc(conversationRef, {
+                readBy: arrayUnion(user.uid)
+            });
+        } catch (e) {
+            console.error("Error marking conversation as read: ", e);
+        }
+    };
     
     const handleSendMessage = async (text: string, conversationId: string, senderId: string) => {
         if (!firestore || !text.trim()) return;
@@ -111,7 +126,8 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
 
         try {
             await updateDoc(conversationRef, {
-                messages: arrayUnion(newMessage)
+                messages: arrayUnion(newMessage),
+                readBy: [senderId] // Reset readBy to only the sender
             });
         } catch(e) {
             console.error("Error sending message: ", e);
@@ -135,13 +151,15 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
     
             if (docSnap.exists()) {
                 await updateDoc(conversationRef, {
-                    messages: arrayUnion(newMessage)
+                    messages: arrayUnion(newMessage),
+                    readBy: [senderId]
                 });
             } else {
                 const newConversation = {
                     participants: [senderId, recipientId],
                     createdAt: serverTimestamp(),
-                    messages: [newMessage]
+                    messages: [newMessage],
+                    readBy: [senderId]
                 };
                 await setDoc(conversationRef, newConversation);
             }
@@ -166,7 +184,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
     const isLoading = loading || isUserLoading;
 
     return (
-        <ConversationsContext.Provider value={{ conversations, handleSendMessage, handleStartNewConversation, deleteConversation, loading: isLoading, error }}>
+        <ConversationsContext.Provider value={{ conversations, handleSendMessage, handleStartNewConversation, deleteConversation, markConversationAsRead, loading: isLoading, error }}>
             {children}
         </ConversationsContext.Provider>
     );

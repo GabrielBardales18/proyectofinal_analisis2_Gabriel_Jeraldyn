@@ -263,6 +263,11 @@
           "type": "array",
           "items": { "$ref": "#/entities/Message" },
           "description": "An array of messages within the conversation."
+        },
+        "readBy": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "An array of user IDs who have read the conversation."
         }
       },
       "required": ["participants", "messages"]

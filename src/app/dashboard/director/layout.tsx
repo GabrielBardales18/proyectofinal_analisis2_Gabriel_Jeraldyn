@@ -40,8 +40,9 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { useUser, WithId } from '@/firebase';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
 import { UsersContext } from '@/context/UsersContext';
+import { ConversationsContext } from '@/context/ConversationsContext';
 
 export default function DirectorLayout({
   children,
@@ -52,6 +53,7 @@ export default function DirectorLayout({
   const router = useRouter();
   const { user, isUserLoading } = useUser();
   const { users, loading: usersLoading } = useContext(UsersContext);
+  const { conversations } = useContext(ConversationsContext);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -61,6 +63,11 @@ export default function DirectorLayout({
 
   const directorUser = users.find((u: WithId<User>) => u.id === user?.uid);
 
+  const unreadMessagesCount = useMemo(() => {
+    if (!user) return 0;
+    return conversations.filter(conv => !conv.readBy?.includes(user.uid) && conv.messages[conv.messages.length - 1]?.senderId !== user.uid).length;
+  }, [conversations, user]);
+
   const menuItems = [
     { href: '/dashboard/director', icon: <Home />, label: 'Panel de control', tooltip: 'Panel de control', exact: true },
     { href: '/dashboard/director/enroll', icon: <UserPlus />, label: 'Inscribir alumnos', tooltip: 'Inscribir alumnos' },
@@ -69,7 +76,7 @@ export default function DirectorLayout({
     { href: '/dashboard/director/grades', icon: <GraduationCap />, label: 'Grados', tooltip: 'Gestionar Grados y Cursos' },
     { href: '/dashboard/director/courses', icon: <BookOpen />, label: 'Cursos', tooltip: 'Cursos' },
     { href: '/dashboard/director/calendar', icon: <Calendar />, label: 'Calendario escolar', tooltip: 'Calendario escolar' },
-    { href: '/dashboard/director/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
+    { href: '/dashboard/director/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes', badge: unreadMessagesCount },
     { href: '/dashboard/director/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ]
 
@@ -139,6 +146,11 @@ export default function DirectorLayout({
                   <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={item.exact ? pathname === item.href : pathname.startsWith(item.href)}>
                     {item.icon}
                     <span>{item.label}</span>
+                    {item.badge && item.badge > 0 && (
+                      <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+                        {item.badge}
+                      </span>
+                    )}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

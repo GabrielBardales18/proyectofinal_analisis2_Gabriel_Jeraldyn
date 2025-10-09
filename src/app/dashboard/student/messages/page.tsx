@@ -25,7 +25,7 @@ import { StudentsContext } from '@/context/StudentsContext';
 
 export default function StudentMessagesPage() {
     const { user } = useUser();
-    const { conversations, handleSendMessage, handleStartNewConversation, deleteConversation } = useContext(ConversationsContext);
+    const { conversations, handleSendMessage, handleStartNewConversation, deleteConversation, markConversationAsRead } = useContext(ConversationsContext);
     const { users } = useContext(UsersContext);
     const { students } = useContext(StudentsContext);
     const { toast } = useToast();
@@ -36,6 +36,11 @@ export default function StudentMessagesPage() {
     const [deletingConversationId, setDeletingConversationId] = useState<string | null>(null);
     
     const selectedConversation = conversations.find(c => c.id === selectedConversationId);
+    
+    const handleConversationSelect = (conversationId: string) => {
+        setSelectedConversationId(conversationId);
+        markConversationAsRead(conversationId);
+    };
 
     const onSendMessage = (text: string) => {
         if (!selectedConversationId || !text.trim() || !user) return;
@@ -48,7 +53,7 @@ export default function StudentMessagesPage() {
         try {
             const newConversationId = await handleStartNewConversation(recipientId, text, user.uid);
             if (newConversationId) {
-                setSelectedConversationId(newConversationId);
+                handleConversationSelect(newConversationId);
             }
             toast({
                 title: 'Éxito',
@@ -195,13 +200,14 @@ export default function StudentMessagesPage() {
                 {filteredConversations.length > 0 ? filteredConversations.map(conv => {
                     const otherUser = getOtherParticipant(conv.participants);
                     const lastMessage = conv.messages[conv.messages.length - 1];
+                    const isUnread = user ? !conv.readBy?.includes(user.uid) && lastMessage?.senderId !== user.uid : false;
                     return (
                         <div key={conv.id} className="relative group">
                             <Link
                                 href="#"
                                 onClick={(e) => {
                                     e.preventDefault();
-                                    setSelectedConversationId(conv.id)
+                                    handleConversationSelect(conv.id)
                                 }}
                                 className={cn(
                                     "flex items-start gap-4 rounded-lg p-3 text-muted-foreground transition-all hover:bg-accent hover:text-accent-foreground",
@@ -214,12 +220,13 @@ export default function StudentMessagesPage() {
                                 </Avatar>
                                 <div className="flex-1 overflow-hidden">
                                     <div className="flex justify-between items-center">
-                                        <p className="font-semibold truncate text-foreground">{otherUser?.name}</p>
+                                        <p className={cn("font-semibold truncate", isUnread && "text-foreground")}>{otherUser?.name}</p>
                                         <span className="text-xs">{lastMessage?.timestamp}</span>
                                     </div>
                                     <p className="text-sm truncate capitalize text-muted-foreground/80">{otherUser?.role}</p>
-                                    <p className="text-sm truncate mt-1">{lastMessage?.text}</p>
+                                    <p className={cn("text-sm truncate mt-1", isUnread && "font-bold text-foreground")}>{lastMessage?.text}</p>
                                 </div>
+                                {isUnread && <div className="mt-1 h-2 w-2 rounded-full bg-primary"></div>}
                             </Link>
                             <Button
                                 variant="ghost"

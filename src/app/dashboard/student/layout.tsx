@@ -42,6 +42,7 @@ import {
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { useUser } from '@/firebase';
 import { StudentsContext } from '@/context/StudentsContext';
+import { ConversationsContext } from '@/context/ConversationsContext';
 
 export default function StudentLayout({
   children,
@@ -53,6 +54,7 @@ export default function StudentLayout({
   const { notifications } = useContext(NotificationsContext);
   const { students, loading: studentsLoading } = useContext(StudentsContext);
   const { user, isUserLoading } = useUser();
+  const { conversations } = useContext(ConversationsContext);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -62,6 +64,12 @@ export default function StudentLayout({
 
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
   const student = useMemo(() => students.find(s => s.id === user?.uid), [students, user]);
+  
+  const unreadMessagesCount = useMemo(() => {
+    if (!user) return 0;
+    return conversations.filter(conv => !conv.readBy?.includes(user.uid) && conv.messages[conv.messages.length - 1]?.senderId !== user.uid).length;
+  }, [conversations, user]);
+
 
   useEffect(() => {
     // A more realistic approach would check for unread notifications
@@ -73,7 +81,7 @@ export default function StudentLayout({
   const menuItems = [
     { href: '/dashboard/student', icon: <Home />, label: 'Calificaciones', tooltip: 'Calificaciones', exact: true },
     { href: '/dashboard/student/calendar', icon: <Calendar />, label: 'Calendario', tooltip: 'Calendario escolar' },
-    { href: '/dashboard/student/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes' },
+    { href: '/dashboard/student/messages', icon: <MessageCircle />, label: 'Mensajes', tooltip: 'Mensajes', badge: unreadMessagesCount },
     { href: '/dashboard/student/notifications', icon: <Bell />, label: 'Notificaciones', tooltip: 'Notificaciones' },
   ];
 
@@ -143,6 +151,11 @@ export default function StudentLayout({
                   <SidebarMenuButton href={item.href} tooltip={item.tooltip} isActive={item.exact ? pathname === item.href : pathname.startsWith(item.href)}>
                     {item.icon}
                     <span>{item.label}</span>
+                     {item.badge && item.badge > 0 && (
+                      <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+                        {item.badge}
+                      </span>
+                    )}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
