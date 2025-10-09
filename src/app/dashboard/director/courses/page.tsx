@@ -35,12 +35,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { CoursesContext } from '@/context/CoursesContext';
-import { GradesContext } from '@/context/GradesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { Course } from '@/lib/mock-data';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { WithId } from '@/firebase';
-
+import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -48,14 +47,22 @@ declare module 'jspdf' {
   }
 }
 
+type GradeAssignment = {
+  id?: string;
+  courseIds: string[];
+}
+
 export default function DirectorCoursesPage() {
   const { courses, addCourse, updateCourse, deleteCourse } = useContext(CoursesContext);
-  const { grades } = useContext(GradesContext);
   const { students } = useContext(StudentsContext);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<WithId<Course> | null>(null);
   const [deletingCourse, setDeletingCourse] = useState<WithId<Course> | null>(null);
   const { toast } = useToast();
+
+  const firestore = useFirestore();
+  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const { data: assignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
   const handleAddCourse = (courseName: string) => {
     if (courseName.trim() === '') return;
@@ -121,23 +128,32 @@ export default function DirectorCoursesPage() {
     setIsFormOpen(false);
   }
 
-  const coursesWithDetails = useMemo(() => courses.map(course => {
-    const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));
-    
-    return {
-      ...course,
-      studentCount: studentIds.size,
-    }
-  }), [courses, grades]);
+  const coursesWithDetails = useMemo(() => {
+    if (!assignmentsData) return [];
+
+    return courses.map(course => {
+      const gradesTaughtIn = assignmentsData
+          .filter(assignment => assignment.courseIds.includes(course.id))
+          .map(assignment => assignment.id);
+      
+      const studentCount = students.filter(student => 
+        gradesTaughtIn.includes(student.grade)
+      ).length;
+
+      return {
+        ...course,
+        studentCount: studentCount,
+      }
+    });
+  }, [courses, assignmentsData, students]);
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
     doc.text("Reporte de cursos", 14, 16);
     doc.autoTable({
       startY: 20,
-      head: [['ID', 'Nombre del curso', 'Estudiantes matriculados']],
+      head: [['Nombre del curso', 'Estudiantes matriculados']],
       body: coursesWithDetails.map(course => [
-        course.id,
         course.name,
         course.studentCount,
       ]),
@@ -147,7 +163,6 @@ export default function DirectorCoursesPage() {
 
   const handleExportExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(coursesWithDetails.map(course => ({
-      ID: course.id,
       'Nombre del curso': course.name,
       'Estudiantes matriculados': course.studentCount,
     })));
@@ -309,7 +324,5 @@ function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, courseName }: { 
         </AlertDialog>
     );
 }
-
-    
 
     
