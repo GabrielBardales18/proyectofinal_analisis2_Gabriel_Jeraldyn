@@ -117,7 +117,8 @@ export default function CourseDetailPage() {
   }
 
   if (!course) {
-    notFound();
+    // This can happen on first load, but shouldn't be permanent
+    return <div>Cargando detalles del curso...</div>;
   }
   
   const combinedData: GradeWithStudentInfo[] = useMemo(() => {
@@ -196,7 +197,7 @@ export default function CourseDetailPage() {
         return;
     }
     
-    const isBimesterValid = (b: BimesterGrade) => b && (b.actividades > 0 || b.parcial > 0 || b.examen > 0);
+    const isBimesterValid = (b?: BimesterGrade) => b && (b.actividades > 0 || b.parcial > 0 || b.examen > 0);
 
     const courseGrade: any = { courseName: course.name };
     if (isBimesterValid(studentGradeForCourse.bimestre1)) courseGrade.bimestre1 = studentGradeForCourse.bimestre1;
@@ -385,7 +386,9 @@ function BimesterFormTab({ value, bimesterGrade, setBimesterGrade }: { value: st
     
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value: inputValue } = e.target;
-        setBimesterGrade({ ...bimesterGrade, [name]: Number(inputValue) });
+        // Parse the value, if it's empty or not a number, default to 0
+        const numericValue = parseInt(inputValue, 10);
+        setBimesterGrade({ ...bimesterGrade, [name]: isNaN(numericValue) ? 0 : numericValue });
     }
     
     return (
@@ -393,15 +396,15 @@ function BimesterFormTab({ value, bimesterGrade, setBimesterGrade }: { value: st
             <div className="grid gap-4 py-4 sm:grid-cols-3">
                 <div className="space-y-2">
                     <Label htmlFor={`${value}-actividades`}>Actividades (70%)</Label>
-                    <Input id={`${value}-actividades`} name="actividades" type="number" value={bimesterGrade.actividades} onChange={handleChange} />
+                    <Input id={`${value}-actividades`} name="actividades" type="text" pattern="\d*" value={bimesterGrade.actividades} onChange={handleChange} />
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor={`${value}-parcial`}>Parcial (10%)</Label>
-                    <Input id={`${value}-parcial`} name="parcial" type="number" value={bimesterGrade.parcial} onChange={handleChange} />
+                    <Input id={`${value}-parcial`} name="parcial" type="text" pattern="\d*" value={bimesterGrade.parcial} onChange={handleChange} />
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor={`${value}-examen`}>Examen (20%)</Label>
-                    <Input id={`${value}-examen`} name="examen" type="number" value={bimesterGrade.examen} onChange={handleChange} />
+                    <Input id={`${value}-examen`} name="examen" type="text" pattern="\d*" value={bimesterGrade.examen} onChange={handleChange} />
                 </div>
             </div>
         </TabsContent>
@@ -464,5 +467,3 @@ function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { i
     </Dialog>
   )
 }
-
-    
