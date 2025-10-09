@@ -93,8 +93,7 @@ export default function StudentDashboard() {
     return courses.filter(c => courseIds.includes(c.id));
   }, [gradeAssignmentData, courses]);
 
-  const currentYear = new Date().getFullYear().toString();
-  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [selectedYear, setSelectedYear] = useState('2025');
   const [selectedCourse, setSelectedCourse] = useState('all');
   const [selectedBimester, setSelectedBimester] = useState('all');
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
@@ -254,8 +253,8 @@ export default function StudentDashboard() {
                 <SelectValue placeholder="Año" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={new Date().getFullYear().toString()}>{new Date().getFullYear().toString()}</SelectItem>
-                <SelectItem value={(new Date().getFullYear() + 1).toString()}>{(new Date().getFullYear() + 1).toString()}</SelectItem>
+                <SelectItem value="2025">2025</SelectItem>
+                <SelectItem value="2026">2026</SelectItem>
               </SelectContent>
             </Select>
            <Select value={selectedCourse} onValueChange={setSelectedCourse}>
