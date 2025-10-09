@@ -35,14 +35,6 @@ export default function TeacherMessagesPage() {
     const [deletingConversationId, setDeletingConversationId] = useState<string | null>(null);
     const { toast } = useToast();
     
-    useEffect(() => {
-        if (conversations.length > 0 && !selectedConversationId) {
-            if (typeof window !== 'undefined' && window.innerWidth >= 768) {
-                setSelectedConversationId(conversations[0].id);
-            }
-        }
-    }, [conversations, selectedConversationId]);
-    
     const selectedConversation = conversations.find(c => c.id === selectedConversationId);
 
     const onSendMessage = (text: string) => {
@@ -83,7 +75,7 @@ export default function TeacherMessagesPage() {
             const otherUser = getOtherParticipant(conv.participants);
             return otherUser?.name.toLowerCase().includes(searchTerm.toLowerCase());
         });
-    }, [conversations, searchTerm]);
+    }, [conversations, searchTerm, user, users, students]);
 
     const handleDeleteConversation = () => {
         if (!deletingConversationId) return;
@@ -107,98 +99,11 @@ export default function TeacherMessagesPage() {
         }
     }
 
-    // Effect to select a conversation if none is selected and new ones arrive
-    useEffect(() => {
-        if (!selectedConversationId && conversations.length > 0) {
-            if (typeof window !== 'undefined' && window.innerWidth >= 768) {
-                setSelectedConversationId(conversations[0].id);
-            }
-        }
-    }, [conversations, selectedConversationId]);
-
-  return (
-    <>
-    <div className={cn(
-        "grid h-[calc(100vh-10rem)]",
-        selectedConversationId ? "md:grid-cols-[300px_1fr]" : "grid-cols-1"
-    )}>
-        <div className={cn(
-            "border-r bg-card text-card-foreground flex-col",
-            selectedConversationId && "hidden md:flex"
-        )}>
-           <div className="p-4 border-b">
-                <h2 className="text-xl font-semibold tracking-tight mb-4">Bandeja de entrada</h2>
-                 <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input 
-                        placeholder="Buscar conversaciones..." 
-                        className="pl-10 bg-background"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
-            </div>
-            <div className="p-4">
-                <Button className="w-full" variant="outline" onClick={() => setIsNewMessageDialogOpen(true)}>
-                    <PlusCircle className="mr-2 h-4 w-4"/>
-                    Nuevo mensaje
-                </Button>
-            </div>
-            <ScrollArea className="flex-1">
-                <nav className="flex flex-col gap-1 p-2">
-                    {filteredConversations.map(conv => {
-                        const otherUser = getOtherParticipant(conv.participants);
-                        const lastMessage = conv.messages[conv.messages.length - 1];
-                        return (
-                            <div key={conv.id} className="relative group">
-                                <Link
-                                    href="#"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        setSelectedConversationId(conv.id)
-                                    }}
-                                    className={cn(
-                                        "flex items-start gap-4 rounded-lg p-3 text-muted-foreground transition-all hover:bg-accent hover:text-accent-foreground",
-                                        selectedConversationId === conv.id && "bg-accent text-accent-foreground"
-                                    )}
-                                >
-                                    <Avatar className="h-10 w-10 border">
-                                        <AvatarImage src="" data-ai-hint="user avatar" />
-                                        <AvatarFallback>{otherUser?.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex-1 overflow-hidden">
-                                        <div className="flex justify-between items-center">
-                                            <p className="font-semibold truncate text-foreground">{otherUser?.name}</p>
-                                            <span className="text-xs">{lastMessage?.timestamp}</span>
-                                        </div>
-                                        <p className="text-sm truncate capitalize text-muted-foreground/80">{otherUser?.role}</p>
-                                        <p className="text-sm truncate mt-1">{lastMessage?.text}</p>
-                                    </div>
-                                </Link>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                                    onClick={() => setDeletingConversationId(conv.id)}
-                                >
-                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                    <span className="sr-only">Eliminar conversación</span>
-                                </Button>
-                            </div>
-                        )
-                    })}
-                </nav>
-            </ScrollArea>
-        </div>
-
-        <div className={cn(
-            "flex-col h-full bg-muted/20",
-            selectedConversationId ? "flex" : "hidden md:flex"
-        )}>
-          {selectedConversation && user ? (
-            <>
+    if (selectedConversation && user) {
+        return (
+            <div className="flex flex-col h-full bg-muted/20 h-[calc(100vh-10rem)]">
                 <div className="p-4 border-b flex items-center gap-4 bg-card">
-                    <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setSelectedConversationId(null)}>
+                    <Button variant="ghost" size="icon" onClick={() => setSelectedConversationId(null)}>
                         <ArrowLeft className="h-5 w-5"/>
                         <span className="sr-only">Volver a conversaciones</span>
                      </Button>
@@ -254,20 +159,78 @@ export default function TeacherMessagesPage() {
                         </Button>
                     </form>
                 </div>
-            </>
-          ) : (
-             <div className="flex flex-1 items-center justify-center">
-                 <div className="text-center">
-                    <h3 className="text-xl font-semibold">Bienvenido a su bandeja de entrada</h3>
-                    <p className="text-muted-foreground my-2">Seleccione una conversación para empezar a chatear o envíe un nuevo mensaje.</p>
-                     <Button onClick={() => setIsNewMessageDialogOpen(true)} className="mt-4">
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Nuevo mensaje
-                    </Button>
-                </div>
             </div>
-          )}
+        );
+    }
+
+  return (
+    <>
+    <div className="border-r bg-card text-card-foreground flex flex-col h-[calc(100vh-10rem)]">
+        <div className="p-4 border-b">
+            <h2 className="text-xl font-semibold tracking-tight mb-4">Bandeja de entrada</h2>
+                <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input 
+                    placeholder="Buscar conversaciones..." 
+                    className="pl-10 bg-background"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </div>
         </div>
+        <div className="p-4">
+            <Button className="w-full" variant="outline" onClick={() => setIsNewMessageDialogOpen(true)}>
+                <PlusCircle className="mr-2 h-4 w-4"/>
+                Nuevo mensaje
+            </Button>
+        </div>
+        <ScrollArea className="flex-1">
+            <nav className="flex flex-col gap-1 p-2">
+                {filteredConversations.length > 0 ? filteredConversations.map(conv => {
+                    const otherUser = getOtherParticipant(conv.participants);
+                    const lastMessage = conv.messages[conv.messages.length - 1];
+                    return (
+                        <div key={conv.id} className="relative group">
+                            <Link
+                                href="#"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    setSelectedConversationId(conv.id)
+                                }}
+                                className={cn(
+                                    "flex items-start gap-4 rounded-lg p-3 text-muted-foreground transition-all hover:bg-accent hover:text-accent-foreground",
+                                    selectedConversationId === conv.id && "bg-accent text-accent-foreground"
+                                )}
+                            >
+                                <Avatar className="h-10 w-10 border">
+                                    <AvatarImage src="" data-ai-hint="user avatar" />
+                                    <AvatarFallback>{otherUser?.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 overflow-hidden">
+                                    <div className="flex justify-between items-center">
+                                        <p className="font-semibold truncate text-foreground">{otherUser?.name}</p>
+                                        <span className="text-xs">{lastMessage?.timestamp}</span>
+                                    </div>
+                                    <p className="text-sm truncate capitalize text-muted-foreground/80">{otherUser?.role}</p>
+                                    <p className="text-sm truncate mt-1">{lastMessage?.text}</p>
+                                </div>
+                            </Link>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={() => setDeletingConversationId(conv.id)}
+                            >
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                                <span className="sr-only">Eliminar conversación</span>
+                            </Button>
+                        </div>
+                    )
+                }) : (
+                     <div className="text-center text-muted-foreground p-8">No hay conversaciones.</div>
+                )}
+            </nav>
+        </ScrollArea>
     </div>
      <NewMessageDialog 
         isOpen={isNewMessageDialogOpen}
@@ -374,3 +337,4 @@ function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, conversationPart
         </AlertDialog>
     );
 }
+
