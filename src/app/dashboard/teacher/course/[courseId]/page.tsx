@@ -183,20 +183,28 @@ export default function CourseDetailPage() {
     setIsSummaryLoading(true);
     setSummaryContent(null);
 
-    const studentAllGrades = grades.filter(g => g.studentId === studentData.studentId);
+    const studentGradeForCourse = grades.find(g => g.studentId === studentData.studentId && g.courseId === courseId);
+
+    if (!studentGradeForCourse) {
+        toast({
+            variant: "destructive",
+            title: "Sin datos",
+            description: "No hay calificaciones registradas para este estudiante en este curso.",
+        });
+        setIsSummaryOpen(false);
+        setIsSummaryLoading(false);
+        return;
+    }
     
     const performanceInput: StudentPerformanceInput = {
         studentName: studentData.studentName || 'Desconocido',
-        grades: studentAllGrades.map(g => {
-            const courseInfo = courses.find(c => c.id === g.courseId);
-            return {
-                courseName: courseInfo?.name || 'Curso Desconocido',
-                bimestre1: g.bimestre1 || emptyBimester,
-                bimestre2: g.bimestre2 || emptyBimester,
-                bimestre3: g.bimestre3 || emptyBimester,
-                bimestre4: g.bimestre4 || emptyBimester,
-            }
-        })
+        grades: [{
+            courseName: course.name,
+            bimestre1: studentGradeForCourse.bimestre1 || emptyBimester,
+            bimestre2: studentGradeForCourse.bimestre2 || emptyBimester,
+            bimestre3: studentGradeForCourse.bimestre3 || emptyBimester,
+            bimestre4: studentGradeForCourse.bimestre4 || emptyBimester,
+        }]
     };
 
     try {
@@ -443,3 +451,5 @@ function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { i
     </Dialog>
   )
 }
+
+    
