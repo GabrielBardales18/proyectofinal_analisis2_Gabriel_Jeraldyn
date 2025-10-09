@@ -43,7 +43,6 @@ import * as XLSX from 'xlsx';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { CoursesContext } from '@/context/CoursesContext';
-import { GradesContext } from '@/context/GradesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { doc, collection } from 'firebase/firestore';
 
@@ -68,7 +67,6 @@ export default function TeacherStudentsPage() {
     const { user } = useUser();
     const firestore = useFirestore();
     const { courses } = useContext(CoursesContext);
-    const { grades } = useContext(GradesContext);
     const { students } = useContext(StudentsContext);
     
     const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
@@ -101,14 +99,17 @@ export default function TeacherStudentsPage() {
     const { dailyAttendances, saveAttendance } = useContext(AttendanceContext);
 
     const studentsInCourse: Student[] = useMemo(() => {
-        if (!selectedCourse) return [];
-        const studentIdsInCourse = new Set(
-            grades
-                .filter(grade => grade.courseId === selectedCourse)
-                .map(grade => grade.studentId)
-        );
-        return students.filter(student => studentIdsInCourse.has(student.id));
-    }, [selectedCourse, grades, students]);
+        if (!selectedCourse || !gradeAssignmentsData) return [];
+
+        // Find which grades this course is taught in
+        const gradesForCourse = gradeAssignmentsData
+            .filter(ga => ga.courseIds.includes(selectedCourse))
+            .map(ga => ga.id);
+
+        // Find all students who are in those grades
+        return students.filter(student => gradesForCourse.includes(student.grade));
+
+    }, [selectedCourse, students, gradeAssignmentsData]);
 
     const attendanceRecords = useMemo(() => {
         const dateString = format(date, 'yyyy-MM-dd');
