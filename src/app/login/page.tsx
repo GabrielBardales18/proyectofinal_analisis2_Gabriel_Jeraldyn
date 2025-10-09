@@ -18,8 +18,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import Link from 'next/link';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useAuth, useFirestore } from '@/firebase';
 import { User } from '@/lib/mock-data';
 
@@ -27,7 +25,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
   const auth = useAuth();
@@ -127,15 +124,6 @@ export default function LoginPage() {
     }
   };
   
-  const handleForgotPassword = (recoveryEmail: string) => {
-    console.log(`Solicitud de recuperación para: ${recoveryEmail}`);
-    toast({
-        title: 'Solicitud enviada',
-        description: 'Si el correo está registrado, recibirás un enlace para recuperar tu contraseña.',
-    });
-    setIsForgotPasswordOpen(false);
-  }
-
   return (
     <>
       <main className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -171,13 +159,6 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Contraseña</Label>
-                   <Link
-                      href="#"
-                      onClick={() => setIsForgotPasswordOpen(true)}
-                      className="text-sm font-medium text-primary hover:underline"
-                    >
-                      ¿Olvidó su contraseña?
-                    </Link>
                 </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -203,55 +184,6 @@ export default function LoginPage() {
           </CardContent>
         </Card>
       </main>
-      <ForgotPasswordDialog 
-        isOpen={isForgotPasswordOpen}
-        onClose={() => setIsForgotPasswordOpen(false)}
-        onSubmit={handleForgotPassword}
-      />
     </>
   );
-}
-
-
-function ForgotPasswordDialog({ isOpen, onClose, onSubmit }: { isOpen: boolean, onClose: () => void, onSubmit: (email: string) => void }) {
-    
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        const email = formData.get('recovery-email') as string;
-        onSubmit(email);
-    }
-    
-    if(!isOpen) return null;
-
-    return (
-        <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Recuperar contraseña</DialogTitle>
-                    <DialogDescription>
-                        Ingrese su correo electrónico para recibir un enlace de recuperación.
-                    </DialogDescription>
-                </DialogHeader>
-                 <form onSubmit={handleSubmit}>
-                    <div className="grid gap-4 py-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="recovery-email">Correo electrónico</Label>
-                            <Input
-                                id="recovery-email"
-                                name="recovery-email"
-                                type="email"
-                                placeholder="su.correo@ejemplo.com"
-                                required
-                            />
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-                        <Button type="submit">Enviar enlace</Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-    )
 }
