@@ -133,10 +133,10 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         }
 
         // Conversation doesn't exist, create a new one
-        const newMessage: FirestoreMessage = {
+        const newMessage = {
             senderId,
             text,
-            timestamp: serverTimestamp(),
+            timestamp: Timestamp.now(), // Use client-side timestamp for the first message to avoid array issue
         };
 
         const newConversationData = {
@@ -150,7 +150,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
             return docRef.id;
         } catch (e) {
             console.error("Error starting new conversation: ", e);
-            return undefined;
+            throw e;
         }
     }
 
