@@ -203,7 +203,7 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="current-password">Contraseña actual</Label>
-                    <Input id="current-password" name="current-password" type="text" value={student.password} readOnly disabled />
+                    <Input id="current-password" name="current-password" type="text" defaultValue={student.password} readOnly disabled />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="password">Nueva contraseña</Label>
@@ -211,7 +211,7 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
                 </div>
                 <div className="space-y-2">
                     <Label>Grado</Label>
-                    <Input value={student.grade} disabled />
+                    <Input defaultValue={student.grade} disabled />
                 </div>
             </div>
             <DialogFooter>
