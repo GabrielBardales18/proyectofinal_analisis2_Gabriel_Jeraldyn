@@ -317,6 +317,20 @@
         }
       },
       "required": ["courseIds"]
+    },
+     "TeacherAssignment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Teacher Assignment",
+      "type": "object",
+      "description": "Represents the assignment of grades to a specific teacher.",
+      "properties": {
+        "gradeIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "An array of grade names assigned to the teacher."
+        }
+      },
+      "required": ["gradeIds"]
     }
   },
   "auth": {
@@ -355,6 +369,10 @@
     "/gradeAssignments/{gradeName}": {
       "schema": { "$ref": "#/entities/GradeAssignment" },
       "description": "Stores the list of courses assigned to each school grade. The document ID is the grade name (e.g., 'Primer Grado')."
+    },
+     "/teacherAssignments/{teacherId}": {
+      "schema": { "$ref": "#/entities/TeacherAssignment" },
+      "description": "Stores the list of grades assigned to each teacher. The document ID is the teacher's UID."
     },
     "structure": [
       {
@@ -477,4 +495,5 @@
     "reasoning": "The Firestore structure is designed to manage data for the Arrozales Academic Observer system, focusing on role-based access and efficient data retrieval. The structure leverages path-based ownership for private user data and membership maps for collaborative data. Denormalization is employed to achieve authorization independence, eliminating the need for `get()` calls in security rules and enabling atomic operations.\n\nUsers are stored in a top-level `/users` collection, and other entities are stored under user subcollections to enable secure `list` operations. The system's design supports role-based access, data segregation, and denormalization for authorization independence.\n\nSpecifically:\n\n*   **Users**: Stored in `/users/{userId}`. This structure provides path-based ownership for user-related data, allowing simple rules to restrict access to a specific user's information. The `role` attribute within each user document facilitates role-based access control.\n*   **Courses**: Stored in `/courses/{courseId}`. Each course document stores the `teacherId` to indicate the teacher assigned to the course. Teachers can modify grades only for courses where their user ID matches the course's `teacherId`. The collection-level read operation is permitted, as there are no differences in access requirements.\n*   **Students**: Stored in `/students/{studentId}`. This structure allows simple rules to restrict access to a specific student's information. The `courseIds` field stores the courses each student is enrolled in.\n*   **Grades**: Stored in `/grades/{gradeId}`. This structure allows grades to be accessed without needing to reference the student, course, or teacher.\n*   **Reports**: Stored in `/reports/{reportId}`. Reports contain `studentId` and `courseId`.\n*   **Notifications**: Stored in `/users/{userId}/notifications/{notificationId}`. This structure enables secure listing of notifications because each user can only access their own notifications."
   }
 }
+    
     

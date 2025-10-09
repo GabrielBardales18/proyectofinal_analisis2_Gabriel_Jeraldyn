@@ -39,16 +39,32 @@ import {
 import { Label } from '@/components/ui/label';
 import { UsersContext } from '@/context/UsersContext';
 import { useToast } from '@/hooks/use-toast';
-import { WithId } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { collection, doc, setDoc } from 'firebase/firestore';
 
-// NOTE: This component is now partially hardcoded as teacher-grade assignments
-// are not stored in Firestore in this version.
+
+type TeacherAssignment = {
+  gradeIds: string[];
+}
+
 export default function DirectorTeachersPage() {
   const { users } = useContext(UsersContext);
   const { toast } = useToast();
+  const firestore = useFirestore();
+
   const mockTeachers = useMemo(() => users.filter(u => u.role === 'profesor') as WithId<Teacher>[], [users]);
   
-  const [assignments, setAssignments] = useState<Record<string, string[]>>({});
+  const assignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'teacherAssignments') : null, [firestore]);
+  const { data: assignmentsData, isLoading } = useCollection<TeacherAssignment>(assignmentsCollection);
+  
+  const assignments: Record<string, string[]> = useMemo(() => {
+    if (!assignmentsData) return {};
+    return assignmentsData.reduce((acc, item) => {
+      acc[item.id] = item.gradeIds;
+      return acc;
+    }, {} as Record<string, string[]>);
+  }, [assignmentsData]);
+  
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<WithId<Teacher> | null>(null);
 
@@ -62,17 +78,23 @@ export default function DirectorTeachersPage() {
     setIsFormOpen(false);
   };
 
-  const handleUpdateAssignments = (teacherId: string, gradeNames: string[]) => {
-    // In a real app, this would update a 'teachers' or 'assignments' collection in Firestore
+  const handleUpdateAssignments = async (teacherId: string, gradeIds: string[]) => {
+    if (!firestore) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "No se pudo conectar a la base de datos."
+        });
+        return;
+    }
     try {
-      setAssignments(prev => ({
-        ...prev,
-        [teacherId]: gradeNames,
-      }));
+      const assignmentRef = doc(firestore, 'teacherAssignments', teacherId);
+      await setDoc(assignmentRef, { gradeIds });
       toast({
         title: 'Éxito',
         description: 'Las asignaciones del profesor han sido guardadas.',
       });
+      closeAssignmentForm();
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -103,7 +125,11 @@ export default function DirectorTeachersPage() {
                 <TableRow key={teacher.id}>
                   <TableCell className="font-medium">{teacher.name}</TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{(assignments[teacher.id as keyof typeof assignments] || []).length} grados</Badge>
+                    {isLoading ? (
+                      <Badge variant="secondary">Cargando...</Badge>
+                    ) : (
+                      <Badge variant="secondary">{(assignments[teacher.id] || []).length} grados</Badge>
+                    )}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm" onClick={() => openAssignmentForm(teacher)}>
@@ -123,7 +149,7 @@ export default function DirectorTeachersPage() {
           isOpen={isFormOpen}
           onClose={closeAssignmentForm}
           teacher={selectedTeacher}
-          assignments={assignments[selectedTeacher.id as keyof typeof assignments] || []}
+          assignments={assignments[selectedTeacher.id] || []}
           allAssignments={assignments}
           onSave={handleUpdateAssignments}
         />
@@ -145,7 +171,7 @@ function AssignmentForm({
   teacher: Teacher;
   assignments: string[];
   allAssignments: Record<string, string[]>;
-  onSave: (teacherId: string, gradeNames: string[]) => void;
+  onSave: (teacherId: string, gradeIds: string[]) => void;
 }) {
   const [currentAssignments, setCurrentAssignments] = useState(assignments);
   const [selectedGrade, setSelectedGrade] = useState('');
@@ -163,7 +189,6 @@ function AssignmentForm({
 
   const handleSaveChanges = () => {
     onSave(teacher.id, currentAssignments);
-    onClose();
   };
   
   const assignedGradesInSchool = useMemo(() => {
@@ -239,3 +264,5 @@ function AssignmentForm({
     </Dialog>
   );
 }
+
+    

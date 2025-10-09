@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
@@ -40,13 +40,24 @@ import { StudentsContext } from '@/context/StudentsContext';
 import { UsersContext } from '@/context/UsersContext';
 import { Course } from '@/lib/mock-data';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { WithId } from '@/firebase';
+import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+
 
 declare module 'jspdf' {
   interface jsPDF {
     autoTable: (options: any) => jsPDF;
   }
 }
+
+type TeacherAssignment = {
+  gradeIds: string[];
+};
+
+type GradeAssignment = {
+  courseIds: string[];
+};
+
 
 export default function DirectorCoursesPage() {
   const { courses, addCourse, updateCourse, deleteCourse } = useContext(CoursesContext);
@@ -57,6 +68,13 @@ export default function DirectorCoursesPage() {
   const [editingCourse, setEditingCourse] = useState<WithId<Course> | null>(null);
   const [deletingCourse, setDeletingCourse] = useState<WithId<Course> | null>(null);
   const { toast } = useToast();
+
+  const firestore = useFirestore();
+  const teacherAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'teacherAssignments') : null, [firestore]);
+  const { data: teacherAssignmentsData } = useCollection<TeacherAssignment>(teacherAssignmentsCollection);
+  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+
 
   const handleAddCourse = (courseName: string) => {
     if (courseName.trim() === '') return;
@@ -124,16 +142,39 @@ export default function DirectorCoursesPage() {
 
   const coursesWithDetails = useMemo(() => courses.map(course => {
     const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));
-    // This logic is flawed. A real app would have explicit teacher assignments.
-    // We'll just assign the first teacher for demonstration.
-    const teacher = users.find(u => u.role === 'profesor');
+
+    let teacherName = 'No asignado';
+    if (gradeAssignmentsData && teacherAssignmentsData) {
+        let gradeName = '';
+        for (const assignment of gradeAssignmentsData) {
+            if (assignment.courseIds.includes(course.id)) {
+                gradeName = assignment.id;
+                break;
+            }
+        }
+        if (gradeName) {
+            let teacherId = '';
+            for (const assignment of teacherAssignmentsData) {
+                if (assignment.gradeIds.includes(gradeName)) {
+                    teacherId = assignment.id;
+                    break;
+                }
+            }
+            if (teacherId) {
+                const teacher = users.find(u => u.id === teacherId);
+                if (teacher) {
+                    teacherName = teacher.name;
+                }
+            }
+        }
+    }
     
     return {
       ...course,
       studentCount: studentIds.size,
-      teacher: teacher ? teacher.name : 'No asignado',
+      teacher: teacherName,
     }
-  }), [courses, grades, users]);
+  }), [courses, grades, users, gradeAssignmentsData, teacherAssignmentsData]);
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
@@ -225,7 +266,6 @@ export default function DirectorCoursesPage() {
                     <div className="flex -space-x-2 overflow-hidden">
                        {students.slice(0, 3).map(student => (
                           <Avatar key={student.id} className="h-8 w-8 border-2 border-background">
-                            <AvatarImage src="" data-ai-hint="student avatar" />
                             <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
                           </Avatar>
                        ))}
@@ -317,3 +357,5 @@ function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, courseName }: { 
         </AlertDialog>
     );
 }
+
+    

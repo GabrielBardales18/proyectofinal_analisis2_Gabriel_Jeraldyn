@@ -28,6 +28,16 @@ import { GradesContext } from '@/context/GradesContext';
 import { CoursesContext } from '@/context/CoursesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { UsersContext } from '@/context/UsersContext';
+import { useFirestore, useCollection, WithId, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+
+type TeacherAssignment = {
+  gradeIds: string[];
+};
+
+type GradeAssignment = {
+  courseIds: string[];
+};
 
 
 type GradeWithStudentInfo = Grade & {
@@ -44,6 +54,13 @@ export default function CourseDetailPage() {
   const { users } = useContext(UsersContext);
   const course = courses.find(c => c.id === courseId);
   const { grades } = useContext(GradesContext);
+
+  const firestore = useFirestore();
+  const teacherAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'teacherAssignments') : null, [firestore]);
+  const { data: teacherAssignmentsData } = useCollection<TeacherAssignment>(teacherAssignmentsCollection);
+  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+
 
   const courseGrades = useMemo(() => grades.filter(g => g.courseId === courseId), [grades, courseId]);
 
@@ -63,12 +80,32 @@ export default function CourseDetailPage() {
     return { ...grade, studentName: student?.name, studentGrade: student?.grade, average };
   }), [courseGrades, students]);
 
-  // This logic is flawed as teacher is not directly on course.
-  // A real implementation would need to look up teacher assignments.
   const teacherName = useMemo(() => {
-    const teacher = users.find(u => u.role === 'profesor');
+    if (!gradeAssignmentsData || !teacherAssignmentsData || !courseId) return 'No asignado';
+    
+    let gradeName = '';
+    for (const assignment of gradeAssignmentsData) {
+        if (assignment.courseIds.includes(courseId)) {
+            gradeName = assignment.id;
+            break;
+        }
+    }
+
+    if (!gradeName) return 'No asignado';
+
+    let teacherId = '';
+    for (const assignment of teacherAssignmentsData) {
+        if (assignment.gradeIds.includes(gradeName)) {
+            teacherId = assignment.id;
+            break;
+        }
+    }
+
+    if (!teacherId) return 'No asignado';
+
+    const teacher = users.find(u => u.id === teacherId);
     return teacher?.name || 'No asignado';
-  }, [users]);
+  }, [courseId, gradeAssignmentsData, teacherAssignmentsData, users]);
 
 
   if (!course) {
@@ -115,7 +152,6 @@ export default function CourseDetailPage() {
                 <TableRow key={data.studentId}>
                     <TableCell className="font-medium flex items-center gap-3">
                         <Avatar className="h-8 w-8 border-2 border-background">
-                            <AvatarImage src="" data-ai-hint="student avatar" />
                             <AvatarFallback>{data.studentName?.charAt(0)}</AvatarFallback>
                         </Avatar>
                         {data.studentName}
@@ -140,3 +176,5 @@ export default function CourseDetailPage() {
     </div>
   );
 }
+
+    
