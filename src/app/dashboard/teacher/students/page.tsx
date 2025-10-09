@@ -26,7 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { AttendanceStatus, Student } from '@/lib/mock-data';
-import { Calendar as CalendarIcon, Save, CheckCheck, File, Sheet } from 'lucide-react';
+import { Calendar as CalendarIcon, Save, CheckCheck, File, Sheet, Sparkles } from 'lucide-react';
 import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
@@ -41,10 +41,13 @@ import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, WithId } from '@/firebase';
 import { CoursesContext } from '@/context/CoursesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { doc, collection } from 'firebase/firestore';
+import { DayAttendanceInput, DayAttendanceOutput, summarizeDayAttendance } from '@/ai/flows/summarize-attendance';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -69,6 +72,10 @@ export default function TeacherStudentsPage() {
     const { courses } = useContext(CoursesContext);
     const { students } = useContext(StudentsContext);
     
+    const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+    const [summaryContent, setSummaryContent] = useState<DayAttendanceOutput | null>(null);
+    const [isSummaryLoading, setIsSummaryLoading] = useState(false);
+
     const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
     const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
 
@@ -182,6 +189,50 @@ export default function TeacherStudentsPage() {
             });
         }
     };
+    
+    const handleGenerateSummary = async () => {
+        if (!selectedCourse || currentAttendance.length === 0) {
+            toast({
+                variant: "destructive",
+                title: "Sin datos",
+                description: "No hay registros de asistencia para generar un resumen.",
+            });
+            return;
+        }
+
+        setIsSummaryOpen(true);
+        setIsSummaryLoading(true);
+        setSummaryContent(null);
+
+        const courseName = teacherCourses.find(c => c.id === selectedCourse)?.name || 'Curso Desconocido';
+        const attendanceInput: DayAttendanceInput = {
+            courseName,
+            date: format(date, 'yyyy-MM-dd'),
+            records: currentAttendance.map(record => {
+                const student = studentsInCourse.find(s => s.id === record.studentId);
+                return {
+                    studentName: student?.name || 'Desconocido',
+                    status: record.status,
+                };
+            }),
+        };
+
+        try {
+            const summary = await summarizeDayAttendance(attendanceInput);
+            setSummaryContent(summary);
+        } catch (error) {
+            console.error("Error generating attendance summary:", error);
+            toast({
+                variant: "destructive",
+                title: "Error de IA",
+                description: "No se pudo generar el resumen de asistencia.",
+            });
+            setIsSummaryOpen(false);
+        } finally {
+            setIsSummaryLoading(false);
+        }
+    };
+
 
     const handleExportPDF = () => {
         if (!selectedCourse || !date) return;
@@ -349,6 +400,10 @@ export default function TeacherStudentsPage() {
                             </CardDescription>
                         </div>
                         <div className="flex gap-2 flex-wrap">
+                            <Button variant="outline" onClick={handleGenerateSummary} disabled={studentsInCourse.length === 0}>
+                                <Sparkles className="mr-2 h-4 w-4" />
+                                Resumen IA
+                            </Button>
                             <Button variant="outline" onClick={handleExportPDF} disabled={studentsInCourse.length === 0}>
                                 <File className="mr-2 h-4 w-4" />
                                 PDF
@@ -390,6 +445,83 @@ export default function TeacherStudentsPage() {
                     </div>
                 </CardContent>
             </Card>
+            <AttendanceSummaryDialog
+                isOpen={isSummaryOpen}
+                onClose={() => setIsSummaryOpen(false)}
+                summary={summaryContent}
+                isLoading={isSummaryLoading}
+                courseName={teacherCourses.find(c => c.id === selectedCourse)?.name}
+                date={date}
+            />
         </div>
     );
+}
+
+
+function AttendanceSummaryDialog({ isOpen, onClose, summary, isLoading, courseName, date }: { isOpen: boolean, onClose: () => void, summary: DayAttendanceOutput | null, isLoading: boolean, courseName?: string, date: Date }) {
+  if (!isOpen) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Sparkles />
+            Resumen de Asistencia
+          </DialogTitle>
+          <DialogDescription>
+            Resumen para el curso {courseName} del {format(date, "PPP", { locale: es })}. Generado por IA.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto pr-4">
+          {isLoading ? (
+            <div className="space-y-4">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-1/3 mt-4" />
+                <Skeleton className="h-4 w-full" />
+                 <Skeleton className="h-4 w-1/4 mt-4" />
+                <Skeleton className="h-4 w-full" />
+            </div>
+          ) : summary ? (
+            <>
+              <div>
+                <h3 className="font-semibold mb-2">Resumen General</h3>
+                <p className="text-sm text-muted-foreground">{summary.summary}</p>
+              </div>
+              {summary.absentStudents.length > 0 && (
+                <div>
+                  <h3 className="font-semibold mb-2">Estudiantes Ausentes</h3>
+                  <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                    {summary.absentStudents.map((item, i) => <li key={`absent-${i}`}>{item}</li>)}
+                  </ul>
+                </div>
+              )}
+              {summary.lateStudents.length > 0 && (
+                <div>
+                  <h3 className="font-semibold mb-2">Estudiantes con Tardanza</h3>
+                  <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                    {summary.lateStudents.map((item, i) => <li key={`late-${i}`}>{item}</li>)}
+                  </ul>
+                </div>
+              )}
+               {summary.suggestions.length > 0 && (
+                <div>
+                  <h3 className="font-semibold mb-2">Sugerencias</h3>
+                  <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                    {summary.suggestions.map((item, i) => <li key={`sug-${i}`}>{item}</li>)}
+                  </ul>
+                </div>
+              )}
+            </>
+          ) : (
+             <p className="text-sm text-muted-foreground text-center">No se pudo cargar el resumen.</p>
+          )}
+        </div>
+        <DialogFooter>
+          <Button onClick={onClose}>Cerrar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
 }
