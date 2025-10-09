@@ -20,12 +20,14 @@ import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/firebase';
 import { UsersContext } from '@/context/UsersContext';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { StudentsContext } from '@/context/StudentsContext';
 
 
 export default function StudentMessagesPage() {
     const { user } = useUser();
     const { conversations, handleSendMessage, handleStartNewConversation, deleteConversation } = useContext(ConversationsContext);
     const { users } = useContext(UsersContext);
+    const { students } = useContext(StudentsContext);
     const { toast } = useToast();
 
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
@@ -64,7 +66,8 @@ export default function StudentMessagesPage() {
     const getOtherParticipant = (participants: string[]): User | undefined => {
         if (!user) return undefined;
         const otherId = participants.find(p => p !== user.uid);
-        return users.find(u => u.id === otherId);
+        // Search in both users (staff) and students
+        return users.find(u => u.id === otherId) || students.find(s => s.id === otherId);
     }
 
     const filteredConversations = useMemo(() => {
@@ -73,7 +76,7 @@ export default function StudentMessagesPage() {
             const otherUser = getOtherParticipant(conv.participants);
             return otherUser?.name.toLowerCase().includes(searchTerm.toLowerCase());
         });
-    }, [conversations, searchTerm, user, users]);
+    }, [conversations, searchTerm, user, users, students]);
 
     const handleDeleteConversation = () => {
         if (!deletingConversationId) return;
@@ -98,8 +101,9 @@ export default function StudentMessagesPage() {
     }
 
     if (selectedConversation && user) {
+        const otherParticipant = getOtherParticipant(selectedConversation.participants);
         return (
-            <div className="flex flex-col h-full bg-muted/20 h-[calc(100vh-10rem)]">
+             <div className="flex flex-col bg-muted/20 h-full">
                 <div className="p-4 border-b flex items-center gap-4 bg-card">
                     <Button variant="ghost" size="icon" onClick={() => setSelectedConversationId(null)}>
                         <ArrowLeft className="h-5 w-5"/>
@@ -107,11 +111,11 @@ export default function StudentMessagesPage() {
                     </Button>
                      <Avatar className="h-10 w-10 border">
                         <AvatarImage src="" data-ai-hint="user avatar" />
-                        <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{otherParticipant?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div>
-                        <h2 className="text-lg font-semibold tracking-tight">{getOtherParticipant(selectedConversation.participants)?.name}</h2>
-                        <p className="text-sm text-muted-foreground capitalize">{getOtherParticipant(selectedConversation.participants)?.role}</p>
+                        <h2 className="text-lg font-semibold tracking-tight">{otherParticipant?.name}</h2>
+                        <p className="text-sm text-muted-foreground capitalize">{otherParticipant?.role}</p>
                     </div>
                 </div>
                 <ScrollArea className="flex-1 p-4">
@@ -127,7 +131,7 @@ export default function StudentMessagesPage() {
                                 {msg.senderId !== user.uid && (
                                     <Avatar className="h-9 w-9 border">
                                          <AvatarImage src="" data-ai-hint="user avatar" />
-                                        <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
+                                        <AvatarFallback>{otherParticipant?.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                 )}
                                <div className="flex flex-col gap-1">
@@ -162,8 +166,8 @@ export default function StudentMessagesPage() {
     }
 
   return (
-    <>
-    <div className="border-r bg-card text-card-foreground flex flex-col h-[calc(100vh-10rem)]">
+    <div className="h-full">
+    <Card className="h-full flex flex-col">
         <div className="p-4 border-b">
             <h2 className="text-xl font-semibold tracking-tight mb-4">Bandeja de entrada</h2>
                 <div className="relative">
@@ -176,7 +180,7 @@ export default function StudentMessagesPage() {
                 />
             </div>
         </div>
-            <div className="p-4">
+        <div className="p-4">
             <Button className="w-full" variant="outline" onClick={() => setIsNewMessageDialogOpen(true)}>
                 <PlusCircle className="mr-2 h-4 w-4"/>
                 Nuevo mensaje
@@ -229,7 +233,7 @@ export default function StudentMessagesPage() {
                 )}
             </nav>
         </ScrollArea>
-    </div>
+    </Card>
      <NewMessageDialog 
         isOpen={isNewMessageDialogOpen}
         onClose={() => setIsNewMessageDialogOpen(false)}
@@ -244,7 +248,7 @@ export default function StudentMessagesPage() {
         onConfirm={handleDeleteConversation}
         conversationPartnerName={deletingConversationId ? getOtherParticipant(conversations.find(c => c.id === deletingConversationId)?.participants || [])?.name : undefined}
     />
-    </>
+    </div>
   );
 }
 

@@ -14,17 +14,21 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { gradeCourseAssignments, teacherGradeAssignments } from '@/lib/mock-data';
+import { teacherGradeAssignments } from '@/lib/mock-data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { NotificationsContext } from '@/context/NotificationsContext';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { UsersContext } from '@/context/UsersContext';
 import { CoursesContext } from '@/context/CoursesContext';
-import { collection, getDocs, query, or, where } from 'firebase/firestore';
+import { collection, getDocs, query, or, where, Timestamp } from 'firebase/firestore';
+
+type GradeAssignment = {
+  courseIds: string[];
+}
 
 export default function NotificationsPage() {
     const { addNotification } = useContext(NotificationsContext);
@@ -39,17 +43,27 @@ export default function NotificationsPage() {
     const [description, setDescription] = useState('');
     const { toast } = useToast();
 
+    const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+    const { data: assignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+
     const teacherCourses = useMemo(() => {
-        if (!user) return [];
+        if (!user || !assignmentsData || !courses) return [];
+        
+        // This is still using mock data for teacher-to-grade assignments.
+        // A better approach would be to have teacher assignments in Firestore as well.
         const teacherId = user.uid as keyof typeof teacherGradeAssignments;
         const assignedGrades = teacherGradeAssignments[teacherId] || [];
+        
         const courseIds = new Set<string>();
-        assignedGrades.forEach(grade => {
-            const coursesForGrade = gradeCourseAssignments[grade] || [];
-            coursesForGrade.forEach(courseId => courseIds.add(courseId));
+        
+        assignmentsData.forEach(assignment => {
+            if (assignedGrades.includes(assignment.id)) {
+                assignment.courseIds.forEach(id => courseIds.add(id));
+            }
         });
+
         return courses.filter(course => courseIds.has(course.id));
-    }, [user, courses]);
+    }, [user, courses, assignmentsData]);
 
     useEffect(() => {
       const fetchNotifications = async () => {
@@ -57,20 +71,26 @@ export default function NotificationsPage() {
         const teacherCourseIds = teacherCourses.map(c => c.id);
         const notificationsRef = collection(firestore, 'notifications');
         
-        const q = query(notificationsRef, 
-          or(
-            where('recipient.type', '==', 'all'),
-            where('recipient.id', '==', user.uid),
-            ...(teacherCourseIds.length > 0 ? [where('recipient.id', 'in', teacherCourseIds)] : [])
-          )
-        );
+        const conditions = [
+          where('recipient.type', '==', 'all'),
+          where('recipient.id', '==', user.uid)
+        ];
+        if (teacherCourseIds.length > 0) {
+          conditions.push(where('recipient.id', 'in', teacherCourseIds));
+        }
+        
+        const q = query(notificationsRef, or(...conditions));
 
         const querySnapshot = await getDocs(q);
         const fetched: any[] = [];
         querySnapshot.forEach((doc) => {
           fetched.push({ id: doc.id, ...doc.data() });
         });
-        setRelevantNotifications(fetched.sort((a,b) => b.createdAt.toDate() - a.createdAt.toDate()));
+        setRelevantNotifications(fetched.sort((a,b) => {
+            const timeA = (a.createdAt as Timestamp)?.toDate()?.getTime() || 0;
+            const timeB = (b.createdAt as Timestamp)?.toDate()?.getTime() || 0;
+            return timeB - timeA;
+        }));
       }
 
       fetchNotifications();

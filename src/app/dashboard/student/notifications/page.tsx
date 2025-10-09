@@ -10,18 +10,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { NotificationsContext } from '@/context/NotificationsContext';
 import { GradesContext } from '@/context/GradesContext';
 import { useUser, useFirestore } from '@/firebase';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { collection, query, where, getDocs, or } from 'firebase/firestore';
+import { collection, query, where, getDocs, or, Timestamp } from 'firebase/firestore';
+import { Notification } from '@/lib/mock-data';
 
 export default function StudentNotificationsPage() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { grades } = useContext(GradesContext);
-  const [relevantNotifications, setRelevantNotifications] = useState<any[]>([]);
+  const [relevantNotifications, setRelevantNotifications] = useState<Notification[]>([]);
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -30,14 +30,16 @@ export default function StudentNotificationsPage() {
       const studentCourseIds = grades.filter(g => g.studentId === user.uid).map(g => g.courseId);
       const notificationsRef = collection(firestore, 'notifications');
       
-      // Create a query with multiple 'where' conditions using 'or'
-      const q = query(notificationsRef, 
-        or(
-          where('recipient.type', '==', 'all'),
-          where('recipient.id', '==', user.uid),
-          ...(studentCourseIds.length > 0 ? [where('recipient.id', 'in', studentCourseIds)] : [])
-        )
-      );
+      const conditions = [
+        where('recipient.type', '==', 'all'),
+        where('recipient.id', '==', user.uid)
+      ];
+
+      if (studentCourseIds.length > 0) {
+        conditions.push(where('recipient.id', 'in', studentCourseIds));
+      }
+      
+      const q = query(notificationsRef, or(...conditions));
 
       const querySnapshot = await getDocs(q);
       const fetched: any[] = [];
@@ -45,7 +47,11 @@ export default function StudentNotificationsPage() {
         fetched.push({ id: doc.id, ...doc.data() });
       });
 
-      setRelevantNotifications(fetched.sort((a,b) => b.createdAt.toDate() - a.createdAt.toDate()));
+      setRelevantNotifications(fetched.sort((a, b) => {
+          const timeA = (a.createdAt as Timestamp)?.toDate()?.getTime() || 0;
+          const timeB = (b.createdAt as Timestamp)?.toDate()?.getTime() || 0;
+          return timeB - timeA;
+      }));
     };
 
     fetchNotifications();
