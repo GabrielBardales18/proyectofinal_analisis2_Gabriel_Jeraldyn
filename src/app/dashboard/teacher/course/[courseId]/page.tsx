@@ -115,7 +115,7 @@ export default function CourseDetailPage() {
   
   const combinedData: GradeWithStudentInfo[] = useMemo(() => {
     return studentsInCourse.map(student => {
-      const gradeData = grades.find(g => g.studentId === student.id && g.courseId === courseId && g.year.toString() === selectedYear);
+      const gradeData = grades.find(g => g.studentId === student.id && g.courseId === courseId && g.year && g.year.toString() === selectedYear);
       
       const emptyGrade: Omit<Grade, 'id'> = {
         studentId: student.id,
@@ -473,5 +473,7 @@ function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { i
     </Dialog>
   )
 }
+
+    
 
     
