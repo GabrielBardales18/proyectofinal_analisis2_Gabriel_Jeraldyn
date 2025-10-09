@@ -58,12 +58,12 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         if (!firestore) {
             throw new Error("Firestore is not initialized.");
         }
-        if (!newStudentData.birthCertificate) {
-            throw new Error("El CUI es obligatorio para crear un nuevo estudiante.");
-        }
+        
         const timestamp = Date.now();
         const nameParts = newStudentData.name.toLowerCase().split(' ').filter(Boolean);
         const email = `${nameParts[0] || 'student'}.${nameParts[1] ? nameParts[1].charAt(0) : ''}${timestamp.toString().slice(-4)}@email.com`;
+        
+        const newStudentDocRef = doc(collection(firestore, 'students'));
         
         const newStudent: Omit<Student, 'id'> = {
             ...newStudentData,
@@ -76,15 +76,7 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
         };
 
         try {
-            // We use the CUI as the temporary document ID to prevent duplicates
-            const studentRef = doc(firestore, 'students', newStudentData.birthCertificate);
-            const docSnap = await getDoc(studentRef);
-            if(docSnap.exists()) {
-                // If a student with this CUI but inactive exists, just update it.
-                 await updateDoc(studentRef, newStudent);
-            } else {
-                 await setDoc(studentRef, newStudent);
-            }
+            await setDoc(newStudentDocRef, { ...newStudent, id: newStudentDocRef.id });
         } catch (e) {
             console.error("Error adding student: ", e);
             throw(e)
@@ -112,11 +104,11 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     const updateStudentStatus = async (studentId: string, status: 'active' | 'inactive') => {
         if (!firestore || !auth) return;
         
-        const tempStudentRef = doc(firestore, 'students', studentId);
+        const studentRef = doc(firestore, 'students', studentId);
 
         if (status === 'active') {
              try {
-                const studentDoc = await getDoc(tempStudentRef);
+                const studentDoc = await getDoc(studentRef);
                 if (!studentDoc.exists()) {
                     throw new Error("No se encontró al estudiante para activar.");
                 }
@@ -126,14 +118,29 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
                     throw new Error("El estudiante no tiene un correo electrónico o contraseña definidos.");
                 }
 
-                const userCredential = await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
-                const authUser = userCredential.user;
+                // Check if user already exists in auth
+                let authUser;
+                try {
+                    const userCredential = await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
+                    authUser = userCredential.user;
+                } catch (error: any) {
+                    if (error.code === 'auth/email-already-in-use') {
+                        // This might happen if a previous activation failed. We can try to proceed.
+                        console.warn("User with this email already exists in Firebase Auth. The student may have been partially activated before. Proceeding with Firestore update.");
+                        // We need to find the user to get the UID. This is tricky without signing them in.
+                        // For this flow, we'll stop and ask for manual intervention or a different approach.
+                        throw new Error("Este correo ya está en uso en el sistema de autenticación. Es posible que el estudiante ya esté activo o requiera una revisión manual.");
+                    }
+                    throw error; // Re-throw other auth errors
+                }
+
+                // Delete the old doc (with the auto-generated ID)
+                await deleteDoc(studentRef);
                 
                 const finalStudentData: any = { 
                     ...studentData, 
                     status: 'active', 
-                    // CRITICAL FIX: Ensure the 'id' field inside the document is the auth UID
-                    id: authUser.uid 
+                    id: authUser.uid // CRITICAL: Use the auth UID as the ID field
                 };
                 
                 if (finalStudentData.dateOfBirth && !(finalStudentData.dateOfBirth instanceof Timestamp)) {
@@ -147,24 +154,13 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
                 const finalStudentRef = doc(firestore, 'students', authUser.uid);
                 await setDoc(finalStudentRef, finalStudentData);
                 
-                // Delete the temporary document that used the CUI as its ID
-                await deleteDoc(tempStudentRef);
 
              } catch (error: any) {
-                if (error.code === 'auth/email-already-in-use') {
-                    console.warn("User with this email already exists in Firebase Auth. The student may have been partially activated before. Manual check might be needed.");
-                    // Attempt to clean up the temporary doc if it still exists
-                    await deleteDoc(tempStudentRef).catch(e => console.error("Could not delete temp student doc.", e));
-                    throw new Error("Este correo ya está en uso. El estudiante podría estar ya activo o necesitar una revisión manual.");
-                } else {
-                    console.error("Error creating student in auth:", error);
-                    throw error;
-                }
+                console.error("Error creating student in auth:", error);
+                throw error;
              }
         } else {
             // For deactivation, we update the Firestore status. 
-            // The target document should have the Auth UID as its ID.
-            const studentRef = doc(firestore, 'students', studentId);
             await updateDoc(studentRef, { status: 'inactive' });
         }
     }

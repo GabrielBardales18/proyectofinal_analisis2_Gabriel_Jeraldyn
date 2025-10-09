@@ -40,10 +40,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { WithId } from '@/firebase';
 
 export default function AdminStudentsPage() {
   const { students, updateStudent, updateStudentStatus } = useContext(StudentsContext);
-  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+  const [editingStudent, setEditingStudent] = useState<WithId<Student> | null>(null);
   const { toast } = useToast();
 
   const handleStatusChange = (studentId: string, newStatus: 'active' | 'inactive') => {
@@ -62,7 +63,7 @@ export default function AdminStudentsPage() {
     }
   };
   
-  const handleUpdateStudent = (student: Student) => {
+  const handleUpdateStudent = (student: WithId<Student>) => {
     try {
       updateStudent(student);
       setEditingStudent(null);
@@ -106,7 +107,7 @@ export default function AdminStudentsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {students.map((student: Student) => (
+                {students.map((student: WithId<Student>) => (
                   <TableRow key={student.id}>
                     <TableCell className="font-medium">{student.name}</TableCell>
                     <TableCell>{student.grade}</TableCell>
@@ -155,7 +156,7 @@ export default function AdminStudentsPage() {
   );
 }
 
-function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boolean, onClose: () => void, onSubmit: (student: Student) => void, student: Student | null }) {
+function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boolean, onClose: () => void, onSubmit: (student: WithId<Student>) => void, student: WithId<Student> | null }) {
     
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -166,7 +167,7 @@ function StudentFormDialog({ isOpen, onClose, onSubmit, student }: { isOpen: boo
         const email = formData.get('email') as string;
         const password = formData.get('password') as string;
         
-        const updatedStudent: Student = {
+        const updatedStudent: WithId<Student> = {
             ...student,
             name: name || student.name,
             email: email || student.email,
