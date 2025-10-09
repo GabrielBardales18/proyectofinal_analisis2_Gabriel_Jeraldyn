@@ -14,8 +14,7 @@ import {
   serverTimestamp,
   Timestamp,
   deleteDoc,
-  or,
-  setDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Conversation, Message } from '@/lib/mock-data';
@@ -114,42 +113,39 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
 
     const handleStartNewConversation = async (recipientId: string, text: string, senderId: string): Promise<string | undefined> => {
         if(!firestore || !recipientId || !text.trim()) return undefined;
-
+    
         const conversationsRef = collection(firestore, 'conversations');
-        const q = query(conversationsRef, 
-            or(
-                where('participants', '==', [senderId, recipientId]),
-                where('participants', '==', [recipientId, senderId])
-            )
-        );
-
-        const querySnapshot = await getDocs(q);
-        
-        if (!querySnapshot.empty) {
-            const existingConversation = querySnapshot.docs[0];
-            await handleSendMessage(text, existingConversation.id, senderId);
-            return existingConversation.id;
-        }
-
-        const newMessage: FirestoreMessage = {
-            senderId,
-            text,
-            timestamp: serverTimestamp(),
-        };
-
-        const newConversationData = {
-            participants: [senderId, recipientId].sort(),
-            createdAt: serverTimestamp(),
-            messages: [], // Start with an empty array
-        };
-        
+        // Firestore queries for array equality require the exact same order.
+        // So we must query for both possible participant orders.
+        const q1 = query(conversationsRef, where('participants', '==', [senderId, recipientId]));
+        const q2 = query(conversationsRef, where('participants', '==', [recipientId, senderId]));
+    
         try {
+            const [querySnapshot1, querySnapshot2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+            const existingConversationDoc = querySnapshot1.docs[0] || querySnapshot2.docs[0];
+    
+            // If a conversation already exists, just send the message.
+            if (existingConversationDoc) {
+                await handleSendMessage(text, existingConversationDoc.id, senderId);
+                return existingConversationDoc.id;
+            }
+    
+            // If no conversation exists, create a new one.
+            const newMessage: FirestoreMessage = {
+                senderId,
+                text,
+                timestamp: serverTimestamp(),
+            };
+    
+            const newConversationData = {
+                participants: [senderId, recipientId].sort(), // Sort to ensure consistent participant order
+                createdAt: serverTimestamp(),
+                messages: [newMessage], // Include the first message directly
+            };
+    
             const docRef = await addDoc(conversationsRef, newConversationData);
-            // Now, update the new conversation with the first message.
-            await updateDoc(docRef, {
-                messages: arrayUnion(newMessage)
-            });
             return docRef.id;
+    
         } catch (e) {
             console.error("Error starting new conversation: ", e);
             throw e;

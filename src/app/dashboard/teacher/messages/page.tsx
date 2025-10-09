@@ -100,6 +100,7 @@ export default function TeacherMessagesPage() {
     }
 
     if (selectedConversation && user) {
+        const otherParticipant = getOtherParticipant(selectedConversation.participants);
         return (
             <div className="flex flex-col h-full bg-muted/20 h-[calc(100vh-10rem)]">
                 <div className="p-4 border-b flex items-center gap-4 bg-card">
@@ -109,11 +110,11 @@ export default function TeacherMessagesPage() {
                      </Button>
                      <Avatar className="h-10 w-10 border">
                         <AvatarImage src="" data-ai-hint="user avatar" />
-                        <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{otherParticipant?.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div>
-                         <h2 className="text-lg font-semibold tracking-tight">{getOtherParticipant(selectedConversation.participants)?.name}</h2>
-                         <p className="text-sm text-muted-foreground capitalize">{getOtherParticipant(selectedConversation.participants)?.role}</p>
+                         <h2 className="text-lg font-semibold tracking-tight">{otherParticipant?.name}</h2>
+                         <p className="text-sm text-muted-foreground capitalize">{otherParticipant?.role}</p>
                     </div>
                 </div>
                 <ScrollArea className="flex-1 p-4">
@@ -129,7 +130,7 @@ export default function TeacherMessagesPage() {
                                 {msg.senderId !== user.uid && (
                                     <Avatar className="h-9 w-9 border">
                                          <AvatarImage src="" data-ai-hint="user avatar" />
-                                        <AvatarFallback>{getOtherParticipant(selectedConversation.participants)?.name.charAt(0)}</AvatarFallback>
+                                        <AvatarFallback>{otherParticipant?.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                 )}
                                 <div className="flex flex-col gap-1">
@@ -260,7 +261,7 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
     const possibleRecipients = useMemo(() => {
         if (!user) return [];
         const director = users.find(u => u.role === 'director');
-        // Correctly combine the director and students, filtering out the current user
+        // Combine the director and all students, then filter out the current user.
         const allPossible = director ? [director, ...students] : students;
         return allPossible.filter(recipient => recipient.id !== user.uid);
     }, [users, students, user]);
