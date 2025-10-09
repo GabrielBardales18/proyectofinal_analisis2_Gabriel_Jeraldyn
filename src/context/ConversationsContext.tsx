@@ -14,6 +14,7 @@ import {
   serverTimestamp,
   Timestamp,
   deleteDoc,
+  or,
 } from 'firebase/firestore';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Conversation, Message } from '@/lib/mock-data';
@@ -26,6 +27,7 @@ type FirestoreMessage = Omit<Message, 'id' | 'timestamp'> & {
 // Type used in the UI
 type UIMessage = Omit<Message, 'timestamp'> & {
     timestamp: string; // Formatted string
+    serverTimestamp: Timestamp | null;
 };
 
 type UIConversation = Omit<Conversation, 'messages'> & {
@@ -51,8 +53,7 @@ export const ConversationsContext = createContext<ConversationsContextType>({
 });
 
 function formatTimestamp(timestamp: any): string {
-    if (!timestamp) return 'ahora';
-    // This is a simple formatter. For production, you'd use a robust library like date-fns
+    if (!timestamp?.toDate) return 'ahora';
     const date = timestamp.toDate();
     const diff = (new Date().getTime() - date.getTime()) / 1000; // difference in seconds
     if (diff < 60) return 'ahora';
@@ -81,8 +82,13 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         ...conv,
         messages: conv.messages.map(msg => ({
             ...msg,
-            timestamp: formatTimestamp(msg.timestamp)
-        })).sort((a,b) => a.timestamp.localeCompare(b.timestamp)) // Basic sort, may need improvement
+            timestamp: formatTimestamp(msg.timestamp),
+            serverTimestamp: msg.timestamp instanceof Timestamp ? msg.timestamp : null
+        })).sort((a,b) => {
+            const timeA = a.serverTimestamp?.toMillis() || 0;
+            const timeB = b.serverTimestamp?.toMillis() || 0;
+            return timeA - timeB;
+        })
     }));
     
     const handleSendMessage = async (text: string, conversationId: string, senderId: string) => {
@@ -93,7 +99,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         const newMessage: FirestoreMessage = {
             senderId,
             text,
-            timestamp: Timestamp.now(), // Use client-side timestamp to resolve arrayUnion issue.
+            timestamp: serverTimestamp(),
         };
 
         try {
@@ -109,32 +115,38 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         if(!firestore || !recipientId || !text.trim()) return undefined;
 
         const conversationsRef = collection(firestore, 'conversations');
-        // Check if a conversation already exists
+        // Check if a conversation already exists with both participants
         const q = query(conversationsRef, 
-            where('participants', '==', [senderId, recipientId].sort())
+            or(
+                where('participants', '==', [senderId, recipientId]),
+                where('participants', '==', [recipientId, senderId])
+            )
         );
 
         const querySnapshot = await getDocs(q);
         
         if (!querySnapshot.empty) {
+            // Conversation already exists, just send the message
             const existingConversation = querySnapshot.docs[0];
             await handleSendMessage(text, existingConversation.id, senderId);
             return existingConversation.id;
         }
 
+        // Conversation doesn't exist, create a new one
+        const newMessage: FirestoreMessage = {
+            senderId,
+            text,
+            timestamp: serverTimestamp(),
+        };
+
         const newConversationData = {
-            participants: [senderId, recipientId].sort(),
-            messages: [], // Create with an empty array
+            participants: [senderId, recipientId].sort(), // Sort to ensure consistent query keys
+            messages: [newMessage],
             createdAt: serverTimestamp(),
         };
         
         try {
-            // Step 1: Create the conversation document with an empty messages array.
             const docRef = await addDoc(conversationsRef, newConversationData);
-            
-            // Step 2: Add the first message to the newly created conversation.
-            await handleSendMessage(text, docRef.id, senderId);
-
             return docRef.id;
         } catch (e) {
             console.error("Error starting new conversation: ", e);
