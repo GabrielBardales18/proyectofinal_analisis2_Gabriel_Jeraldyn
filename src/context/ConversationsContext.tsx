@@ -5,16 +5,15 @@ import React, { createContext, ReactNode } from 'react';
 import {
   collection,
   doc,
-  addDoc,
+  setDoc,
   updateDoc,
   query,
   where,
-  getDocs,
+  getDoc,
   arrayUnion,
   serverTimestamp,
   Timestamp,
   deleteDoc,
-  writeBatch,
 } from 'firebase/firestore';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Conversation, Message } from '@/lib/mock-data';
@@ -62,6 +61,11 @@ function formatTimestamp(timestamp: any): string {
     return `${Math.floor(diff / 86400)}d`;
 }
 
+// Generates a consistent, predictable conversation ID for any two users
+const getConversationId = (userId1: string, userId2: string) => {
+    return [userId1, userId2].sort().join('_');
+};
+
 
 export const ConversationsProvider = ({ children }: { children: ReactNode }) => {
     const firestore = useFirestore();
@@ -80,6 +84,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
 
     const conversations: WithId<UIConversation>[] = (conversationsData || []).map(conv => ({
         ...conv,
+        id: conv.id,
         messages: (conv.messages || []).map(msg => ({
             ...msg,
             timestamp: formatTimestamp(msg.timestamp),
@@ -113,41 +118,35 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
 
     const handleStartNewConversation = async (recipientId: string, text: string, senderId: string): Promise<string | undefined> => {
         if(!firestore || !recipientId || !text.trim()) return undefined;
-    
-        const conversationsRef = collection(firestore, 'conversations');
-        // Firestore queries for array equality require the exact same order.
-        // So we must query for both possible participant orders.
-        const q1 = query(conversationsRef, where('participants', '==', [senderId, recipientId]));
-        const q2 = query(conversationsRef, where('participants', '==', [recipientId, senderId]));
+
+        const conversationId = getConversationId(senderId, recipientId);
+        const conversationRef = doc(firestore, 'conversations', conversationId);
+
+        const newMessage: FirestoreMessage = {
+            senderId,
+            text,
+            timestamp: serverTimestamp(),
+        };
     
         try {
-            const [querySnapshot1, querySnapshot2] = await Promise.all([getDocs(q1), getDocs(q2)]);
-            const existingConversationDoc = querySnapshot1.docs[0] || querySnapshot2.docs[0];
-    
-            // If a conversation already exists, just send the message.
-            if (existingConversationDoc) {
-                await handleSendMessage(text, existingConversationDoc.id, senderId);
-                return existingConversationDoc.id;
+            const docSnap = await getDoc(conversationRef);
+
+            if(docSnap.exists()){
+                // Conversation already exists, just add the message
+                await updateDoc(conversationRef, {
+                    messages: arrayUnion(newMessage)
+                });
+            } else {
+                // Conversation does not exist, create it with the first message
+                const newConversation: Conversation = {
+                    participants: [senderId, recipientId],
+                    messages: [newMessage]
+                };
+                await setDoc(conversationRef, newConversation);
             }
-    
-            // If no conversation exists, create a new one.
-            const newMessage: FirestoreMessage = {
-                senderId,
-                text,
-                timestamp: serverTimestamp(),
-            };
-    
-            const newConversationData = {
-                participants: [senderId, recipientId].sort(), // Sort to ensure consistent participant order
-                createdAt: serverTimestamp(),
-                messages: [newMessage], // Include the first message directly
-            };
-    
-            const docRef = await addDoc(conversationsRef, newConversationData);
-            return docRef.id;
-    
+            return conversationId;
         } catch (e) {
-            console.error("Error starting new conversation: ", e);
+            console.error("Error starting or sending message in new conversation: ", e);
             throw e;
         }
     }

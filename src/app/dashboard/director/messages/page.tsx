@@ -261,7 +261,7 @@ function NewMessageDialog({ isOpen, onClose, onSendMessage }: { isOpen: boolean,
     
     const possibleRecipients = useMemo(() => {
         if (!user) return [];
-        // Combine teachers (from users) and students, then filter out the current user.
+        // Director can message teachers and students.
         const staff = users.filter(u => u.role === 'profesor');
         const allPossible = [...staff, ...students];
         return allPossible.filter(recipient => recipient.id !== user.uid);
