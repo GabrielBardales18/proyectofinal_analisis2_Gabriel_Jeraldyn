@@ -3,19 +3,28 @@
  * @fileOverview Flow de IA para resumir el rendimiento académico de un estudiante.
  *
  * - summarizeStudentPerformance - Una función que genera un resumen del rendimiento.
- * - StudentPerformanceInputSchema - El esquema de entrada para la función.
- * - StudentPerformanceOutputSchema - El esquema de salida para la función.
+ * - StudentPerformanceInput - El tipo de entrada para la función.
+ * - StudentPerformanceOutput - El tipo de salida para la función.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
+const bimesterSchema = z.object({
+  actividades: z.number().describe('Puntos obtenidos en actividades (sobre 70).'),
+  parcial: z.number().describe('Puntos obtenidos en el examen parcial (sobre 10).'),
+  examen: z.number().describe('Puntos obtenidos en el examen final del bimestre (sobre 20).'),
+});
+
 const StudentPerformanceInputSchema = z.object({
   studentName: z.string().describe('El nombre del estudiante.'),
   grades: z.array(z.object({
     courseName: z.string().describe('El nombre del curso.'),
-    average: z.number().describe('La calificación promedio final en el curso.'),
-  })).describe('Una lista de las calificaciones del estudiante en diferentes cursos.'),
+    bimestre1: bimesterSchema,
+    bimestre2: bimesterSchema,
+    bimestre3: bimesterSchema,
+    bimestre4: bimesterSchema,
+  })).describe('Una lista de las calificaciones detalladas del estudiante en diferentes cursos y bimestres.'),
 });
 
 export type StudentPerformanceInput = z.infer<typeof StudentPerformanceInputSchema>;
@@ -37,19 +46,23 @@ const prompt = ai.definePrompt({
   input: { schema: StudentPerformanceInputSchema },
   output: { schema: StudentPerformanceOutputSchema },
   prompt: `
-    Eres un asesor académico experimentado en una escuela primaria. Tu tarea es analizar el rendimiento de un estudiante basándote en sus calificaciones y proporcionar un resumen útil, perspicaz y alentador en español.
+    Eres un asesor académico experimentado en una escuela primaria. Tu tarea es analizar el rendimiento de un estudiante basándote en sus calificaciones detalladas por bimestre y proporcionar un resumen útil, perspicaz y alentador en español.
 
     Analiza los siguientes datos para el estudiante: {{{studentName}}}
     
-    Calificaciones:
+    Calificaciones detalladas por curso y bimestre:
     {{#each grades}}
-    - Curso: {{{courseName}}}, Promedio Final: {{{average}}}
+    - Curso: {{{courseName}}}
+      - Bimestre 1: Actividades: {{bimestre1.actividades}}, Parcial: {{bimestre1.parcial}}, Examen: {{bimestre1.examen}} -> Total: {{(add bimestre1.actividades bimestre1.parcial bimestre1.examen)}}
+      - Bimestre 2: Actividades: {{bimestre2.actividades}}, Parcial: {{bimestre2.parcial}}, Examen: {{bimestre2.examen}} -> Total: {{(add bimestre2.actividades bimestre2.parcial bimestre2.examen)}}
+      - Bimestre 3: Actividades: {{bimestre3.actividades}}, Parcial: {{bimestre3.parcial}}, Examen: {{bimestre3.examen}} -> Total: {{(add bimestre3.actividades bimestre3.parcial bimestre3.examen)}}
+      - Bimestre 4: Actividades: {{bimestre4.actividades}}, Parcial: {{bimestre4.parcial}}, Examen: {{bimestre4.examen}} -> Total: {{(add bimestre4.actividades bimestre4.parcial bimestre4.examen)}}
     {{/each}}
 
-    Basado en estos datos, genera un resumen de su rendimiento.
-    - El resumen debe ser objetivo pero constructivo.
-    - Identifica claramente las fortalezas del estudiante, especialmente en las materias con mejores calificaciones.
-    - Identifica las áreas de mejora en las materias con calificaciones más bajas.
+    Basado en estos datos detallados, genera un resumen de su rendimiento.
+    - El resumen debe ser objetivo pero constructivo, analizando la consistencia o variaciones a lo largo de los bimestres.
+    - Identifica claramente las fortalezas del estudiante, no solo en las materias con mejores promedios, sino también si muestra consistencia o mejora en ciertos tipos de evaluación (actividades, exámenes).
+    - Identifica las áreas de mejora, señalando materias o bimestres específicos con bajo rendimiento.
     - El tono debe ser de apoyo, no punitivo.
     - La salida debe estar completamente en español.
   `,
@@ -62,7 +75,11 @@ const summarizePerformanceFlow = ai.defineFlow(
     outputSchema: StudentPerformanceOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
+    const { output } = await prompt(input, {
+        helpers: {
+            add: (a: number, b: number, c: number) => a + b + c,
+        }
+    });
     if (!output) {
         throw new Error('La IA no pudo generar un resumen.');
     }

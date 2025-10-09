@@ -106,7 +106,7 @@ export default function CourseDetailPage() {
   const [isSummaryLoading, setIsSummaryLoading] = useState(false);
   const [selectedStudentForSummary, setSelectedStudentForSummary] = useState<GradeWithStudentInfo | null>(null);
 
-  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
+  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) => {
     const bimester1Score = calculateBimesterScore(grade.bimestre1);
     const bimester2Score = calculateBimesterScore(grade.bimestre2);
     const bimester3Score = calculateBimesterScore(grade.bimestre3);
@@ -184,13 +184,17 @@ export default function CourseDetailPage() {
     setSummaryContent(null);
 
     const studentAllGrades = grades.filter(g => g.studentId === studentData.studentId);
+    
     const performanceInput: StudentPerformanceInput = {
         studentName: studentData.studentName || 'Desconocido',
         grades: studentAllGrades.map(g => {
             const courseInfo = courses.find(c => c.id === g.courseId);
             return {
                 courseName: courseInfo?.name || 'Curso Desconocido',
-                average: getAverage(g),
+                bimestre1: g.bimestre1 || emptyBimester,
+                bimestre2: g.bimestre2 || emptyBimester,
+                bimestre3: g.bimestre3 || emptyBimester,
+                bimestre4: g.bimestre4 || emptyBimester,
             }
         })
     };
@@ -439,5 +443,3 @@ function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { i
     </Dialog>
   )
 }
-
-    
