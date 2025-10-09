@@ -52,9 +52,8 @@ export default function LoginPage() {
                 description: 'Ingresando al portal de administración...',
             });
             router.push('/dashboard/admin/users');
-            return;
+            return; // CRITICAL: Stop execution after successful admin login
         } catch (error: any) {
-            // Handle cases where admin account might not exist in Auth
             if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
                 toast({
                     variant: 'destructive',
@@ -68,7 +67,7 @@ export default function LoginPage() {
                     description: error.message,
                 });
             }
-            return;
+            return; // CRITICAL: Stop execution if admin login fails
         }
     }
 
@@ -77,7 +76,6 @@ export default function LoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // Fetch user profile from Firestore to get the role
       const userDocRef = doc(firestore, 'users', user.uid);
       const userDoc = await getDoc(userDocRef);
 
@@ -86,12 +84,11 @@ export default function LoginPage() {
           const userData = userDoc.data() as User;
           userRole = userData.role;
       } else {
-          // It might be a student, whose data is in the 'students' collection
           const studentDocRef = doc(firestore, 'students', user.uid);
           const studentDoc = await getDoc(studentDocRef);
           if (studentDoc.exists()) {
               const studentData = studentDoc.data() as User;
-              userRole = studentData.role; // Should be 'estudiante'
+              userRole = studentData.role; 
           } else {
             console.warn(`No user document found for UID ${user.uid} in /users or /students.`);
             throw new Error('No se pudo encontrar el perfil de usuario.');
@@ -103,7 +100,7 @@ export default function LoginPage() {
         description: `Ingresando como ${userRole}...`,
       });
       
-      let destination = '/dashboard/student'; // Default fallback
+      let destination = '/dashboard/student'; 
       if (userRole === 'director') {
         destination = '/dashboard/director';
       } else if (userRole === 'profesor') {
@@ -131,7 +128,6 @@ export default function LoginPage() {
   };
   
   const handleForgotPassword = (recoveryEmail: string) => {
-    // En una aplicación real, aquí se llamaría a `sendPasswordResetEmail` de Firebase.
     console.log(`Solicitud de recuperación para: ${recoveryEmail}`);
     toast({
         title: 'Solicitud enviada',
