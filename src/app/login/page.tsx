@@ -44,7 +44,7 @@ export default function LoginPage() {
     }
 
     // Special case for admin login
-    if (email === 'admin@email.com' && password === 'admin123') {
+    if (email === 'rox17jacome@gmail.com' && password === 'Asa22123') {
         try {
             await signInWithEmailAndPassword(auth, email, password);
             toast({
