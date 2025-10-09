@@ -196,15 +196,28 @@ export default function CourseDetailPage() {
         return;
     }
     
+    const isBimesterValid = (b: BimesterGrade) => b && (b.actividades > 0 || b.parcial > 0 || b.examen > 0);
+
+    const courseGrade: any = { courseName: course.name };
+    if (isBimesterValid(studentGradeForCourse.bimestre1)) courseGrade.bimestre1 = studentGradeForCourse.bimestre1;
+    if (isBimesterValid(studentGradeForCourse.bimestre2)) courseGrade.bimestre2 = studentGradeForCourse.bimestre2;
+    if (isBimesterValid(studentGradeForCourse.bimestre3)) courseGrade.bimestre3 = studentGradeForCourse.bimestre3;
+    if (isBimesterValid(studentGradeForCourse.bimestre4)) courseGrade.bimestre4 = studentGradeForCourse.bimestre4;
+
+    if (Object.keys(courseGrade).length === 1) { // Only has courseName
+         toast({
+            variant: "destructive",
+            title: "Sin datos",
+            description: "No hay calificaciones ingresadas para ningún bimestre en este curso.",
+        });
+        setIsSummaryOpen(false);
+        setIsSummaryLoading(false);
+        return;
+    }
+
     const performanceInput: StudentPerformanceInput = {
         studentName: studentData.studentName || 'Desconocido',
-        grades: [{
-            courseName: course.name,
-            bimestre1: studentGradeForCourse.bimestre1 || emptyBimester,
-            bimestre2: studentGradeForCourse.bimestre2 || emptyBimester,
-            bimestre3: studentGradeForCourse.bimestre3 || emptyBimester,
-            bimestre4: studentGradeForCourse.bimestre4 || emptyBimester,
-        }]
+        grades: [courseGrade]
     };
 
     try {
