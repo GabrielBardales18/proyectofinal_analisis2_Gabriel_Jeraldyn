@@ -16,7 +16,7 @@ const bimesterSchema = z.object({
   examen: z.number().describe('Puntos obtenidos en el examen final del bimestre (sobre 20).'),
 });
 
-export const StudentPerformanceInputSchema = z.object({
+const StudentPerformanceInputSchema = z.object({
   studentName: z.string().describe('El nombre del estudiante.'),
   grades: z.array(z.object({
     courseName: z.string().describe('El nombre del curso.'),
@@ -29,7 +29,7 @@ export const StudentPerformanceInputSchema = z.object({
 
 export type StudentPerformanceInput = z.infer<typeof StudentPerformanceInputSchema>;
 
-export const StudentPerformanceOutputSchema = z.object({
+const StudentPerformanceOutputSchema = z.object({
   summary: z.string().describe('Un resumen bien estructurado y perspicaz del rendimiento académico del estudiante, en español.'),
   strengths: z.array(z.string()).describe('Una lista de las fortalezas académicas del estudiante.'),
   areasForImprovement: z.array(z.string()).describe('Una lista de áreas donde el estudiante puede mejorar.'),
@@ -57,13 +57,13 @@ const prompt = ai.definePrompt({
       - Bimestre 1: Actividades: {{bimestre1.actividades}}, Parcial: {{bimestre1.parcial}}, Examen: {{bimestre1.examen}} -> Total: {{bimestre1.total}}
       {{/if}}
       {{#if bimestre2}}
-      - Bimestre 2: Actividades: {{bimestre2.actividades}}, Parcial: {{bimestre2.parcial}}, Examen: {{bimestre2.examen}} -> Total: {{bimestre2.total}}
+      - Bimestre 2: Actividades: {{bimestre2.actividades}}, Parcial: {{bimestre2.parcial}}, Examen: {{bimestre2.total}}
       {{/if}}
       {{#if bimestre3}}
-      - Bimestre 3: Actividades: {{bimestre3.actividades}}, Parcial: {{bimestre3.parcial}}, Examen: {{bimestre3.examen}} -> Total: {{bimestre3.total}}
+      - Bimestre 3: Actividades: {{bimestre3.actividades}}, Parcial: {{bimestre3.parcial}}, Examen: {{bimestre3.total}}
       {{/if}}
       {{#if bimestre4}}
-      - Bimestre 4: Actividades: {{bimestre4.actividades}}, Parcial: {{bimestre4.parcial}}, Examen: {{bimestre4.examen}} -> Total: {{bimestre4.total}}
+      - Bimestre 4: Actividades: {{bimestre4.actividades}}, Parcial: {{bimestre4.parcial}}, Examen: {{bimestre4.total}}
       {{/if}}
     {{/each}}
 
