@@ -20,7 +20,7 @@ import { Conversation, Message } from '@/lib/mock-data';
 
 // Type for a message object stored in Firestore
 type FirestoreMessage = Omit<Message, 'id' | 'timestamp'> & {
-    timestamp: any; // Will be a Firestore Timestamp
+    timestamp: any; // Will be a Firestore Timestamp or ServerTimestampValue
 };
 
 // Type used in the UI
@@ -104,7 +104,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         const newMessage: FirestoreMessage = {
             senderId,
             text,
-            timestamp: serverTimestamp(),
+            timestamp: Timestamp.now(), // Use client-side timestamp
         };
 
         try {
@@ -125,7 +125,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         const newMessage: FirestoreMessage = {
             senderId,
             text,
-            timestamp: serverTimestamp(),
+            timestamp: Timestamp.now(), // Use client-side timestamp
         };
     
         try {
@@ -137,18 +137,13 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
                     messages: arrayUnion(newMessage)
                 });
             } else {
-                // Conversation does not exist, create it first...
-                const newConversation: Omit<Conversation, 'messages'> & { createdAt: any, messages: Message[] } = {
+                // Conversation does not exist, create it with the first message.
+                const newConversation = {
                     participants: [senderId, recipientId],
-                    createdAt: serverTimestamp(),
-                    messages: [] // Start with an empty array
+                    createdAt: serverTimestamp(), // Use serverTimestamp for the conversation creation time
+                    messages: [newMessage] // Include the first message directly
                 };
                 await setDoc(conversationRef, newConversation);
-    
-                // ...then update it with the first message.
-                await updateDoc(conversationRef, {
-                    messages: arrayUnion(newMessage)
-                });
             }
             return conversationId;
         } catch (e) {
