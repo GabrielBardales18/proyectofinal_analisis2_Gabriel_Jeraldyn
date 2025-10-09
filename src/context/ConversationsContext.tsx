@@ -15,6 +15,7 @@ import {
   Timestamp,
   deleteDoc,
   or,
+  setDoc,
 } from 'firebase/firestore';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Conversation, Message } from '@/lib/mock-data';
@@ -80,7 +81,7 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
 
     const conversations: WithId<UIConversation>[] = (conversationsData || []).map(conv => ({
         ...conv,
-        messages: conv.messages.map(msg => ({
+        messages: (conv.messages || []).map(msg => ({
             ...msg,
             timestamp: formatTimestamp(msg.timestamp),
             serverTimestamp: msg.timestamp instanceof Timestamp ? msg.timestamp : null
@@ -115,7 +116,6 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         if(!firestore || !recipientId || !text.trim()) return undefined;
 
         const conversationsRef = collection(firestore, 'conversations');
-        // Check if a conversation already exists with both participants
         const q = query(conversationsRef, 
             or(
                 where('participants', '==', [senderId, recipientId]),
@@ -126,27 +126,29 @@ export const ConversationsProvider = ({ children }: { children: ReactNode }) => 
         const querySnapshot = await getDocs(q);
         
         if (!querySnapshot.empty) {
-            // Conversation already exists, just send the message
             const existingConversation = querySnapshot.docs[0];
             await handleSendMessage(text, existingConversation.id, senderId);
             return existingConversation.id;
         }
 
-        // Conversation doesn't exist, create a new one
-        const newMessage = {
+        const newMessage: FirestoreMessage = {
             senderId,
             text,
-            timestamp: Timestamp.now(), // Use client-side timestamp for the first message to avoid array issue
+            timestamp: serverTimestamp(),
         };
 
         const newConversationData = {
-            participants: [senderId, recipientId].sort(), // Sort to ensure consistent query keys
-            messages: [newMessage],
+            participants: [senderId, recipientId].sort(),
             createdAt: serverTimestamp(),
+            messages: [], // Start with an empty array
         };
         
         try {
             const docRef = await addDoc(conversationsRef, newConversationData);
+            // Now, update the new conversation with the first message.
+            await updateDoc(docRef, {
+                messages: arrayUnion(newMessage)
+            });
             return docRef.id;
         } catch (e) {
             console.error("Error starting new conversation: ", e);
