@@ -191,7 +191,7 @@ export default function DirectorCoursesPage() {
                             </div>
                             <div className="min-w-0">
                                 <CardTitle className="truncate">{course.name}</CardTitle>
-                                <CardDescription>ID: {course.id}</CardDescription>
+                                <CardDescription>No asignado a ningún grado</CardDescription>
                             </div>
                         </div>
                         <DropdownMenu>
@@ -309,5 +309,7 @@ function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, courseName }: { 
         </AlertDialog>
     );
 }
+
+    
 
     
