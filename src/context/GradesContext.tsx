@@ -9,7 +9,7 @@ import { Grade } from '@/lib/mock-data';
 
 interface GradesContextType {
     grades: WithId<Grade>[];
-    updateGrade: (updatedGrade: WithId<Grade>) => void;
+    updateGrade: (updatedGrade: Grade) => void;
     loading: boolean;
     error: Error | null;
 }
@@ -34,7 +34,7 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
 
     const grades = gradesData || [];
 
-    const updateGrade = async (updatedGrade: WithId<Grade>) => {
+    const updateGrade = async (updatedGrade: Grade) => {
         if (!firestore) return;
         const collectionRef = collection(firestore, 'grades');
         try {
@@ -51,7 +51,7 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
 
             if (querySnapshot.empty) {
                 // Document doesn't exist, so create it.
-                await addDoc(collectionRef, {...dataToSave, year: new Date().getFullYear()});
+                await addDoc(collectionRef, {...dataToSave});
             } else {
                 // Document exists, update it.
                 const gradeDocRef = querySnapshot.docs[0].ref;
@@ -72,3 +72,5 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
         </GradesContext.Provider>
     );
 };
+
+    

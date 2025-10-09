@@ -44,8 +44,9 @@ import { UsersContext } from '@/context/UsersContext';
 import { StudentPerformanceInput, StudentPerformanceOutput, summarizeStudentPerformance } from '@/ai/flows/summarize-performance';
 import { Skeleton } from '@/components/ui/skeleton';
 import { collection, doc } from 'firebase/firestore';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-type GradeWithStudentInfo = WithId<Grade> & {
+type GradeWithStudentInfo = Grade & {
     studentName?: string;
     average: number;
 }
@@ -68,6 +69,7 @@ export default function CourseDetailPage() {
   const { users } = useContext(UsersContext);
   const { user } = useUser();
   const firestore = useFirestore();
+  const [selectedYear, setSelectedYear] = useState('2025');
 
   const course = courses.find(c => c.id === courseId);
   const teacher = users.find(u => u.id === user?.uid);
@@ -113,11 +115,12 @@ export default function CourseDetailPage() {
   
   const combinedData: GradeWithStudentInfo[] = useMemo(() => {
     return studentsInCourse.map(student => {
-      const gradeData = grades.find(g => g.studentId === student.id && g.courseId === courseId);
+      const gradeData = grades.find(g => g.studentId === student.id && g.courseId === courseId && g.year.toString() === selectedYear);
       
       const emptyGrade: Omit<Grade, 'id'> = {
         studentId: student.id,
         courseId: courseId,
+        year: parseInt(selectedYear),
         bimestre1: emptyBimester,
         bimestre2: emptyBimester,
         bimestre3: emptyBimester,
@@ -128,9 +131,10 @@ export default function CourseDetailPage() {
       const average = getAverage(gradeDetails);
 
       return {
-        id: gradeData?.id || `${student.id}_${courseId}`, // Create a stable key
+        id: gradeData?.id || `${student.id}_${courseId}_${selectedYear}`, // Create a stable key
         studentId: student.id,
         courseId: courseId,
+        year: parseInt(selectedYear),
         studentName: student.name,
         average,
         bimestre1: gradeDetails.bimestre1,
@@ -139,7 +143,7 @@ export default function CourseDetailPage() {
         bimestre4: gradeDetails.bimestre4,
       };
     });
-  }, [studentsInCourse, grades, courseId]);
+  }, [studentsInCourse, grades, courseId, selectedYear]);
 
   const handleOpenForm = (grade: GradeWithStudentInfo) => {
     setEditingGrade(grade);
@@ -174,13 +178,13 @@ export default function CourseDetailPage() {
     setIsSummaryLoading(true);
     setSummaryContent(null);
 
-    const studentGradeForCourse = grades.find(g => g.studentId === studentData.studentId && g.courseId === courseId);
+    const studentGradeForCourse = grades.find(g => g.studentId === studentData.studentId && g.courseId === courseId && g.year.toString() === selectedYear);
 
     if (!studentGradeForCourse) {
         toast({
             variant: "destructive",
             title: "Sin datos",
-            description: "No hay calificaciones registradas para este estudiante en este curso.",
+            description: "No hay calificaciones registradas para este estudiante en este curso y año.",
         });
         setIsSummaryOpen(false);
         setIsSummaryLoading(false);
@@ -199,7 +203,7 @@ export default function CourseDetailPage() {
          toast({
             variant: "destructive",
             title: "Sin datos",
-            description: "No hay calificaciones ingresadas para ningún bimestre en este curso.",
+            description: "No hay calificaciones ingresadas para ningún bimestre en este curso y año.",
         });
         setIsSummaryOpen(false);
         setIsSummaryLoading(false);
@@ -229,7 +233,7 @@ export default function CourseDetailPage() {
 
   return (
     <div className="grid gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
             <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard/teacher/courses">
@@ -242,17 +246,28 @@ export default function CourseDetailPage() {
                 <p className="text-muted-foreground">Impartido por {teacher?.name}</p>
             </div>
         </div>
-        <Button asChild>
-            <Link href={`/dashboard/teacher/students?courseId=${course.id}`}>
-                <ClipboardCheck className="mr-2 h-4 w-4" />
-                Tomar asistencia
-            </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+            <Select value={selectedYear} onValueChange={setSelectedYear}>
+                <SelectTrigger className="w-[120px]">
+                    <SelectValue placeholder="Año" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="2025">2025</SelectItem>
+                    <SelectItem value="2026">2026</SelectItem>
+                </SelectContent>
+            </Select>
+            <Button asChild>
+                <Link href={`/dashboard/teacher/students?courseId=${course.id}`}>
+                    <ClipboardCheck className="mr-2 h-4 w-4" />
+                    Tomar asistencia
+                </Link>
+            </Button>
+        </div>
       </div>
       <Card>
         <CardHeader>
           <CardTitle>Estudiantes matriculados</CardTitle>
-          <CardDescription>Ver y editar el rendimiento de los estudiantes en este curso. Utilice la IA para generar resúmenes.</CardDescription>
+          <CardDescription>Ver y editar el rendimiento de los estudiantes para el año {selectedYear}. Utilice la IA para generar resúmenes.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -320,7 +335,7 @@ export default function CourseDetailPage() {
 }
 
 
-function GradeFormDialog({ onClose, onSubmit, grade }: { onClose: () => void, onSubmit: (grade: WithId<Grade>) => void, grade: GradeWithStudentInfo }) {
+function GradeFormDialog({ onClose, onSubmit, grade }: { onClose: () => void, onSubmit: (grade: Grade) => void, grade: GradeWithStudentInfo }) {
     
     const [bimestre1, setBimestre1] = useState(grade.bimestre1);
     const [bimestre2, setBimestre2] = useState(grade.bimestre2);
@@ -330,10 +345,11 @@ function GradeFormDialog({ onClose, onSubmit, grade }: { onClose: () => void, on
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         
-        const updatedGrade: WithId<Grade> = {
+        const updatedGrade: Grade = {
             id: grade.id,
             studentId: grade.studentId,
             courseId: grade.courseId,
+            year: grade.year,
             bimestre1,
             bimestre2,
             bimestre3,
@@ -345,7 +361,7 @@ function GradeFormDialog({ onClose, onSubmit, grade }: { onClose: () => void, on
     return (
     <DialogContent className="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Editar calificaciones</DialogTitle>
+        <DialogTitle>Editar calificaciones para {grade.year}</DialogTitle>
         <DialogDescription>
           Modificar las notas para el estudiante <span className="font-semibold">{grade.studentName}</span>.
         </DialogDescription>
@@ -385,15 +401,15 @@ function BimesterFormTab({ value, bimesterGrade, setBimesterGrade }: { value: st
         <TabsContent value={value}>
             <div className="grid gap-4 py-4 sm:grid-cols-3">
                 <div className="space-y-2">
-                    <Label htmlFor={`${value}-actividades`}>Actividades (70%)</Label>
+                    <Label htmlFor={`${value}-actividades`}>Actividades (70pts)</Label>
                     <Input id={`${value}-actividades`} name="actividades" type="text" pattern="\d*" value={bimesterGrade.actividades} onChange={handleChange} />
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor={`${value}-parcial`}>Parcial (10%)</Label>
+                    <Label htmlFor={`${value}-parcial`}>Parcial (10pts)</Label>
                     <Input id={`${value}-parcial`} name="parcial" type="text" pattern="\d*" value={bimesterGrade.parcial} onChange={handleChange} />
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor={`${value}-examen`}>Examen (20%)</Label>
+                    <Label htmlFor={`${value}-examen`}>Examen (20pts)</Label>
                     <Input id={`${value}-examen`} name="examen" type="text" pattern="\d*" value={bimesterGrade.examen} onChange={handleChange} />
                 </div>
             </div>
@@ -457,3 +473,5 @@ function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { i
     </Dialog>
   )
 }
+
+    
