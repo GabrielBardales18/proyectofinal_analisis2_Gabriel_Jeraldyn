@@ -112,7 +112,6 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
     const updateStudentStatus = async (studentId: string, status: 'active' | 'inactive') => {
         if (!firestore || !auth) return;
         
-        // The studentId here is the CUI from the inactive student list, which is the temp ID
         const tempStudentRef = doc(firestore, 'students', studentId);
 
         if (status === 'active') {
@@ -130,12 +129,19 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
                 const userCredential = await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
                 const authUser = userCredential.user;
                 
-                // CRITICAL FIX: The ID was not being updated correctly.
-                const finalStudentData: any = { ...studentData, status: 'active', id: authUser.uid };
+                const finalStudentData: any = { 
+                    ...studentData, 
+                    status: 'active', 
+                    // CRITICAL FIX: Ensure the 'id' field inside the document is the auth UID
+                    id: authUser.uid 
+                };
                 
                 if (finalStudentData.dateOfBirth && !(finalStudentData.dateOfBirth instanceof Timestamp)) {
                     finalStudentData.dateOfBirth = Timestamp.fromDate(finalStudentData.dateOfBirth);
                 }
+                
+                // Remove password before saving to Firestore
+                delete finalStudentData.password;
 
                 // Create a new document with the Auth UID as the ID
                 const finalStudentRef = doc(firestore, 'students', authUser.uid);
@@ -146,10 +152,10 @@ export const StudentsProvider = ({ children }: { children: ReactNode }) => {
 
              } catch (error: any) {
                 if (error.code === 'auth/email-already-in-use') {
-                    console.warn("User already exists in Auth. Trying to activate in Firestore anyway.");
-                    // In a real scenario, you'd link the auth user to the doc.
-                    // For this app, we'll try to brute-force the status update, though it's not ideal.
-                    await updateDoc(tempStudentRef, { status: 'active' }).catch(e => console.error("Could not update temp doc either", e));
+                    console.warn("User with this email already exists in Firebase Auth. The student may have been partially activated before. Manual check might be needed.");
+                    // Attempt to clean up the temporary doc if it still exists
+                    await deleteDoc(tempStudentRef).catch(e => console.error("Could not delete temp student doc.", e));
+                    throw new Error("Este correo ya está en uso. El estudiante podría estar ya activo o necesitar una revisión manual.");
                 } else {
                     console.error("Error creating student in auth:", error);
                     throw error;
