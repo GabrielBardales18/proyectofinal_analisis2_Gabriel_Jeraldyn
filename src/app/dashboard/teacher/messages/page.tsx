@@ -63,12 +63,15 @@ export default function TeacherMessagesPage() {
         }
     }
     
-    const getOtherParticipant = (participants: string[]): User | undefined => {
+    const getOtherParticipant = (participants: string[]): User | WithId<User> | undefined => {
         if (!user) return undefined;
         const otherId = participants.find(p => p !== user.uid);
         if (!otherId) return undefined;
-        // Search in both staff (users) and students
-        return users.find(u => u.id === otherId) || students.find(s => s.id === otherId);
+
+        const staffUser = users.find(u => u.id === otherId);
+        if (staffUser) return staffUser;
+
+        return students.find(s => s.id === otherId);
     }
 
     const filteredConversations = useMemo(() => {
@@ -341,3 +344,5 @@ function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, conversationPart
         </AlertDialog>
     );
 }
+
+    
