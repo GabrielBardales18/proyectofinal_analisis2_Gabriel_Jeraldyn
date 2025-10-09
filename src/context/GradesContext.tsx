@@ -2,7 +2,7 @@
 'use client'
 
 import React, { createContext, ReactNode } from 'react';
-import { collection, doc, updateDoc, where, query, getDocs } from 'firebase/firestore';
+import { collection, doc, updateDoc, where, query, getDocs, setDoc, addDoc } from 'firebase/firestore';
 import { useFirestore, useCollection, WithId, useMemoFirebase, useUser } from '@/firebase';
 import { Grade } from '@/lib/mock-data';
 
@@ -38,9 +38,6 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
         if (!firestore) return;
         const collectionRef = collection(firestore, 'grades');
         try {
-            // Because we don't know the document ID directly from the Grade object structure,
-            // we have to query for it first based on studentId and courseId.
-            // This assumes a single grade document per student-course pair.
             const q = query(
                 collectionRef,
                 where('studentId', '==', updatedGrade.studentId),
@@ -49,19 +46,19 @@ export const GradesProvider = ({ children }: { children: ReactNode }) => {
             
             const querySnapshot = await getDocs(q);
             
+            const { id, ...dataToSave } = updatedGrade; 
+
             if (querySnapshot.empty) {
-                console.error(`No grade document found for student ${updatedGrade.studentId} in course ${updatedGrade.courseId}`);
-                throw new Error("Grade document not found to update.");
+                // Document doesn't exist, so create it.
+                await addDoc(collectionRef, dataToSave);
+            } else {
+                // Document exists, update it.
+                const gradeDocRef = querySnapshot.docs[0].ref;
+                await updateDoc(gradeDocRef, dataToSave);
             }
-            
-            // Assuming only one document will match
-            const gradeDocRef = querySnapshot.docs[0].ref;
-            const { id, ...dataToUpdate } = updatedGrade; // Exclude client-side ID from Firestore data
-            await updateDoc(gradeDocRef, dataToUpdate);
 
         } catch (e) {
-            console.error("Error updating grade: ", e);
-            // Optionally, re-throw or handle the error in the UI
+            console.error("Error saving grade: ", e);
             throw e;
         }
     };
