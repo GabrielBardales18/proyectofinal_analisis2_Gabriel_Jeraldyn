@@ -34,14 +34,14 @@ import { CalendarContext } from "@/context/CalendarContext";
 import { useToast } from "@/hooks/use-toast";
 import { useUser, WithId } from "@/firebase";
 
-const categoryIcons = {
+const categoryIcons: Record<CalendarEvent['category'], React.ReactNode> = {
   reunion: <Briefcase className="h-5 w-5" />,
   academico: <FerrisWheel className="h-5 w-5" />,
   feriado: <PartyPopper className="h-5 w-5" />,
   actividad: <FerrisWheel className="h-5 w-5" />,
 };
 
-const categoryColors = {
+const categoryColors: Record<CalendarEvent['category'], string> = {
   reunion: 'bg-blue-100 text-blue-800',
   academico: 'bg-purple-100 text-purple-800',
   feriado: 'bg-green-100 text-green-800',
@@ -121,21 +121,37 @@ export default function TeacherCalendarPage() {
     setIsFormOpen(true);
   }
 
-  const eventsOnSelectedDate = events.filter(
-    event => format(event.date, 'yyyy-MM-dd') === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '')
-  );
+  const [isDateSelected, setIsDateSelected] = useState(false);
 
+  const handleDateSelect = (date: Date | undefined) => {
+    setSelectedDate(date);
+    setIsDateSelected(!!date);
+  }
+  
+  const eventsOnSelectedDate = React.useMemo(() => {
+    return events.filter(
+      event => format(event.date, 'yyyy-MM-dd') === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '')
+    )
+  }, [events, selectedDate]);
+  
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
-  const upcomingEvents = events
-    .filter(event => event.date >= startOfToday)
-    .sort((a, b) => a.date.getTime() - b.date.getTime())
-    .slice(0, 5);
+  const upcomingEvents = React.useMemo(() => {
+    return events
+      .filter(event => event.date >= startOfToday)
+      .sort((a, b) => a.date.getTime() - b.date.getTime())
+      .slice(0, 5);
+  }, [events]);
+
+  const displayEvents = isDateSelected ? eventsOnSelectedDate : upcomingEvents;
+  const eventListTitle = isDateSelected && selectedDate
+    ? `Eventos para ${format(selectedDate, 'PPP', { locale: es })}`
+    : 'Próximos eventos';
 
   return (
-    <div className="grid grid-cols-1 gap-6">
-        <Card>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <Card className="lg:col-span-2">
             <CardHeader className="flex flex-row justify-between items-center">
                 <div>
                     <CardTitle>Calendario escolar</CardTitle>
@@ -150,8 +166,8 @@ export default function TeacherCalendarPage() {
                 <Calendar
                     mode="single"
                     selected={selectedDate}
-                    onSelect={setSelectedDate}
-                    className="rounded-md border w-full max-w-2xl"
+                    onSelect={handleDateSelect}
+                    className="rounded-md border w-full"
                     locale={es}
                     modifiers={{
                         event: events.map(e => e.date)
@@ -162,64 +178,39 @@ export default function TeacherCalendarPage() {
                 />
             </CardContent>
         </Card>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Eventos para {selectedDate ? format(selectedDate, 'PPP', { locale: es }) : '...'}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <ul className="space-y-4">
-                        {eventsOnSelectedDate.length > 0 ? (
-                            eventsOnSelectedDate.map(event => (
-                                <li key={event.id} className="flex items-start gap-4 p-3 rounded-lg border">
-                                    <div className={cn("mt-1 rounded-full p-2", categoryColors[event.category])}>
-                                        {categoryIcons[event.category]}
+        <Card className="lg:col-span-1">
+            <CardHeader>
+                <CardTitle>{eventListTitle}</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <ul className="space-y-4">
+                    {displayEvents.length > 0 ? (
+                        displayEvents.map(event => (
+                            <li key={event.id} className="flex items-start gap-4 p-3 rounded-lg border">
+                                <div className={cn("mt-1 rounded-full p-2", categoryColors[event.category])}>
+                                    {categoryIcons[event.category]}
+                                </div>
+                                <div className="flex-1">
+                                    <p className="font-semibold">{event.title}</p>
+                                    {!isDateSelected && <p className="text-sm text-muted-foreground">{format(event.date, "PPP", { locale: es })}</p>}
+                                    {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
+                                    <div className="mt-2 flex gap-2">
+                                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditForm(event)}>
+                                            <PenSquare className="h-4 w-4" />
+                                        </Button>
+                                        <Button variant="destructive" size="icon" className="h-7 w-7" onClick={() => handleDeleteEvent(event.id)}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
                                     </div>
-                                    <div className="flex-1">
-                                        <p className="font-semibold">{event.title}</p>
-                                        {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
-                                        <div className="mt-2 flex gap-2">
-                                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditForm(event)}>
-                                                <PenSquare className="h-4 w-4" />
-                                            </Button>
-                                            <Button variant="destructive" size="icon" className="h-7 w-7" onClick={() => handleDeleteEvent(event.id)}>
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </li>
-                            ))
-                        ) : (
-                            <p className="text-sm text-muted-foreground text-center py-4">No hay eventos para esta fecha.</p>
-                        )}
-                    </ul>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Próximas actividades</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <ul className="space-y-4">
-                        {upcomingEvents.length > 0 ? (
-                            upcomingEvents.map(event => (
-                                <li key={event.id} className="flex items-start gap-4 p-3 rounded-lg border">
-                                    <div className={cn("mt-1 rounded-full p-2", categoryColors[event.category])}>
-                                        {categoryIcons[event.category]}
-                                    </div>
-                                    <div className="flex-1">
-                                        <p className="font-semibold">{event.title}</p>
-                                        <p className="text-sm text-muted-foreground">{format(event.date, "PPP", { locale: es })}</p>
-                                    </div>
-                                </li>
-                            ))
-                        ) : (
-                            <p className="text-sm text-muted-foreground text-center py-4">No hay eventos próximos.</p>
-                        )}
-                    </ul>
-                </CardContent>
-            </Card>
-        </div>
+                                </div>
+                            </li>
+                        ))
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center py-4">No hay eventos para mostrar.</p>
+                    )}
+                </ul>
+            </CardContent>
+        </Card>
         <EventFormDialog
             isOpen={isFormOpen}
             onClose={() => setIsFormOpen(false)}
@@ -337,6 +328,8 @@ function EventFormDialog({ isOpen, onClose, onSubmit, event }: { isOpen: boolean
         </Dialog>
     );
 }
+
+    
 
     
 
