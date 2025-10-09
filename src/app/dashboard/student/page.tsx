@@ -18,7 +18,7 @@ import {
     TableRow,
   } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Grade, calculateBimesterScore } from '@/lib/mock-data';
+import { Grade, BimesterGrade, calculateBimesterScore } from '@/lib/mock-data';
 import {
   Select,
   SelectContent,
@@ -34,15 +34,35 @@ import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { GradesContext } from '@/context/GradesContext';
 import { CoursesContext } from '@/context/CoursesContext';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { StudentsContext } from '@/context/StudentsContext';
 import { UsersContext } from '@/context/UsersContext';
+import { doc } from 'firebase/firestore';
 
 declare module 'jspdf' {
   interface jsPDF {
     autoTable: (options: any) => jsPDF;
   }
 }
+
+type GradeAssignment = {
+  courseIds: string[];
+}
+
+type GradeWithCourseInfo = Omit<Grade, 'id'> & {
+    id: string; // Course ID becomes the unique key here
+    courseName?: string;
+    teacher?: string;
+    average: number;
+}
+
+const emptyBimester: BimesterGrade = { actividades: 0, parcial: 0, examen: 0 };
+const emptyGrade: Omit<Grade, 'id' | 'studentId' | 'courseId'> = {
+    bimestre1: emptyBimester,
+    bimestre2: emptyBimester,
+    bimestre3: emptyBimester,
+    bimestre4: emptyBimester,
+};
 
 
 export default function StudentDashboard() {
@@ -51,21 +71,28 @@ export default function StudentDashboard() {
   const { courses } = useContext(CoursesContext);
   const { students } = useContext(StudentsContext);
   const { users } = useContext(UsersContext);
+  const firestore = useFirestore();
   
   const student = useMemo(() => students.find(s => s.id === user?.uid), [user, students]);
-  const studentGrades = useMemo(() => grades.filter((g) => g.studentId === student?.id), [grades, student]);
+
+  const gradeAssignmentRef = useMemoFirebase(() => {
+    if (!firestore || !student?.grade) return null;
+    return doc(firestore, 'gradeAssignments', student.grade);
+  }, [firestore, student?.grade]);
+
+  const { data: gradeAssignmentData } = useDoc<GradeAssignment>(gradeAssignmentRef);
+
+  const studentCourses = useMemo(() => {
+    if (!gradeAssignmentData || !courses) return [];
+    const courseIds = gradeAssignmentData.courseIds || [];
+    return courses.filter(c => courseIds.includes(c.id));
+  }, [gradeAssignmentData, courses]);
 
   const [selectedYear, setSelectedYear] = useState('2024');
   const [selectedCourse, setSelectedCourse] = useState('all');
   const [selectedBimester, setSelectedBimester] = useState('all');
 
-  type GradeWithCourseInfo = Grade & {
-    courseName?: string;
-    teacher?: string;
-    average: number;
-  }
-
-  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId'>) => {
+  const getAverage = (grade: Omit<Grade, 'studentId' | 'courseId' | 'id'>) => {
     const bimester1Score = calculateBimesterScore(grade.bimestre1);
     const bimester2Score = calculateBimesterScore(grade.bimestre2);
     const bimester3Score = calculateBimesterScore(grade.bimestre3);
@@ -75,37 +102,44 @@ export default function StudentDashboard() {
     return Math.round(sum / 4) || 0;
   }
   
-  const combinedData: GradeWithCourseInfo[] = useMemo(() => studentGrades.map(grade => {
-      const course = courses.find(c => c.id === grade.courseId);
-      // This is a simplification. In a real app, teacher assignment would be more complex.
-      const teacher = users.find(u => u.role === 'profesor');
-      const average = getAverage(grade);
-      return {
-          ...grade,
-          courseName: course?.name,
-          teacher: teacher?.name || 'No asignado',
-          average,
-      }
-  }), [studentGrades, courses, users]);
+  const combinedData: GradeWithCourseInfo[] = useMemo(() => {
+    if (!student) return [];
 
-  const studentCourses = useMemo(() => {
-    const courseIds = new Set(studentGrades.map(g => g.courseId));
-    return courses.filter(c => courseIds.has(c.id));
-  }, [studentGrades, courses]);
+    return studentCourses.map(course => {
+        const gradeData = grades.find(g => g.studentId === student.id && g.courseId === course.id);
+        const gradeDetails = gradeData || emptyGrade;
+        
+        // This is a simplification. In a real app, teacher assignment would be more complex.
+        const teacher = users.find(u => u.role === 'profesor');
+        const average = getAverage(gradeDetails);
+
+        return {
+            ...gradeDetails,
+            id: course.id, // Use course id as key
+            studentId: student.id,
+            courseId: course.id,
+            courseName: course?.name,
+            teacher: teacher?.name || 'No asignado',
+            average,
+        }
+    })
+  }, [student, studentCourses, grades, users]);
+
 
   const filteredData = useMemo(() => {
     if (selectedCourse === 'all') {
       return combinedData;
     }
     return combinedData.filter(data => data.courseId === selectedCourse);
-  }, [selectedCourse, selectedYear, combinedData]);
+  }, [selectedCourse, combinedData]);
 
   const getCardDescription = () => {
     const courseName = selectedCourse === 'all' ? 'todos los cursos' : courses.find(c => c.id === selectedCourse)?.name;
+    const year = selectedYear; // In a real app, you'd filter by year
     if (selectedBimester === 'all') {
-      return `Viendo el resumen anual para ${courseName} del año ${selectedYear}.`
+      return `Viendo el resumen anual para ${courseName} del año ${year}.`
     }
-    return `Desglose de notas para el ${selectedBimester.replace('bimestre', 'Bimestre ')} en ${courseName} del año ${selectedYear}.`
+    return `Desglose de notas para el ${selectedBimester.replace('bimestre', 'Bimestre ')} en ${courseName} del año ${year}.`
   }
 
   const handleExportPDF = () => {
