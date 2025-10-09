@@ -154,7 +154,7 @@ export default function StudentDashboard() {
           <h2 className='text-2xl font-bold'>Mis calificaciones</h2>
           <p className='text-muted-foreground'>Viendo calificaciones para {student?.name}</p>
         </div>
-        <div className='flex flex-col sm:flex-row gap-2 w-full sm:w-auto'>
+        <div className='flex flex-col sm:flex-row gap-2 w-full sm:w-auto flex-wrap'>
            <Select value={selectedYear} onValueChange={setSelectedYear}>
               <SelectTrigger className="w-full sm:w-[120px]">
                 <SelectValue placeholder="Año" />

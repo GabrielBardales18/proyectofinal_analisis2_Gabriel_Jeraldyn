@@ -134,7 +134,7 @@ export default function AdminUsersPage() {
     <>
       <Card>
         <CardHeader>
-          <div className="flex justify-between items-center">
+          <div className="flex flex-wrap justify-between items-center gap-4">
             <div>
               <CardTitle>Gestionar usuarios</CardTitle>
               <CardDescription>Crear, editar y cambiar el estado de cuentas para directores y profesores.</CardDescription>
@@ -146,54 +146,56 @@ export default function AdminUsersPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nombre</TableHead>
-                <TableHead>Correo electrónico</TableHead>
-                <TableHead>Rol</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {displayedUsers.map(user => (
-                <TableRow key={user.id}>
-                  <TableCell className="font-medium">{user.name}</TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className="capitalize">{user.role}</Badge>
-                  </TableCell>
-                  <TableCell>
-                     <Badge variant={user.status === 'active' ? 'default' : 'destructive'} 
-                           className={user.status === 'active' ? 'bg-green-500' : ''}>
-                      {user.status === 'active' ? 'Activo' : 'Inactivo'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right space-x-2">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => openEditForm(user)}>
-                        <PenSquare className="h-4 w-4" />
-                        <span className="sr-only">Editar</span>
-                      </Button>
-                       <Select
-                          value={user.status}
-                          onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(user.id, newStatus)}
-                      >
-                          <SelectTrigger className="w-[120px]">
-                              <SelectValue placeholder="Cambiar estado" />
-                          </SelectTrigger>
-                          <SelectContent>
-                              <SelectItem value="active">Activo</SelectItem>
-                              <SelectItem value="inactive">Inactivo</SelectItem>
-                          </SelectContent>
-                      </Select>
-                    </div>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nombre</TableHead>
+                  <TableHead>Correo electrónico</TableHead>
+                  <TableHead>Rol</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {displayedUsers.map(user => (
+                  <TableRow key={user.id}>
+                    <TableCell className="font-medium">{user.name}</TableCell>
+                    <TableCell>{user.email}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className="capitalize">{user.role}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={user.status === 'active' ? 'default' : 'destructive'} 
+                            className={user.status === 'active' ? 'bg-green-500' : ''}>
+                        {user.status === 'active' ? 'Activo' : 'Inactivo'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Button variant="ghost" size="icon" onClick={() => openEditForm(user)}>
+                          <PenSquare className="h-4 w-4" />
+                          <span className="sr-only">Editar</span>
+                        </Button>
+                        <Select
+                            value={user.status}
+                            onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(user.id, newStatus)}
+                        >
+                            <SelectTrigger className="w-[120px]">
+                                <SelectValue placeholder="Cambiar estado" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="active">Activo</SelectItem>
+                                <SelectItem value="inactive">Inactivo</SelectItem>
+                            </SelectContent>
+                        </Select>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
       <UserFormDialog

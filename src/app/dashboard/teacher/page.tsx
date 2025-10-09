@@ -85,7 +85,7 @@ export default function TeacherDashboard() {
   const studentsInTeacherCourses = useMemo(() => {
     const studentIds = new Set(grades.filter(g => teacherCourseIds.includes(g.courseId)).map(g => g.studentId));
     return students.filter(s => studentIds.has(s.id));
-  }, [grades, teacherCourseIds, students])
+  }, [grades, teacherCourseIds, students]);
 
   const totalStudents = studentsInTeacherCourses.length;
 

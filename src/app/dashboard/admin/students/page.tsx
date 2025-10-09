@@ -93,54 +93,56 @@ export default function AdminStudentsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nombre del estudiante</TableHead>
-                <TableHead>Grado</TableHead>
-                <TableHead>Correo generado</TableHead>
-                <TableHead>Contraseña</TableHead>
-                <TableHead className="text-center">Estado</TableHead>
-                <TableHead className="text-right w-[280px]">Acciones</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {students.map((student: Student) => (
-                <TableRow key={student.id}>
-                  <TableCell className="font-medium">{student.name}</TableCell>
-                  <TableCell>{student.grade}</TableCell>
-                  <TableCell>{student.email}</TableCell>
-                  <TableCell>{student.password}</TableCell>
-                  <TableCell className="text-center">
-                    <Badge variant={student.status === 'active' ? 'default' : 'secondary'}
-                    className={student.status === 'active' ? 'bg-green-500' : ''}>
-                      {student.status === 'active' ? 'Activo' : 'Inactivo'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right space-x-2">
-                    <div className='flex items-center justify-end gap-2'>
-                        <Button variant="ghost" size="icon" onClick={() => setEditingStudent(student)}>
-                            <PenSquare className="h-4 w-4" />
-                            <span className="sr-only">Editar</span>
-                        </Button>
-                        <Select
-                            value={student.status}
-                            onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(student.id, newStatus)}
-                        >
-                            <SelectTrigger className="w-[120px]">
-                                <SelectValue placeholder="Cambiar estado" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="active">Activo</SelectItem>
-                                <SelectItem value="inactive">Inactivo</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nombre del estudiante</TableHead>
+                  <TableHead>Grado</TableHead>
+                  <TableHead>Correo generado</TableHead>
+                  <TableHead>Contraseña</TableHead>
+                  <TableHead className="text-center">Estado</TableHead>
+                  <TableHead className="text-right min-w-[280px]">Acciones</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {students.map((student: Student) => (
+                  <TableRow key={student.id}>
+                    <TableCell className="font-medium">{student.name}</TableCell>
+                    <TableCell>{student.grade}</TableCell>
+                    <TableCell>{student.email}</TableCell>
+                    <TableCell>{student.password}</TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant={student.status === 'active' ? 'default' : 'secondary'}
+                      className={student.status === 'active' ? 'bg-green-500' : ''}>
+                        {student.status === 'active' ? 'Activo' : 'Inactivo'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className='flex items-center justify-end gap-2'>
+                          <Button variant="ghost" size="icon" onClick={() => setEditingStudent(student)}>
+                              <PenSquare className="h-4 w-4" />
+                              <span className="sr-only">Editar</span>
+                          </Button>
+                          <Select
+                              value={student.status}
+                              onValueChange={(newStatus: 'active' | 'inactive') => handleStatusChange(student.id, newStatus)}
+                          >
+                              <SelectTrigger className="w-[120px]">
+                                  <SelectValue placeholder="Cambiar estado" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                  <SelectItem value="active">Activo</SelectItem>
+                                  <SelectItem value="inactive">Inactivo</SelectItem>
+                              </SelectContent>
+                          </Select>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
       <StudentFormDialog
