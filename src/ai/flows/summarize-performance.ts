@@ -10,7 +10,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const StudentPerformanceInputSchema = z.object({
+const StudentPerformanceInputSchema = z.object({
   studentName: z.string().describe('El nombre del estudiante.'),
   grades: z.array(z.object({
     courseName: z.string().describe('El nombre del curso.'),
@@ -20,7 +20,7 @@ export const StudentPerformanceInputSchema = z.object({
 
 export type StudentPerformanceInput = z.infer<typeof StudentPerformanceInputSchema>;
 
-export const StudentPerformanceOutputSchema = z.object({
+const StudentPerformanceOutputSchema = z.object({
   summary: z.string().describe('Un resumen bien estructurado y perspicaz del rendimiento académico del estudiante, en español.'),
   strengths: z.array(z.string()).describe('Una lista de las fortalezas académicas del estudiante.'),
   areasForImprovement: z.array(z.string()).describe('Una lista de áreas donde el estudiante puede mejorar.'),
