@@ -37,17 +37,28 @@ import { Input } from '@/components/ui/input';
 import { GradesContext } from '@/context/GradesContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, WithId } from '@/firebase';
+import { useUser, WithId, useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { CoursesContext } from '@/context/CoursesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { UsersContext } from '@/context/UsersContext';
 import { StudentPerformanceInput, StudentPerformanceOutput, summarizeStudentPerformance } from '@/ai/flows/summarize-performance';
 import { Skeleton } from '@/components/ui/skeleton';
+import { collection, doc } from 'firebase/firestore';
 
 type GradeWithStudentInfo = WithId<Grade> & {
     studentName?: string;
     average: number;
 }
+
+type GradeAssignment = {
+  courseIds: string[];
+}
+
+type TeacherAssignment = {
+  gradeIds: string[];
+}
+
+const emptyBimester: BimesterGrade = { actividades: 0, parcial: 0, examen: 0 };
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -56,8 +67,33 @@ export default function CourseDetailPage() {
   const { students } = useContext(StudentsContext);
   const { users } = useContext(UsersContext);
   const { user } = useUser();
+  const firestore = useFirestore();
+
   const course = courses.find(c => c.id === courseId);
   const teacher = users.find(u => u.id === user?.uid);
+
+  const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
+  const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
+
+  const teacherAssignmentRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'teacherAssignments', user.uid);
+  }, [firestore, user]);
+  const { data: teacherAssignmentData } = useDoc<TeacherAssignment>(teacherAssignmentRef);
+
+  const studentsInCourse = useMemo(() => {
+    if (!courseId || !gradeAssignmentsData || !teacherAssignmentData) return [];
+
+    const gradesForThisCourse = gradeAssignmentsData
+      .filter(ga => ga.courseIds.includes(courseId))
+      .map(ga => ga.id);
+    
+    const teacherGrades = teacherAssignmentData.gradeIds || [];
+
+    const relevantGradesForTeacher = gradesForThisCourse.filter(g => teacherGrades.includes(g));
+
+    return students.filter(student => relevantGradesForTeacher.includes(student.grade));
+  }, [courseId, students, gradeAssignmentsData, teacherAssignmentData]);
 
 
   const { grades, updateGrade } = useContext(GradesContext);
@@ -84,12 +120,35 @@ export default function CourseDetailPage() {
     notFound();
   }
   
-  const courseGrades = grades.filter(g => g.courseId === course.id);
-  const combinedData: GradeWithStudentInfo[] = courseGrades.map((grade) => {
-    const student = students.find((s) => s.id === grade.studentId);
-    const average = getAverage(grade);
-    return { ...grade, studentName: student?.name, average };
-  });
+  const combinedData: GradeWithStudentInfo[] = useMemo(() => {
+    return studentsInCourse.map(student => {
+      const gradeData = grades.find(g => g.studentId === student.id && g.courseId === courseId);
+      
+      const emptyGrade: Omit<Grade, 'id'> = {
+        studentId: student.id,
+        courseId: courseId,
+        bimestre1: emptyBimester,
+        bimestre2: emptyBimester,
+        bimestre3: emptyBimester,
+        bimestre4: emptyBimester,
+      };
+
+      const gradeDetails = gradeData || emptyGrade;
+      const average = getAverage(gradeDetails);
+
+      return {
+        id: gradeData?.id || `${student.id}_${courseId}`, // Create a stable key
+        studentId: student.id,
+        courseId: courseId,
+        studentName: student.name,
+        average,
+        bimestre1: gradeDetails.bimestre1,
+        bimestre2: gradeDetails.bimestre2,
+        bimestre3: gradeDetails.bimestre3,
+        bimestre4: gradeDetails.bimestre4,
+      };
+    });
+  }, [studentsInCourse, grades, courseId]);
 
   const handleOpenForm = (grade: GradeWithStudentInfo) => {
     setEditingGrade(grade);
@@ -380,3 +439,5 @@ function SummaryDialog({ isOpen, onClose, summary, studentName, isLoading }: { i
     </Dialog>
   )
 }
+
+    
