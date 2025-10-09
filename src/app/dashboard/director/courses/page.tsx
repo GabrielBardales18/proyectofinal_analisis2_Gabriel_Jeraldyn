@@ -191,7 +191,7 @@ export default function DirectorCoursesPage() {
                             </div>
                             <div className="min-w-0">
                                 <CardTitle className="truncate">{course.name}</CardTitle>
-                                <CardDescription>No asignado a ningún grado</CardDescription>
+                                <CardDescription>&nbsp;</CardDescription>
                             </div>
                         </div>
                         <DropdownMenu>
