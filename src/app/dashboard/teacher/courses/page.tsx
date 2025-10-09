@@ -16,7 +16,6 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useFirestore, useUser, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { CoursesContext } from '@/context/CoursesContext';
-import { GradesContext } from '@/context/GradesContext';
 import { StudentsContext } from '@/context/StudentsContext';
 import { UsersContext } from '@/context/UsersContext';
 import { collection, doc } from 'firebase/firestore';
@@ -35,7 +34,6 @@ export default function CoursesPage() {
   const { users } = useContext(UsersContext);
   const { students } = useContext(StudentsContext);
   const { courses } = useContext(CoursesContext);
-  const { grades } = useContext(GradesContext);
 
   const gradeAssignmentsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'gradeAssignments') : null, [firestore]);
   const { data: gradeAssignmentsData } = useCollection<GradeAssignment>(gradeAssignmentsCollection);
@@ -63,13 +61,31 @@ export default function CoursesPage() {
     return courses.filter(course => courseIds.has(course.id));
   }, [teacherAssignmentData, gradeAssignmentsData, courses]);
 
-  const coursesWithStudentCount = useMemo(() => teacherCourses.map(course => {
-    const studentIds = new Set(grades.filter(g => g.courseId === course.id).map(g => g.studentId));
-    return {
-      ...course,
-      studentCount: studentIds.size,
+  const coursesWithStudentCount = useMemo(() => {
+    if (!teacherAssignmentData || !gradeAssignmentsData) {
+        return teacherCourses.map(course => ({...course, studentCount: 0}));
     }
-  }), [teacherCourses, grades]);
+
+    const assignedGradesForTeacher = teacherAssignmentData.gradeIds || [];
+    
+    return teacherCourses.map(course => {
+      // Find grades where this course is taught
+      const gradesForCourse = gradeAssignmentsData
+        .filter(ga => ga.courseIds.includes(course.id))
+        .map(ga => ga.id);
+
+      // Find the intersection of grades for the course and grades for the teacher
+      const relevantGrades = gradesForCourse.filter(g => assignedGradesForTeacher.includes(g));
+
+      // Count students in those relevant grades
+      const studentCount = students.filter(student => relevantGrades.includes(student.grade)).length;
+
+      return {
+        ...course,
+        studentCount,
+      }
+    });
+  }, [teacherCourses, students, gradeAssignmentsData, teacherAssignmentData]);
 
   return (
     <div className="grid gap-6">
@@ -116,3 +132,4 @@ export default function CoursesPage() {
     </div>
   );
 }
+
