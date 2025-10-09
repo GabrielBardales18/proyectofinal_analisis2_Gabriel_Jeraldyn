@@ -100,7 +100,7 @@ export default function StudentLayout({
                     </Avatar>
                     <div className="flex flex-col items-start text-left">
                         <p className="font-medium">{student.name}</p>
-                        <p className="text-xs text-muted-foreground">{student.email}</p>
+                        <p className="text-xs text-muted-foreground capitalize">{student.role}: {student.email}</p>
                     </div>
                     <ChevronDown className="ml-auto h-4 w-4" />
                 </Button>
