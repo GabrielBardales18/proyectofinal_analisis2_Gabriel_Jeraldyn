@@ -42,6 +42,37 @@ export default function LoginPage() {
         });
         return;
     }
+
+    // Special case for admin login
+    if (email === 'admin@email.com' && password === 'admin123') {
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+            toast({
+                title: '¡Bienvenido, Administrador!',
+                description: 'Ingresando al portal de administración...',
+            });
+            router.push('/dashboard/admin/users');
+            return;
+        } catch (error: any) {
+            // Handle cases where admin account might not exist in Auth
+            if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+                toast({
+                    variant: 'destructive',
+                    title: 'Error de administrador',
+                    description: 'La cuenta de administrador predeterminada no existe o la contraseña es incorrecta.',
+                });
+            } else {
+                 toast({
+                    variant: 'destructive',
+                    title: 'Error de autenticación',
+                    description: error.message,
+                });
+            }
+            return;
+        }
+    }
+
+
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
@@ -50,7 +81,7 @@ export default function LoginPage() {
       const userDocRef = doc(firestore, 'users', user.uid);
       const userDoc = await getDoc(userDocRef);
 
-      let userRole = 'estudiante'; // Default role
+      let userRole = '';
       if (userDoc.exists()) {
           const userData = userDoc.data() as User;
           userRole = userData.role;
@@ -60,9 +91,10 @@ export default function LoginPage() {
           const studentDoc = await getDoc(studentDocRef);
           if (studentDoc.exists()) {
               const studentData = studentDoc.data() as User;
-              userRole = studentData.role; // Should be 'student'
+              userRole = studentData.role; // Should be 'estudiante'
           } else {
-            console.warn(`No user document found for UID ${user.uid} in /users or /students. Defaulting to 'student' role.`);
+            console.warn(`No user document found for UID ${user.uid} in /users or /students.`);
+            throw new Error('No se pudo encontrar el perfil de usuario.');
           }
       }
       
@@ -71,13 +103,11 @@ export default function LoginPage() {
         description: `Ingresando como ${userRole}...`,
       });
       
-      let destination = `/dashboard/student`; // Default fallback
+      let destination = '/dashboard/student'; // Default fallback
       if (userRole === 'director') {
         destination = '/dashboard/director';
       } else if (userRole === 'profesor') {
         destination = '/dashboard/teacher';
-      } else if (userRole === 'administrador') {
-        destination = '/dashboard/admin/users';
       }
       
       router.push(destination);
@@ -89,6 +119,8 @@ export default function LoginPage() {
         description = 'Credenciales incorrectas. Por favor, inténtelo de nuevo.';
       } else if (error.code === 'auth/invalid-email') {
         description = 'El formato del correo electrónico no es válido.';
+      } else {
+        description = error.message;
       }
       toast({
         variant: 'destructive',
